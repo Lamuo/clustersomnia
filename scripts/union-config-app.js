@@ -23,6 +23,7 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       resetImage: UnionConfigApp.#onResetImage,
       save: UnionConfigApp.#onSave,
       resetUsed: UnionConfigApp.#onResetUsed,
+      toggleUsed: UnionConfigApp.#onToggleUsed,
       cancel: UnionConfigApp.#onCancel
     }
   };
@@ -137,6 +138,23 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onResetUsed(_event, _target) {
     await requestOperation("resetUsed");
     ui.notifications.info("Mosse unione usate azzerate.");
+    this.#syncUsed();
+  }
+
+  static async #onToggleUsed(_event, target) {
+    await requestOperation("toggleUsed", { key: target.dataset.pair });
+    this.#syncUsed();
+  }
+
+  /** Repaints the used marks from the saved state without re-rendering (the typed costs are not saved yet). */
+  #syncUsed() {
+    const used = game.settings.get(MODULE_ID, "unionState").used ?? [];
+    for (const button of this.element.querySelectorAll(".suc-used")) {
+      const on = used.includes(button.dataset.pair);
+      button.closest(".suc-cell").classList.toggle("used", on);
+      button.setAttribute("aria-pressed", String(on));
+      button.title = on ? "Usata: clicca per azzerarla" : "Pronta: clicca per segnarla come usata";
+    }
   }
 
   static #onCancel(_event, _target) {

@@ -427,6 +427,12 @@ const OPERATIONS = {
   async resetUsed(state) {
     state.used = [];
     return true;
+  },
+  // One pair only: marks it used, or ready again if it already was (GM, from the costs window).
+  async toggleUsed(state, { key }) {
+    if (typeof key !== "string") return false;
+    state.used = state.used.includes(key) ? state.used.filter(k => k !== key) : [...state.used, key];
+    return true;
   }
 };
 

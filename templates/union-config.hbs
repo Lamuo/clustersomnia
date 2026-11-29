@@ -30,6 +30,7 @@
           {{#if cell.key}}
           <td class="suc-cell{{#if cell.changed}} changed{{/if}}{{#if cell.used}} used{{/if}}">
             <input type="number" min="1" step="1" value="{{cell.cost}}" data-pair="{{cell.key}}" aria-label="{{cell.label}}" title="{{cell.label}}{{#if cell.used}} (già usata){{/if}}">
+            <button type="button" class="suc-used" data-action="toggleUsed" data-pair="{{cell.key}}" aria-pressed="{{#if cell.used}}true{{else}}false{{/if}}" aria-label="{{cell.label}}: usata" title="{{#if cell.used}}Usata: clicca per azzerarla{{else}}Pronta: clicca per segnarla come usata{{/if}}"></button>
           </td>
           {{else}}
           <td class="suc-void"></td>
@@ -40,7 +41,7 @@
       </tbody>
     </table>
   </div>
-  <p class="suc-legend"><i class="suc-dot"></i> Coppia già usata in questo scontro</p>
+  <p class="suc-legend"><i class="suc-dot"></i> Coppia già usata in questo scontro. Il pallino in ogni cella la segna come usata o la azzera.</p>
 
   <section class="suc-images">
     <h3>Immagine della mossa unione</h3>

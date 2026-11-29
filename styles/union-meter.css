@@ -585,16 +585,54 @@
   position: relative;
 }
 
-.sotdl-union-config .suc-cell.used::after {
+.sotdl-union-config .suc-cell {
+  position: relative;
+}
+
+/* Corner dot: dim ring when the pair is ready, lit when used; one click flips it. The hit area is larger than the dot. */
+.sotdl-union-config .suc-cell button.suc-used,
+.sotdl-union-config .suc-cell button.suc-used:hover,
+.sotdl-union-config .suc-cell button.suc-used:focus,
+.sotdl-union-config .suc-cell button.suc-used:focus-visible,
+.sotdl-union-config .suc-cell button.suc-used:active {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  line-height: 0;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.sotdl-union-config .suc-used::before {
   content: "";
   position: absolute;
   top: 3px;
   right: 3px;
   width: 7px;
   height: 7px;
-  background: #2de0c4;
+  box-sizing: border-box;
+  border: 1px solid rgb(232 220 196 / 0.35);
   border-radius: 50%;
-  pointer-events: none;
+}
+
+.sotdl-union-config .suc-used:hover::before,
+.sotdl-union-config .suc-used:focus-visible::before {
+  border-color: #2de0c4;
+}
+
+.sotdl-union-config .suc-cell.used .suc-used::before {
+  background: #2de0c4;
+  border-color: #2de0c4;
 }
 
 .sotdl-union-config .suc-legend,
@@ -1523,5 +1561,213 @@
 }
 
 .sotdl-union-config .sum-drop:hover .sum-clear {
+  display: flex;
+}
+
+/* Union moves: art and preview buttons on a filled cell. */
+.sotdl-union-config .sum-drop .sum-art,
+.sotdl-union-config .sum-drop .sum-style,
+.sotdl-union-config .sum-drop .sum-play {
+  position: absolute;
+  bottom: -6px;
+  display: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  font-size: 8px;
+  line-height: 1;
+  color: #fff;
+  background: #123a35;
+  border: 1px solid #2de0c4;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* The four round buttons centre their icon with flex, not with a line height (the glyphs differ in height). */
+.sotdl-union-config .sum-drop .sum-clear,
+.sotdl-union-config .sum-drop .sum-art,
+.sotdl-union-config .sum-drop .sum-style,
+.sotdl-union-config .sum-drop .sum-play {
+  box-sizing: border-box;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.sotdl-union-config .sum-drop .sum-clear i,
+.sotdl-union-config .sum-drop .sum-art i,
+.sotdl-union-config .sum-drop .sum-style i,
+.sotdl-union-config .sum-drop .sum-play i {
   display: block;
+  width: auto;
+  margin: 0;
+  line-height: 1;
+}
+
+/* The triangle's weight sits to the left of its box: one pixel to the right looks centred. */
+.sotdl-union-config .sum-drop .sum-play i {
+  transform: translateX(1px);
+}
+
+.sotdl-union-config .sum-drop .sum-art { right: -6px; }
+.sotdl-union-config .sum-drop .sum-play { left: -6px; }
+.sotdl-union-config .sum-drop .sum-style { top: -6px; left: -6px; bottom: auto; }
+
+.sotdl-union-config .sum-drop:hover .sum-art,
+.sotdl-union-config .sum-drop:hover .sum-style,
+.sotdl-union-config .sum-drop:hover .sum-play,
+.sotdl-union-config .sum-drop .sum-art.set {
+  display: flex;
+}
+
+/* Union move cut-in (union-cutin.js): one-shot, only transform and opacity animate. The length (--cs-ms) is set by the
+   script and must match DURATION_MS there. */
+.cs-cutin {
+  --cs-a: #2de0c4;
+  --cs-b: #6a2cff;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cs-cutin-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 66% 50%, rgb(14 8 34 / 0.5), rgb(4 2 12 / 0.88));
+  animation: cs-veil var(--cs-ms) linear both;
+}
+
+.cs-cutin-slab {
+  position: absolute;
+  top: 0;
+  right: 3vw;
+  bottom: 0;
+  width: 50vw;
+  animation: cs-slab var(--cs-ms) linear both;
+}
+
+/* The slab is a slanted strip of the pair's colours; the drawing sits inside it. */
+.cs-cutin-slab-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--cs-a), var(--cs-b));
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+}
+
+.cs-cutin-slab-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(100deg, transparent 0 22px, rgb(255 255 255 / 0.14) 22px 24px);
+}
+
+.cs-cutin-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  animation: cs-art var(--cs-ms) ease-out both;
+}
+
+/* Style "sketch": a drawing on a white page, the white takes the colour of the slab, the lines stay. */
+.cs-style-sketch .cs-cutin-art {
+  mix-blend-mode: multiply;
+}
+
+/* Style "color": finished art, as it is, taller than the screen so it can spill out of the slab. */
+.cs-style-color .cs-cutin-art {
+  inset: auto 0 -3vh 0;
+  height: 106vh;
+}
+
+.cs-cutin-text {
+  position: absolute;
+  inset: 0 auto 0 5vw;
+  width: min(50vw, 960px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #fff;
+  animation: cs-text var(--cs-ms) linear both;
+}
+
+.cs-cutin-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font: 700 clamp(1.1rem, 2vw, 2.2rem) / 1 var(--cu-font, "Signika", sans-serif);
+  color: var(--cs-a);
+  text-shadow: 0 0 0.5em rgb(0 0 0 / 0.7);
+}
+
+.cs-cutin-cost {
+  padding: 0.1em 0.5em;
+  font-size: 0.8em;
+  color: #fff;
+  background: var(--cs-b);
+  border-radius: 0.3em;
+}
+
+.cs-cutin-title {
+  font: italic 900 clamp(2.6rem, 6.4vw, 7.5rem) / 0.95 var(--cu-font, "Signika", sans-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  text-shadow: 0.05em 0.05em 0 var(--cs-b), 0 0 0.6em rgb(0 0 0 / 0.6);
+}
+
+@keyframes cs-veil {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes cs-slab {
+  0% { transform: translateX(30vw); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  5% { opacity: 1; }
+  17% { transform: translateX(0); }
+  88% { transform: translateX(-1.5vw); opacity: 1; }
+  100% { transform: translateX(-8vw); opacity: 0; }
+}
+
+@keyframes cs-art {
+  0% { transform: translateX(9%) scale(1.05); }
+  100% { transform: translateX(-4%) scale(1); }
+}
+
+@keyframes cs-text {
+  0%, 10% { transform: translateX(-10vw) rotate(-4deg); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  24% { transform: translateX(0) rotate(-4deg); opacity: 1; }
+  88% { transform: translateX(1.5vw) rotate(-4deg); opacity: 1; }
+  100% { transform: translateX(-4vw) rotate(-4deg); opacity: 0; }
+}
+
+@keyframes cs-fade {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-cutin-slab,
+  .cs-cutin-text {
+    animation-name: cs-fade;
+  }
+
+  .cs-cutin-text {
+    transform: rotate(-4deg);
+  }
+
+  .cs-cutin-art {
+    animation: none;
+  }
 }

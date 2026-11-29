@@ -1,4 +1,5 @@
 import { pairKey, unionParty, shortName } from "./union-meter.js";
+import { playUnionCutin, CUTIN_STYLES, styleOf } from "./union-cutin.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -14,34 +15,36 @@ export const unionMoves = () => game.settings.get(MODULE_ID, "unionMoves") ?? {}
 
 /**
  * Plays the move assigned to the pair `a` + `b`, as `a` (the PG whose card was clicked) when the user owns it, else as `b`.
- * The system uses items that sit on the actor, so the first time the item is copied onto that PG (flagged, and reused
- * afterwards: it is found again by the pair and the source it was copied from, so changing the assignment copies the
- * new one). Runs on the clicking user's client, so the system's dialogs and the user's targets are theirs.
- * Returns false when the pair has no move (the meter then just spends the points).
+ * The system uses items that sit on the actor, so the move is the copy already on one of the two sheets, found by its
+ * source (`flags.core.sourceId`): it is never created here, so edits made on the sheet are what gets played. If neither
+ * PG has it a warning is shown. Runs on the clicking user's client, so the system's dialogs and the user's targets are
+ * theirs. Returns false when the pair has no move or no copy (the meter then just spends the points).
  */
 export async function useUnionMove(a, b) {
   const key = pairKey(a.id, b.id);
   const move = unionMoves()[key];
   if (!move) return false;
-  const actor = [a, b].find(candidate => candidate.isOwner);
-  if (!actor) return false;
-  const source = await fromUuid(move.uuid);
-  if (!source) {
-    ui.notifications.warn(`Mossa unione: l'oggetto "${move.name}" non esiste più.`);
+  // The sheet is the source of the version that is played (the user edits it there): the copy is found by where it
+  // came from, on whichever of the two PGs the user owns. Nothing is ever created here.
+  const fromMove = item => {
+    if (item.getFlag("core", "sourceId") === move.uuid || item._stats?.compendiumSource === move.uuid) return true;
+    const flag = item.getFlag(MODULE_ID, "unionMove"); // copies made by older versions
+    return flag?.key === key && flag?.source === move.uuid;
+  };
+  let actor = null;
+  let item = null;
+  for (const candidate of [a, b]) {
+    if (!candidate.isOwner) continue;
+    item = candidate.items.find(fromMove);
+    if (item) { actor = candidate; break; }
+  }
+  if (!item) {
+    ui.notifications.warn(`Mossa unione: "${move.name}" non è nella scheda di ${a.name} né di ${b.name}. Trascinala dal compendio su una delle due schede.`);
     return false;
   }
 
-  const same = item => {
-    const flag = item.getFlag(MODULE_ID, "unionMove");
-    return flag?.key === key && flag?.source === move.uuid;
-  };
-  let item = actor.items.find(same);
-  if (!item) {
-    const data = source.toObject();
-    delete data._id;
-    foundry.utils.setProperty(data, `flags.${MODULE_ID}.unionMove`, { key, source: move.uuid });
-    [item] = await actor.createEmbeddedDocuments("Item", [data]);
-  }
+  // The splash goes to every screen and doesn't hold up the roll.
+  playUnionCutin(key, { broadcast: true });
 
   // What limits a union move is the PU, not the item's own uses: the system counts the uses (talent) and castings
   // (spell) it has made, and refuses at the maximum ("usi massimi raggiunti"). So the count starts from zero each time.
@@ -81,6 +84,9 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       openMove: UnionMovesApp.#onOpen,
       clearMove: UnionMovesApp.#onClear,
+      pickArt: UnionMovesApp.#onPickArt,
+      playArt: UnionMovesApp.#onPlayArt,
+      cycleStyle: UnionMovesApp.#onCycleStyle,
       close: UnionMovesApp.#onClose
     }
   };
@@ -103,7 +109,9 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
       cells: columns.map((other, j) => {
         if (j < i) return {};
         const key = pairKey(actor.id, other.id);
-        return { key, move: moves[key] ?? null, label: `${actor.name} + ${other.name}` };
+        const move = moves[key] ?? null;
+        const style = move?.art ? CUTIN_STYLES[styleOf(move)] : null;
+        return { key, move, style, label: `${actor.name} + ${other.name}` };
       })
     }));
     return { columns, rows };
@@ -117,6 +125,13 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       zone.addEventListener("dragleave", () => zone.classList.remove("over"));
       zone.addEventListener("drop", event => this.#onDrop(event, zone));
+    }
+    // Right click on the art button takes the art away.
+    for (const button of this.element.querySelectorAll(".sum-art.set")) {
+      button.addEventListener("contextmenu", async event => {
+        event.preventDefault();
+        await this.#setArt(button.closest(".sum-drop").dataset.pair, null);
+      });
     }
     // Hovering a cell marks both PGs of the pair in the headers, as in the costs matrix.
     for (const zone of this.element.querySelectorAll(".sum-drop")) {
@@ -138,7 +153,9 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const item = await Item.implementation.fromDropData(data);
     if (!item) return;
     const moves = foundry.utils.deepClone(unionMoves());
-    moves[zone.dataset.pair] = { uuid: item.uuid, name: item.name, img: item.img };
+    // The art belongs to the pair: changing the move keeps it.
+    const art = moves[zone.dataset.pair]?.art;
+    moves[zone.dataset.pair] = { uuid: item.uuid, name: item.name, img: item.img, ...(art ? { art } : {}) };
     await game.settings.set(MODULE_ID, "unionMoves", moves);
     this.render();
   }
@@ -148,6 +165,40 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     delete moves[target.closest(".sum-drop").dataset.pair];
     await game.settings.set(MODULE_ID, "unionMoves", moves);
     this.render();
+  }
+
+  async #setArt(key, path) {
+    const moves = foundry.utils.deepClone(unionMoves());
+    if (!moves[key]) return;
+    if (path) moves[key].art = path;
+    else delete moves[key].art;
+    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    this.render();
+  }
+
+  static #onPickArt(_event, target) {
+    const key = target.closest(".sum-drop").dataset.pair;
+    new FilePicker({
+      type: "image",
+      current: unionMoves()[key]?.art ?? `modules/${MODULE_ID}/art/union/`,
+      callback: path => this.#setArt(key, path)
+    }).browse();
+  }
+
+  /** Next cut-in style for the pair (the order of CUTIN_STYLES). */
+  static async #onCycleStyle(_event, target) {
+    const key = target.closest(".sum-drop").dataset.pair;
+    const moves = foundry.utils.deepClone(unionMoves());
+    if (!moves[key]) return;
+    const ids = Object.keys(CUTIN_STYLES);
+    moves[key].style = ids[(ids.indexOf(styleOf(moves[key])) + 1) % ids.length];
+    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    this.render();
+  }
+
+  /** Preview on this screen only. */
+  static #onPlayArt(_event, target) {
+    playUnionCutin(target.closest(".sum-drop").dataset.pair);
   }
 
   static async #onOpen(_event, target) {
