@@ -14,7 +14,7 @@ art/
 ├─ paths/            percorsi (novice / expert / master)
 ├─ talents/          talenti e privilegi
 ├─ items/            oggetti, armi, armature
-├─ currency/         monete
+├─ currency/         monete (le icone di oro/argento/rame dell'inventario di gruppo si scelgono nelle impostazioni del modulo)
 ├─ effects/          effetti visivi e sfondi di effetti (glitch, galaxy…), icone degli stati
 ├─ ui/               grafica dell'interfaccia del modulo
 │

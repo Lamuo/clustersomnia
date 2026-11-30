@@ -24,6 +24,16 @@ export const CUTIN_STYLES = {
   color: { label: "Colori", icon: "fa-palette", colors: ["#2de0c4", "#6a2cff"] }
 };
 
+/**
+ * The name of a union move as it is now. The setting keeps the name the item had when it was assigned, which goes stale
+ * when the item is renamed (a hidden "???" that is later given its real name), so the item itself is asked first.
+ */
+export function currentMoveName(move) {
+  let name = null;
+  try { name = move?.uuid ? fromUuidSync(move.uuid)?.name : null; } catch { /* a pack not indexed yet */ }
+  return name || move?.name || "";
+}
+
 /** The style of a move: the one chosen for its pair, else by file type (a jpg is taken for a sketch on white). */
 export function styleOf(move) {
   if (CUTIN_STYLES[move?.style]) return move.style;
@@ -71,8 +81,9 @@ async function show(key, move) {
   try { await art.decode(); } catch { return; }
 
   // "Title - 3 PU - Alsa/Diane" (the naming of union moves): the title stands alone, the cost goes on its own.
-  const match = move.name?.trim().match(/^(.+?)\s+-\s+(\d+\s*PU)\s+-\s+.+$/i);
-  const title = match?.[1] ?? move.name ?? "";
+  const label = currentMoveName(move);
+  const match = label.trim().match(/^(.+?)\s+-\s+(\d+\s*PU)\s+-\s+.+$/i);
+  const title = match?.[1] ?? label;
   const cost = match?.[2] ?? "";
   const pair = key.split("|").map(id => game.actors.get(id)).filter(Boolean).map(shortName).join(" × ");
 

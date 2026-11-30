@@ -1,4 +1,5 @@
 import { pairKey, unionParty, pairCost, requestOperation, bubbleImage, defaultBubble, shortName } from "./union-meter.js";
+import { setWorldSetting } from "./settings-relay.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -83,6 +84,9 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _onRender(_context, _options) {
+    this._stateHook ??= Hooks.on("updateSetting", setting => {
+      if (setting.key === `${MODULE_ID}.unionState`) this.#syncUsed();
+    });
     const base = this.element.querySelector("input[name=defaultCost]");
     const inputs = [...this.element.querySelectorAll(".suc-cell input")];
 
@@ -119,20 +123,26 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const baseInput = this.element.querySelector("input[name=defaultCost]");
     const current = game.settings.get(MODULE_ID, "unionDefaultCost");
     const defaultCost = Math.min(100, Math.max(1, Math.round(Number(baseInput.value)) || current));
-    if (defaultCost !== current) await game.settings.set(MODULE_ID, "unionDefaultCost", defaultCost);
+    if (defaultCost !== current) await setWorldSetting("unionDefaultCost", defaultCost);
     const costs = {};
     for (const input of this.element.querySelectorAll("input[data-pair]")) {
       const cost = Math.max(1, Math.round(Number(input.value)) || defaultCost);
       if (cost !== defaultCost) costs[input.dataset.pair] = cost;
     }
-    await game.settings.set(MODULE_ID, "unionCosts", costs);
+    await setWorldSetting("unionCosts", costs);
 
     const images = {};
     for (const [actorId, src] of Object.entries(this.images)) {
       if (src !== defaultBubble(game.actors.get(actorId))) images[actorId] = src;
     }
-    await game.settings.set(MODULE_ID, "unionImages", images);
+    await setWorldSetting("unionImages", images);
     this.close();
+  }
+
+  async _onClose(options) {
+    if (this._stateHook !== undefined) Hooks.off("updateSetting", this._stateHook);
+    this._stateHook = undefined;
+    return super._onClose(options);
   }
 
   static async #onResetUsed(_event, _target) {

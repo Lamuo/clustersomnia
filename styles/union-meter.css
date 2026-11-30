@@ -97,6 +97,11 @@
   pointer-events: auto;
 }
 
+/* The effects and counters line sat 1px under the union bar; a little air so the two rows read as separate. */
+.cu-host .cu-extras {
+  margin-top: calc(7px * var(--cu-s));
+}
+
 .cu-host .cu-extras[hidden] {
   display: none;
 }

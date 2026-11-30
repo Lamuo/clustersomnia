@@ -1,5 +1,6 @@
 import { pairKey, unionParty, shortName } from "./union-meter.js";
-import { playUnionCutin, CUTIN_STYLES, styleOf } from "./union-cutin.js";
+import { playUnionCutin, CUTIN_STYLES, styleOf, currentMoveName } from "./union-cutin.js";
+import { setWorldSetting } from "./settings-relay.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -109,7 +110,7 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
       cells: columns.map((other, j) => {
         if (j < i) return {};
         const key = pairKey(actor.id, other.id);
-        const move = moves[key] ?? null;
+        const move = moves[key] ? { ...moves[key], name: currentMoveName(moves[key]) } : null;
         const style = move?.art ? CUTIN_STYLES[styleOf(move)] : null;
         return { key, move, style, label: `${actor.name} + ${other.name}` };
       })
@@ -156,14 +157,14 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     // The art belongs to the pair: changing the move keeps it.
     const art = moves[zone.dataset.pair]?.art;
     moves[zone.dataset.pair] = { uuid: item.uuid, name: item.name, img: item.img, ...(art ? { art } : {}) };
-    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    await setWorldSetting("unionMoves", moves);
     this.render();
   }
 
   static async #onClear(_event, target) {
     const moves = foundry.utils.deepClone(unionMoves());
     delete moves[target.closest(".sum-drop").dataset.pair];
-    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    await setWorldSetting("unionMoves", moves);
     this.render();
   }
 
@@ -172,7 +173,7 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!moves[key]) return;
     if (path) moves[key].art = path;
     else delete moves[key].art;
-    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    await setWorldSetting("unionMoves", moves);
     this.render();
   }
 
@@ -192,7 +193,7 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!moves[key]) return;
     const ids = Object.keys(CUTIN_STYLES);
     moves[key].style = ids[(ids.indexOf(styleOf(moves[key])) + 1) % ids.length];
-    await game.settings.set(MODULE_ID, "unionMoves", moves);
+    await setWorldSetting("unionMoves", moves);
     this.render();
   }
 

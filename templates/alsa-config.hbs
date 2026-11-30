@@ -29,6 +29,19 @@
           {{/each}}
         </select>
       </label>
+      <label class="gc-field">
+        <span>Mossa unione che dà i colpi di fuoco</span>
+        <input type="text" name="zeroMove" value="{{zeroMove}}" placeholder="Danza della Caccia">
+      </label>
+      <label class="gc-field">
+        <span>Colpi di fuoco che dà</span>
+        <input type="number" name="zeroStrikes" min="1" step="1" value="{{zeroStrikes}}">
+      </label>
+      <label class="gc-field">
+        <span>Colpi di fuoco rimasti ora (0: spento)</span>
+        <input type="number" name="zeroLeft" min="0" step="1" value="{{zeroLeft}}">
+      </label>
+      <p>Quando dal meter parte la mossa unione che ha questo personaggio tra i due e il cui nome inizia con il testo qui sopra (maiuscole a parte, per esempio «Danza della Caccia - 3 PU - Alsa/Vishara»), il personaggio ha tanti colpi di fuoco. Ogni attacco a mani nude (quello con gli stili) li usa uno alla volta, anche senza Genesis: è l'elemento Fuoco qui sotto, sopra lo stile scelto, senza cambiare il danno; il popup mostra una riga «Zero» per non usarlo in un colpo. Il campo «rimasti» li accende o li spegne a mano.</p>
       <p>Con quell'effetto attivo, ogni attacco del personaggio chiede quale elemento usare. L'elemento cambia nome, icona, descrizione e tipo di danno dell'attacco, solo nella card in chat. Il nome dell'effetto conta all'inizio: «Genesis» vale anche per «Genesis - Alsa». In «Nome dell'attacco», {nome} è il nome dell'attacco (o dello stile scelto).</p>
     </div>
 

@@ -1,6 +1,6 @@
 import {
   MODULE_ID, genesisElements, genesisActive, genesisActor, elementAttackName, composeIcon, attackStyles, styleProfile, damageTypeIcon,
-  gigantomachiaOptions, gigantomachiaActive, bloodDropIcon, composeBadges
+  gigantomachiaOptions, gigantomachiaActive, bloodDropIcon, composeBadges, zeroFireLeft
 } from "./alsa-data.js";
 import { AlsaConfigApp } from "./alsa-config-app.js";
 
@@ -139,15 +139,21 @@ Hooks.once("ready", () => {
     const genesis = Boolean(item) && genesisActive(this);
     const giganto = Boolean(item) && gigantomachiaActive(this);
     const profile = item ? styleProfile(this, item) : null;
+    // "Zero": while she has fire strikes left, her unarmed attack (the one with attack styles) gets the Fire element on
+    // top of its style. With Genesis on the Genesis row already offers Fire, so nothing is added there.
+    const fire = Boolean(profile) && !genesis && zeroFireLeft(this) > 0;
     if (genesis || giganto || profile) {
-      pending = { actorId: this.id, itemId: item.id, itemName: item.name, genesis, giganto, profile, at: Date.now() };
+      pending = { actorId: this.id, itemId: item.id, itemName: item.name, genesis, giganto, profile, fire, at: Date.now() };
     }
     return weaponAttack.call(this, itemId, ...rest);
   };
 
   proto.rollItemAttack = async function (item, ...args) {
     const mine = choice && choice.actorId === this.id && choice.itemId === item?.id ? choice : null;
-    const element = mine?.element ? genesisElements().find(candidate => candidate.id === mine.element) : null;
+    // A Zero strike is the Genesis element Fire (as the table edited it) with no row of its own to pick from.
+    const fireOn = Boolean(mine?.hasFire && mine.fire);
+    const element = mine?.element ? genesisElements().find(candidate => candidate.id === mine.element)
+      : fireOn ? genesisElements().find(candidate => candidate.id === "fire") ?? null : null;
     const style = mine?.style ? attackStyles(mine.profile).find(candidate => candidate.id === mine.style) : null;
     const giganto = mine?.giganto ? gigantomachiaOptions().find(candidate => candidate.id === mine.giganto) : null;
 
@@ -157,6 +163,8 @@ Hooks.once("ready", () => {
       if (mine.hasElements) flags[`flags.${MODULE_ID}.genesisLast`] = element?.id ?? null;
       if (mine.hasGiganto) flags[`flags.${MODULE_ID}.gigantoLast`] = giganto?.id ?? null;
       if (mine.hasStyles) flags[`flags.${MODULE_ID}.${styleFlag(mine.profile)}`] = style?.id ?? null;
+      // Each fire strike used takes one away; at zero the flag is off.
+      if (fireOn) flags[`flags.${MODULE_ID}.zeroFire`] = Math.max(0, zeroFireLeft(this) - 1);
       if (Object.keys(flags).length) this.update(flags).catch(() => {});
     }
 
@@ -219,11 +227,12 @@ Hooks.on("renderDialog", (app, html) => {
 
   const actor = game.actors.get(pending.actorId);
   const item = actor?.items.get(pending.itemId);
-  const { actorId, itemId, genesis, giganto, profile } = pending;
+  const { actorId, itemId, genesis, giganto, profile, fire } = pending;
   const withStyles = Boolean(profile);
   pending = null;
   if (!item) return;
 
+  const fireElement = fire ? genesisElements().find(candidate => candidate.id === "fire") ?? null : null;
   const elements = genesis ? genesisElements() : [];
   const options = giganto ? gigantomachiaOptions() : [];
   const styles = withStyles ? attackStyles(profile) : [];
@@ -235,6 +244,9 @@ Hooks.on("renderDialog", (app, html) => {
     hasElements: genesis,
     hasGiganto: giganto,
     hasStyles: withStyles,
+    // Zero: on until the player turns the strike off in the row.
+    hasFire: Boolean(fireElement),
+    fire: Boolean(fireElement),
     profile,
     element: elements.some(element => element.id === lastElement) ? lastElement : null,
     giganto: options.some(option => option.id === lastGiganto) ? lastGiganto : null,
@@ -255,6 +267,16 @@ Hooks.on("renderDialog", (app, html) => {
           <img src="${escape(baseIcon(item, style))}" alt="">
           <span>${escape(style.label)}</span>
         </button>`).join("")
+    }));
+  }
+  if (fireElement) {
+    rows.push(rowMarkup({
+      cls: "cs-zero", title: "Zero", label: "Fuoco di Zero",
+      tiles: `
+        <button type="button" class="cs-el" data-zero="fire" style="--el: ${escape(fireElement.color)}" aria-pressed="true">
+          <img src="${escape(fireElement.icon)}" alt="">
+          <span>${escape(fireElement.label)} · ${zeroFireLeft(actor)}</span>
+        </button>`
     }));
   }
   if (genesis) {
@@ -283,6 +305,8 @@ Hooks.on("renderDialog", (app, html) => {
   const styleGrid = root.querySelector(".cs-styles .cs-genesis-grid");
   const elementGrid = root.querySelector(".cs-elements .cs-genesis-grid");
   const gigantoGrid = root.querySelector(".cs-giganto .cs-genesis-grid");
+  const zeroGrid = root.querySelector(".cs-zero .cs-genesis-grid");
+  const zeroPreview = root.querySelector(".cs-zero .cs-genesis-preview");
   const stylePreview = root.querySelector(".cs-styles .cs-genesis-preview");
   const elementPreview = root.querySelector(".cs-elements .cs-genesis-preview");
   const gigantoPreview = root.querySelector(".cs-giganto .cs-genesis-preview");
@@ -309,6 +333,16 @@ Hooks.on("renderDialog", (app, html) => {
   };
 
   const paint = () => {
+    if (zeroGrid) {
+      for (const tile of zeroGrid.children) {
+        tile.classList.toggle("active", choice.fire);
+        tile.setAttribute("aria-pressed", String(choice.fire));
+      }
+      const left = zeroFireLeft(actor);
+      zeroPreview.textContent = choice.fire
+        ? `${elementAttackName(fireElement, { name: styledName(item, styleOf(choice.style)) })} · ${fireElement.damageType} · colpi rimasti: ${left}`
+        : "senza fuoco: il colpo resta normale e non conta";
+    }
     if (styleGrid) {
       for (const tile of styleGrid.children) {
         const on = tile.dataset.style === choice.style;
@@ -368,6 +402,11 @@ Hooks.on("renderDialog", (app, html) => {
     const tile = event.target.closest("[data-giganto]");
     if (!tile) return;
     choice.giganto = choice.giganto === tile.dataset.giganto ? null : tile.dataset.giganto;
+    paint();
+  });
+  zeroGrid?.addEventListener("click", event => {
+    if (!event.target.closest("[data-zero]")) return;
+    choice.fire = !choice.fire;
     paint();
   });
   paint();

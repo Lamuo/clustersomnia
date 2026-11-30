@@ -1,6 +1,7 @@
 import {
   MODULE_ID, GENESIS_DEFAULTS, STYLE_DEFAULTS, GIGANTO_DEFAULTS, ICON_MODES,
-  genesisElements, attackStyles, gigantomachiaOptions, genesisActor, genesisIconMode, alsaSetting
+  genesisElements, attackStyles, gigantomachiaOptions, genesisActor, genesisIconMode, alsaSetting,
+  zeroFireLeft, zeroStrikes
 } from "./alsa-data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -56,6 +57,9 @@ export class AlsaConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
         id: actor.id, name: actor.name, selected: actor.id === current?.id
       })),
       effectName: alsaSetting("effectName"),
+      zeroMove: alsaSetting("zeroMove"),
+      zeroStrikes: zeroStrikes(),
+      zeroLeft: zeroFireLeft(current),
       iconModes: ICON_MODES.map(mode => ({ ...mode, selected: mode.id === genesisIconMode() })),
       elements,
       gigantomachia,
@@ -134,6 +138,8 @@ export class AlsaConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       gigantomachia: this.#collect(".gc-gi", GIGANTO_DEFAULTS, ["label", "name", "description"]),
       gigantoEffect: read("gigantoEffect").trim() || "Gigantomachia",
       effectName: read("effectName").trim() || "Genesis",
+      zeroMove: read("zeroMove").trim() || "Danza della Caccia",
+      zeroStrikes: Math.max(1, Math.round(Number(read("zeroStrikes"))) || 2),
       iconMode: read("iconMode"),
       styleWeapon: read("styleWeapon").trim() || "Pugno",
       styleBlock: read("styleBlock").trim(),
@@ -145,6 +151,9 @@ export class AlsaConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
     // Cleared first, so a card put back to its defaults does not keep the keys it had before.
     await actor.unsetFlag(MODULE_ID, "alsa");
     await actor.setFlag(MODULE_ID, "alsa", config);
+    // The fire strikes left are the actor's own flag, apart from the configuration: set by hand here (0 = off).
+    const left = Math.min(config.zeroStrikes, Math.max(0, Math.round(Number(read("zeroLeft"))) || 0));
+    if (left !== zeroFireLeft(actor)) await actor.setFlag(MODULE_ID, "zeroFire", left);
     ui.notifications.info("Modalità Genesis, Gigantomachia e stili del Pugno salvati.");
     this.close();
   }

@@ -291,6 +291,45 @@
   color: #e06a5a;
 }
 
+/* The icon before the name: a picked picture, or a coin glyph tinted like the metal. Small, a cue and not a button. */
+.ci-coin-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ci-coin-slot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.ci-coin-slot:empty {
+  display: none;
+}
+
+.ci-coin-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ci-coin-glyph {
+  width: auto;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ci-coin-gc { color: #e2b13c; }
+.ci-coin-ss { color: #c3ccd6; }
+.ci-coin-cp { color: #c4733f; }
+
 .ci-panel .ci-coin input {
   width: 100%;
   padding: 2px 4px;

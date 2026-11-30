@@ -194,7 +194,10 @@ const LEGACY_SETTINGS = {
   // Added later: no older world setting to fall back on.
   styleHybridWeapon: [null, "Artigli (Ibrido)"],
   styleHybridEffect: [null, "Forma Ibrida"],
-  gigantoEffect: [null, "Gigantomachia"]
+  gigantoEffect: [null, "Gigantomachia"],
+  // The union move that sets the fire strikes (see armZeroFire), and how many strikes it gives.
+  zeroMove: [null, "Danza della Caccia"],
+  zeroStrikes: [null, 2]
 };
 
 export function alsaConfig() {
@@ -241,6 +244,34 @@ export function genesisActive(actor) {
 /** Gigantomachia is on while its effect is enabled on the actor, the same way. */
 export function gigantomachiaActive(actor) {
   return modeActive(actor, alsaSetting("gigantoEffect") || "Gigantomachia");
+}
+
+/**
+ * "Zero" (the union move of Alsa and Vishara): Alsa throws two fire strikes. It is the Genesis element Fire on top of
+ * her unarmed attack (so the attack style stays the base), with no change to the damage, and without Genesis being on.
+ * The flag `zeroFire` on the actor is how many strikes are left; the union meter sets it when the move is used and each
+ * fire strike takes one away (see alsa.js).
+ */
+export const zeroFireLeft = actor => actor?.id === genesisActor()?.id ? Math.max(0, Number(actor.getFlag(MODULE_ID, "zeroFire")) || 0) : 0;
+export const zeroStrikes = () => Math.max(1, Math.round(Number(alsaSetting("zeroStrikes"))) || 2);
+
+/**
+ * Whether a union move is the one that gives the fire strikes: the Genesis actor is one of the pair and the move's name
+ * starts with the configured text (case aside). The move's name is the one of the item assigned to the pair in the union
+ * moves window, e.g. "Danza della Caccia - 3 PU - Alsa/Vishara".
+ */
+export function zeroMoveMatches(actors, moveName) {
+  const alsa = genesisActor();
+  const start = String(alsaSetting("zeroMove") ?? "").trim().toLowerCase();
+  return Boolean(alsa && start && actors.some(actor => actor?.id === alsa.id)
+    && String(moveName ?? "").trim().toLowerCase().startsWith(start));
+}
+
+/** Sets the fire strikes on the Genesis actor when the union move played is the configured one and she is in the pair. */
+export async function armZeroFire(actors, moveName) {
+  if (!zeroMoveMatches(actors, moveName)) return false;
+  await genesisActor().setFlag(MODULE_ID, "zeroFire", zeroStrikes());
+  return true;
 }
 
 /** The attack's name for an element: its template with {nome} replaced, or the attack's own name if the template is empty. */

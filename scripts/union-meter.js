@@ -1,10 +1,13 @@
 import { UnionConfigApp } from "./union-config-app.js";
-import { UnionMovesApp, useUnionMove } from "./union-moves.js";
+import { UnionMovesApp, useUnionMove, unionMoves } from "./union-moves.js";
+import { armZeroFire } from "./alsa-data.js";
+import { currentMoveName } from "./union-cutin.js";
 import { displayedEffects, tokenEffects, effectKey, stepCounter, pendingBurst, counterKey } from "./persistence.js";
 import { shownOnCard } from "./card-visibility.js";
 import { tempHp } from "./temp-hp.js";
 import { popOut, closePopout } from "./popout.js";
 import { effectTags, specializationOf } from "./tags.js";
+import { isPrepared } from "./prepared-spells.js";
 
 /**
  * Puts `nodes` (elements or text) into `container`, but only when they differ from what is there. Every update of the
@@ -422,6 +425,9 @@ const OPERATIONS = {
     await setPoints(actorA, pointsOf(actorA) - cost);
     await setPoints(actorB, pointsOf(actorB) - cost);
     state.used.push(pairKey(a, b));
+    // Alsa's "Zero" move gives her fire strikes: set here, by the GM, so it works whoever owns which PG.
+    try { await armZeroFire([actorA, actorB], currentMoveName(unionMoves()[pairKey(a, b)])); }
+    catch (error) { console.error(`${MODULE_ID} | ${error.message}`); }
     return true;
   },
   async resetUsed(state) {
@@ -492,9 +498,10 @@ Hooks.once("ready", async () => {
     if (message.type !== "union-op") return;
     if (game.users.activeGM?.id !== game.user.id) return;
     if (!canEdit(game.users.get(message.userId))) return;
-    // Players may only nudge points and spend ready pairs; resets stay with the GM.
-    if (!["delta", "use"].includes(message.op)) return;
+    // Players may nudge points, spend ready pairs and, from the costs window, mark a pair used or clear them all.
+    if (!["delta", "use", "toggleUsed", "resetUsed"].includes(message.op)) return;
     if (message.op === "delta" && !Number.isFinite(message.args?.delta)) return;
+    if (message.op === "toggleUsed" && !/^[A-Za-z0-9]{16}|[A-Za-z0-9]{16}$/.test(message.args?.key ?? "")) return;
     applyOperation(message.op, message.args);
   });
   window.addEventListener("resize", foundry.utils.debounce(() => renderMeter(), 150));
@@ -1186,7 +1193,9 @@ function updateCastings(row, actor) {
   const spells = actor.items.filter(item => item.type === "spell");
   element.hidden = !spells.length;
   if (!spells.length) return;
-  const left = spells.reduce((sum, spell) => {
+  // Only the spells prepared for this period count (flag set on the sheet's magic tab); none prepared shows zero.
+  const prepared = spells.filter(isPrepared);
+  const left = prepared.reduce((sum, spell) => {
     const max = Number(spell.system.castings?.max) || 0;
     const used = Number(spell.system.castings?.value) || 0;
     return sum + Math.max(0, max - used);
@@ -1195,7 +1204,9 @@ function updateCastings(row, actor) {
   icon.className = "fa-solid fa-wand-sparkles";
   syncChildren(element, [icon, String(left)]);
   element.classList.toggle("empty", left === 0);
-  element.dataset.tooltip = `Magie rimaste: ${left}`;
+  element.dataset.tooltip = prepared.length
+    ? `Magie rimaste: ${left} (${prepared.length} preparate)`
+    : "Nessuna magia preparata";
 }
 
 /**

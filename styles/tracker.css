@@ -755,9 +755,9 @@
   height: 12px;
   box-sizing: border-box;
   border-radius: 50%;
-  border: 2px solid rgba(250, 32, 11, 0.75);
-  background: rgba(20, 6, 6, 0.55);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(232, 222, 208, 0.5);
+  background: rgba(20, 6, 6, 0.4);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
   transform: none;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
@@ -772,15 +772,16 @@
 }
 
 .attribute > .cs-primary-dot:hover {
-  border-color: #ff4a2e;
-  background: rgba(250, 32, 11, 0.35);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 7px 1px rgba(250, 32, 11, 0.7);
+  border-color: rgba(240, 232, 220, 0.85);
+  background: rgba(192, 40, 26, 0.4);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
 .attribute > .cs-primary-dot.chosen {
-  border-color: #ff4a2e;
-  background: radial-gradient(circle at 35% 35%, #ff8a70 0%, #fa200b 55%, #a50f00 100%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 6px rgba(250, 32, 11, 0.65);
+  /* The same red as the prepared-spell diamond (less saturated, easy on the eyes) with a soft warm-light rim. */
+  border-color: #e8ded0;
+  background: #c0281a;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
   cursor: default;
 }
 
@@ -792,8 +793,29 @@
 .demonlord .wealth .body .coins .cointitle,
 .creature .wealth .body .coins .cointitle,
 .vehicle .wealth .body .coins .cointitle {
-  width: 55px;
+  width: auto;
+  min-width: 55px;
   white-space: nowrap;
+}
+
+/* The coin icon in front of the name (party-inventory.js): small, level with the text. */
+.demonlord .wealth .body .coins .cointitle .ci-coin-icon,
+.creature .wealth .body .coins .cointitle .ci-coin-icon,
+.vehicle .wealth .body .coins .cointitle .ci-coin-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+.demonlord .wealth .body .coins .cointitle .ci-coin-glyph,
+.creature .wealth .body .coins .cointitle .ci-coin-glyph,
+.vehicle .wealth .body .coins .cointitle .ci-coin-glyph {
+  width: auto;
+  height: auto;
+  font-size: 12px;
+  vertical-align: baseline;
 }
 
 /* Chat card header (talent, spell, attack...): the system fixes it at 50px, floats the title and lets flex squeeze the
@@ -889,4 +911,143 @@
 .dl-editor-box .editor-menu .pm-dropdown ul li:hover {
   background: #7a6379;
   color: #fff;
+}
+
+/* Prepared spells (prepared-spells.js): a narrow column between a spell's name and its type, with a diamond that is
+   hollow when the spell isn't chosen for the period and filled when it is. The system's row is a 12-column grid, so the
+   magic tab's header and rows become 6 + 26px + 6 tracks and the new cell takes the middle one. */
+.tab.spells .cs-prep-grid {
+  grid-template-columns: repeat(6, 1fr) 26px repeat(6, 1fr);
+}
+
+.tab.spells .cs-prep-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab.spells button.cs-prep,
+.tab.spells button.cs-prep-head {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tab.spells button.cs-prep {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.tab.spells button.cs-prep:disabled,
+.tab.spells button.cs-prep-head:disabled {
+  cursor: default;
+}
+
+.tab.spells .cs-prep i,
+.tab.spells .cs-prep-head i {
+  display: block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: transparent;
+  border: 1.5px solid #8a7a6a;
+  transform: rotate(45deg);
+  transition: transform 0.12s ease;
+}
+
+.tab.spells .cs-prep.cs-prep-on i,
+.tab.spells .cs-prep-head i {
+  background: #c0281a;
+  border-color: #6e120a;
+}
+
+.tab.spells button.cs-prep:not(:disabled):hover i {
+  transform: rotate(45deg) scale(1.25);
+}
+
+.tab.spells button.cs-prep:focus-visible,
+.tab.spells button.cs-prep-head:focus-visible {
+  outline: 2px solid #c0281a;
+  outline-offset: 1px;
+}
+
+/* The header: the filled diamond with how many are prepared. */
+.tab.spells button.cs-prep-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 11px;
+}
+
+.tab.spells .cs-prep-head i {
+  width: 7px;
+  height: 7px;
+}
+
+/* A spell that isn't prepared fades; hovering or focusing it brings it back so it can still be read and rolled. */
+.tab.spells .dl-item-row.cs-unprepared {
+  opacity: 0.5;
+}
+
+.tab.spells .dl-item-row.cs-unprepared:hover,
+.tab.spells .dl-item-row.cs-unprepared:focus-within {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab.spells .cs-prep i,
+  .tab.spells .cs-prep-head i,
+  .tab.spells .dl-item-row.cs-unprepared {
+    transition: none;
+  }
+}
+
+/* Collapsible groups (collapsible-groups.js): the heading of a path or tradition folds the rows under it. */
+.cs-group-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cs-group-heading:focus-visible {
+  outline: 2px solid #c0281a;
+  outline-offset: 1px;
+}
+
+.cs-group-chevron {
+  flex: 0 0 auto;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.cs-group-collapsed .cs-group-chevron {
+  transform: rotate(-90deg);
+}
+
+.cs-group-count {
+  font-weight: normal;
+  opacity: 0.65;
+}
+
+.cs-group-heading:hover .cs-group-chevron,
+.cs-group-heading:hover .cs-group-count {
+  opacity: 1;
+}
+
+.cs-group-hidden {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-group-chevron { transition: none; }
 }

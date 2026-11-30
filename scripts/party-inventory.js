@@ -26,13 +26,39 @@ const hasQuantity = item => item.system && "quantity" in item.system;
 // The party's money: not items, and always split, so it is a small section of its own. Kept in the actor flag `coins`
 // (the inventory actor is a vehicle, which has no wealth fields in the system). Order: highest first; no bits.
 const COINS = [
-  { id: "gc", label: "Oro" },
-  { id: "ss", label: "Argento" },
-  { id: "cp", label: "Rame" }
+  { id: "gc", label: "Oro", of: "dell'oro", setting: "coinIconGold" },
+  { id: "ss", label: "Argento", of: "dell'argento", setting: "coinIconSilver" },
+  { id: "cp", label: "Rame", of: "del rame", setting: "coinIconCopper" }
 ];
+
+/**
+ * The little icon before a coin's name: the image picked in the module settings (world setting `coinIcon<Metal>`), or,
+ * until one is picked, a plain coin glyph tinted like the metal. Same markup for the panel's first draw and its redraws.
+ */
+function coinIconMarkup(coin) {
+  const src = game.settings.get(MODULE_ID, coin.setting);
+  return src
+    ? `<img class="ci-coin-icon" src="${escape(src)}" alt="" draggable="false">`
+    : `<i class="fas fa-coins ci-coin-icon ci-coin-glyph ci-coin-${coin.id}" aria-hidden="true"></i>`;
+}
 
 const coinKey = (actor, coin) => `coin|${actor.id}|${coin}`;
 const coinValue = (actor, coin) => pendingBurst(coinKey(actor, coin)) ?? (Number(actor.getFlag(FLAG_NAMESPACE, "coins")?.[coin]) || 0);
+
+// The same icon on the system's own sheets (the wealth section of every actor): in front of "Oro", "Argento", "Rame".
+// The coin is read from the field's name (`system.wealth.gc`), not from the order, so a sheet that moves them still works.
+// Bits have no icon. A sheet repaints from scratch on each render, so this just runs again.
+Hooks.on("renderActorSheet", (_sheet, html) => {
+  const root = html[0] ?? html;
+  for (const block of root.querySelectorAll(".wealth .coins")) {
+    const field = block.querySelector("[name^='system.wealth.'], label[for^='system.wealth.']");
+    const id = (field?.getAttribute("name") ?? field?.getAttribute("for"))?.split(".").pop();
+    const coin = COINS.find(candidate => candidate.id === id);
+    const title = block.querySelector(".cointitle");
+    if (!coin || !title || title.querySelector(".ci-coin-icon")) continue;
+    title.insertAdjacentHTML("afterbegin", coinIconMarkup(coin));
+  }
+});
 
 /** Changes one coin by `delta` (or sets it with `absolute`): the field shows it at once, a burst of clicks is one write. */
 function changeCoin(actor, coin, { delta = 0, absolute = null }, input) {
@@ -116,6 +142,13 @@ function draw(body) {
   const actor = inventoryActor();
   const canEdit = Boolean(actor?.isOwner);
   for (const el of body.querySelectorAll(".ci-toolbar button")) el.disabled = !canEdit;
+  for (const slot of body.querySelectorAll(".ci-coin-slot")) {
+    const markup = coinIconMarkup(COINS.find(coin => coin.id === slot.dataset.coin));
+    if (slot.dataset.markup !== markup) {
+      slot.innerHTML = markup;
+      slot.dataset.markup = markup;
+    }
+  }
   for (const input of body.querySelectorAll(".ci-coin input")) {
     input.disabled = !canEdit;
     // The field being typed in is left alone.
@@ -375,7 +408,7 @@ const showInventory = floatingWindow({
         <button type="button" data-action="new-folder" title="Nuova cartella"><i class="fas fa-folder-plus"></i> Cartella</button>
       </div>
       <div class="ci-coins" title="Monete del gruppo, da dividere. Clic sul nome: +1, clic destro: −1 (Maiusc: 10)">
-        ${COINS.map(coin => `<label class="ci-coin"><span class="ci-coin-label" data-coin="${coin.id}">${coin.label}</span><input type="number" min="0" step="1" data-coin="${coin.id}" value="0"></label>`).join("")}
+        ${COINS.map(coin => `<label class="ci-coin"><span class="ci-coin-label" data-coin="${coin.id}"><span class="ci-coin-slot" data-coin="${coin.id}"></span>${coin.label}</span><input type="number" min="0" step="1" data-coin="${coin.id}" value="0"></label>`).join("")}
       </div>
       <ul class="ci-list"></ul>
     </div>`,
@@ -402,6 +435,19 @@ Hooks.once("init", () => {
     scope: "client", config: true, type: Boolean, default: false, onChange: showInventory
   });
   game.settings.register(MODULE_ID, "inventoryBox", { scope: "client", config: false, type: Object, default: {} });
+  // The coins' icons: one picture each, picked here. Empty = the tinted coin glyph.
+  for (const coin of COINS) {
+    game.settings.register(MODULE_ID, coin.setting, {
+      name: `Inventario di gruppo: icona ${coin.of}`,
+      hint: "Piccola immagine davanti al nome della moneta. Vuoto: una moneta colorata.",
+      scope: "world", config: true, type: String, default: "", filePicker: "image",
+      onChange: () => {
+        if (panel) draw(panel);
+        // Open actor sheets show the icons too: they pick up the change on their next render.
+        for (const app of Object.values(ui.windows)) if (app instanceof ActorSheet) app.render();
+      }
+    });
+  }
   // Which folders this client keeps folded.
   game.settings.register(MODULE_ID, "inventoryCollapsed", {
     scope: "client", config: false, type: Object, default: { ids: [] }
