@@ -8,7 +8,7 @@ Quando una coppia di PG usa la sua mossa unione dal meter, su **tutti** gli sche
 2. Chi clicca la mossa sul meter fa partire `useUnionMove` (`scripts/union-moves.js`), che chiama `playUnionCutin(key, { broadcast: true })` e poi tira.
 3. `playUnionCutin` (`scripts/union-cutin.js`) manda sul socket del modulo solo `{ type: "union-cutin", key }`, con `key` = id dei due PG ordinati e uniti da `|`. Ogni client legge **da solo** art, nome e colori dall'impostazione `unionMoves`: nessun percorso arriva mai da un altro client.
 4. Ogni client costruisce un `div.cs-cutin`, lo anima per `DURATION_MS` (3600 ms) e lo rimuove. Più animazioni di fila si mettono in coda.
-5. Senza art non parte nulla. Ogni giocatore può spegnerla dalle impostazioni del modulo (*Mossa unione: animazione a schermo*, per client).
+5. Senza art non parte nulla. Ogni giocatore può spegnerla dalle impostazioni del modulo (*Mossa unione: animazione a schermo*, per client). Il suono si spegne a parte (*Mossa unione: suono*, per client), tenendo l'animazione.
 
 ## Configurarla (dall'interfaccia)
 
@@ -28,6 +28,32 @@ Uno stile decide come sta l'art nella scena. Sono due, ed è la coppia a sceglie
 
 - **Schizzo** (penna): per un disegno su fondo bianco, anche jpg. Il bianco prende il colore della fascia (`mix-blend-mode: multiply`), restano le linee, ed è tagliato dalla fascia obliqua.
 - **Colori** (tavolozza): per l'art finita, mostrata com'è, senza fusione e senza ritaglio, alta più dello schermo, così i personaggi possono uscire dalla fascia. Deve avere **sfondo trasparente** (PNG o WebP); con un jpg si vedrebbe il suo fondo.
+
+- **Tinta** (secchiello): come lo Schizzo, ma i due colori della fascia (primario e accent) li scegli tu nella finestra dell'aspetto; con gli altri due stili i colori sono quelli della skin.
+
+## La finestra dell'aspetto
+
+Dal pulsante con la tavolozza sulla cella della mossa si apre una finestra con in cima l'**anteprima dal vivo** (la fascia vera, a riposo, in miniatura: cambia mentre scegli) e quattro schede. *Prova a schermo* fa partire l'animazione vera sul tuo schermo, suono compreso. Non si salva niente finché non premi *Salva*; ciò che resta al valore di base non viene scritto. Tutto sta in `unionMoves[coppia]`; il codice della finestra è `scripts/union-look.js`.
+
+| Scheda | Cosa si sceglie | Campo |
+| --- | --- | --- |
+| Immagine | stile dell'art (con *Tinta*: colore primario e accent) e skin | `style`, `colors`, `skin` |
+| Fascia | lato (sinistra, centro, destra), trasparenza (0-85%), velo scuro | `side`, `opacity`, `veil` |
+| Testo | font (quelli di Foundry, `CONFIG.fontDefinitions`), colore, dimensione (60-140%), inclinazione (±10°) | `font`, `textColor`, `titleSize`, `tilt` |
+| Movimento | entrata (Scorri, Zoom, Taglio, Caduta, Lampo), durata (2-8 s), tremolio (nessuno-forte), suono | `enter`, `duration`, `shake`, `sound` |
+
+`lookOf(move)` in `union-cutin.js` restituisce tutto già risolto (valori mancanti o non validi tornano al base: `LOOK_DEFAULTS`, `RANGES`).
+
+## Skin e trasparenza
+
+La skin decide com'è fatta la fascia, indipendentemente dallo stile: Classica, Stelle, Mezzatinta, Griglia, Raggi, Riflesso, Brace (`CUTIN_SKINS`; ognuna ha colori e trasparenza di partenza). Una skin nuova è una voce lì più un blocco CSS `.cs-skin-<id>` (con `fx: true` ha un livello `.cs-cutin-fx` da disegnare; animare solo `transform`/`opacity`). La trasparenza sfuma tutta la fascia, art compresa (serve un fondo solido per la fusione dello schizzo); non toccata, vale quella della skin.
+
+## Aggiungere un'opzione
+
+- **Entrata**: una voce in `CUTIN_ENTRANCES`, i keyframes `cs-slab-<id>` e `cs-text-<id>` e la classe `.cs-enter-<id>` nel CSS (imposta `--cs-slab-name`, `--cs-text-name` e, se serve, `--cs-shake-delay`).
+- **Lato**: una voce in `CUTIN_SIDES` e il blocco `.cs-side-<id>` (imposta `--cs-clip`, la forma della fascia).
+- **Qualsiasi altro campo**: aggiungilo a `lookOf` / `LOOK_DEFAULTS`, a `buildCutin` (una variabile CSS sulla radice), alla finestra e, per i Trusted, a `MOVE_KEYS` e al validatore in `settings-relay.js`.
+- Il tremolio usa la proprietà `translate`, a parte da `transform`, quindi si somma a qualunque entrata. Con "riduci movimento" l'animazione è una semplice dissolvenza e il tremolio è spento.
 
 Se per una coppia non è stato scelto uno stile, vale la regola `styleOf`: jpg → Schizzo, tutto il resto → Colori.
 

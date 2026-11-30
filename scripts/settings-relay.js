@@ -13,12 +13,14 @@ const ID = "[A-Za-z0-9]{16}";
 const PAIR = new RegExp(`^${ID}\\|${ID}$`);
 const ACTOR = new RegExp(`^${ID}$`);
 const COLOR = /^#[0-9a-f]{3,8}$/i;
-const MOVE_KEYS = ["uuid", "name", "img", "art", "style", "colors"];
+const MOVE_KEYS = ["uuid", "name", "img", "art", "style", "skin", "opacity", "font", "colors",
+  "side", "enter", "duration", "shake", "textColor", "veil", "titleSize", "tilt", "sound"];
 
 const isPlain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // A file path of the data folder: no scheme, no "//", so nothing a client sends can point a picture at another site.
 const isPath = value => typeof value === "string" && value.length > 0 && value.length < 400
   && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith("//");
+const inRange = (value, min, max) => value === undefined || (typeof value === "number" && value >= min && value <= max);
 const costOf = value => Number.isInteger(value) && value >= 1 && value <= 100;
 
 const VALIDATORS = {
@@ -32,6 +34,15 @@ const VALIDATORS = {
     && (move.img === undefined || isPath(move.img))
     && (move.art === undefined || isPath(move.art))
     && (move.style === undefined || (typeof move.style === "string" && move.style.length < 30))
+    && (move.skin === undefined || (typeof move.skin === "string" && move.skin.length < 30))
+    && inRange(move.duration, 2000, 8000) && inRange(move.veil, 0, 1) && inRange(move.titleSize, 0.6, 1.4) && inRange(move.tilt, -10, 10)
+    && (move.side === undefined || ["left", "center", "right"].includes(move.side))
+    && (move.enter === undefined || ["slide", "zoom", "wipe", "drop", "flash"].includes(move.enter))
+    && (move.shake === undefined || [0, 1, 2, 3].includes(move.shake))
+    && (move.textColor === undefined || /^#[0-9a-f]{6}$/i.test(move.textColor))
+    && (move.sound === undefined || isPath(move.sound))
+    && (move.font === undefined || (typeof move.font === "string" && /^[\w \-']{1,60}$/.test(move.font)))
+    && (move.opacity === undefined || (typeof move.opacity === "number" && move.opacity >= 0.15 && move.opacity <= 1))
     && (move.colors === undefined || (Array.isArray(move.colors) && move.colors.length === 2 && move.colors.every(c => COLOR.test(c)))))
 };
 

@@ -31,7 +31,7 @@
               <button type="button" class="sum-clear" data-action="clearMove" title="Togli la mossa" aria-label="Togli la mossa di {{cell.label}}"><i class="fas fa-xmark"></i></button>
               <button type="button" class="sum-art{{#if cell.move.art}} set{{/if}}" data-action="pickArt" title="{{#if cell.move.art}}Art dell'animazione: clicca per cambiarla, tasto destro per toglierla{{else}}Scegli l'art dell'animazione a schermo{{/if}}" aria-label="Art dell'animazione di {{cell.label}}"><i class="fas fa-image"></i></button>
               {{#if cell.move.art}}
-              <button type="button" class="sum-style" data-action="cycleStyle" title="Stile: {{cell.style.label}} (clicca per cambiarlo)" aria-label="Stile dell'animazione di {{cell.label}}: {{cell.style.label}}"><i class="fas {{cell.style.icon}}"></i></button>
+              <button type="button" class="sum-style" data-action="pickLook" title="Aspetto: {{cell.style.label}} · {{cell.skin.label}} (clicca per cambiarlo)" aria-label="Aspetto dell'animazione di {{cell.label}}: {{cell.style.label}}, {{cell.skin.label}}"><i class="fas fa-swatchbook"></i></button>
               <button type="button" class="sum-play" data-action="playArt" title="Anteprima dell'animazione" aria-label="Anteprima dell'animazione di {{cell.label}}"><i class="fas fa-play"></i></button>
               {{/if}}
               {{else}}

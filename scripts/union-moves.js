@@ -1,5 +1,6 @@
 import { pairKey, unionParty, shortName } from "./union-meter.js";
-import { playUnionCutin, CUTIN_STYLES, styleOf, currentMoveName } from "./union-cutin.js";
+import { playUnionCutin, CUTIN_STYLES, CUTIN_SKINS, styleOf, skinOf, currentMoveName } from "./union-cutin.js";
+import { openLookDialog } from "./union-look.js";
 import { setWorldSetting } from "./settings-relay.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -87,7 +88,7 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
       clearMove: UnionMovesApp.#onClear,
       pickArt: UnionMovesApp.#onPickArt,
       playArt: UnionMovesApp.#onPlayArt,
-      cycleStyle: UnionMovesApp.#onCycleStyle,
+      pickLook: UnionMovesApp.#onPickLook,
       close: UnionMovesApp.#onClose
     }
   };
@@ -112,7 +113,8 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const key = pairKey(actor.id, other.id);
         const move = moves[key] ? { ...moves[key], name: currentMoveName(moves[key]) } : null;
         const style = move?.art ? CUTIN_STYLES[styleOf(move)] : null;
-        return { key, move, style, label: `${actor.name} + ${other.name}` };
+        const skin = move?.art ? CUTIN_SKINS[skinOf(move)] : null;
+        return { key, move, style, skin, label: `${actor.name} + ${other.name}` };
       })
     }));
     return { columns, rows };
@@ -186,15 +188,9 @@ export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }).browse();
   }
 
-  /** Next cut-in style for the pair (the order of CUTIN_STYLES). */
-  static async #onCycleStyle(_event, target) {
-    const key = target.closest(".sum-drop").dataset.pair;
-    const moves = foundry.utils.deepClone(unionMoves());
-    if (!moves[key]) return;
-    const ids = Object.keys(CUTIN_STYLES);
-    moves[key].style = ids[(ids.indexOf(styleOf(moves[key])) + 1) % ids.length];
-    await setWorldSetting("unionMoves", moves);
-    this.render();
+  /** The look window of the pair's cut-in (union-look.js); redraws this window after a save. */
+  static #onPickLook(_event, target) {
+    return openLookDialog(target.closest(".sum-drop").dataset.pair, () => this.render());
   }
 
   /** Preview on this screen only. */
