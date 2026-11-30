@@ -47,7 +47,7 @@ I permessi valgono per l'intero compendio, non per singola cartella. Se il GM co
 
 ## Il tracker
 
-Si apre dal **Token HUD**: selezionare un token sulla scena e cliccare l'icona aggiunta dal modulo (tooltip *Open Tracker*). Ogni attore ha la sua finestra.
+Si apre dal **Token HUD** (selezionare un token e cliccare la bacchetta aggiunta dal modulo) o dal pulsante nella barra del titolo della scheda dell'attore: è il pannello dell'attore, con il Tracker come prima scheda. Ogni attore ha la sua finestra. Le guide complete sono in [`docs/tracker/`](docs/tracker/README.md).
 
 **PV** — i pulsanti `−1` e `+1` modificano i punti ferita dell'attore; il valore resta sempre tra 0 e il massimo.
 
@@ -61,6 +61,10 @@ La finestra si aggiorna da sola quando l'attore, i suoi effetti o i suoi oggetti
 
 - I dati del tracker (contatori ed effetti selezionati) sono salvati nei flag `clustersomnia` dell'attore.
 - Chi arriva da una versione precedente che usava il modulo separato `my-tracker`: al primo avvio del mondo con un GM collegato i dati vengono migrati automaticamente, senza interventi manuali.
+
+## Documentazione
+
+Tutto ciò che il modulo aggiunge oltre ai compendi (tracker, punti unione e card del gruppo, mosse unione con animazione, finestre flottanti, Genesis di Alsa, ritocchi alle regole, relay per i Trusted) è documentato in [`docs/`](docs/README.md), un README per area con disegni e informazioni precise. Chi contribuisce parta da lì.
 
 ## Per chi contribuisce
 

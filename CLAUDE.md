@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A **Foundry VTT v12 module** (`id: clustersomnia`) for the *Shadow of the Demon Lord* (`demonlord`) system. Two concerns in one module:
 
 1. **Compendium packs** (`packs/`) — LevelDB stores for Spells, Paths, Ancestries, Party (Actors), Items, Languages and Professions, Features and Talents. Declared in `module.json`.
-2. **SotDL Tracker** (`scripts/`, `templates/`, `styles/`) — a per-actor HP / custom-counter / active-effect panel opened from the Token HUD.
+2. **SotDL Tracker** (`scripts/`, `templates/`, `styles/`) — a per-actor HP / custom-counter / active-effect panel opened from the Token HUD or the sheet's title bar (it is the first tab of the actor panel).
 
 There is no build step, no package manager, no tests, no bundler. `scripts/*.js` are plain ES modules loaded directly by Foundry (`esmodules` in `module.json`), and paths inside the code are absolute Foundry-relative URLs (`modules/clustersomnia/templates/tracker.hbs`) — the folder must be installed/symlinked as `Data/modules/clustersomnia`.
 
@@ -17,7 +17,9 @@ Edit files → in Foundry, reload the world (F5) to pick up JS/HBS/CSS changes. 
 
 ## Architecture
 
-- `scripts/module.js` — the only entry point. Registers the `renderTokenHUD` hook that injects the tracker button, plus a one-time `ready` migration.
+- `scripts/module.js` — the only entry point: it imports every other script and runs the one-time `ready` migration of the legacy flags. The Token HUD button (a wand) is added by `scripts/actor-custom-app.js`, not here.
+
+**Documentation.** `docs/README.md` indexes one guide per area (union meter and cards, union moves, tracker, windows, Genesis, rules, compendia) with inline-HTML drawings; the cut-in has its own guide in `art/union/README.md`. When you change behaviour described there, update the guide: they hold the precise facts (settings, flags, defaults, limits) that this file only summarises.
 - `scripts/tracker-app.js` — `TrackerApp`, the main panel.
 - `scripts/effects-config-app.js` — `EffectsConfigApp`, the checkbox list choosing which of the actor's applicable effects the tracker shows.
 - `scripts/persistence.js` — the two non-obvious helpers both apps depend on; read this first.
