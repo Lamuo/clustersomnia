@@ -20,7 +20,7 @@ Una cartella per area, ognuna con un `README.md` che fa da indice dell'area. Le 
 | Area | Che cosa contiene | Guide |
 | --- | --- | --- |
 | `union-meter/` | I punti unione per PG, le card del gruppo (compatte, estese, personale, nel Combat Tracker), compagni pronti, costi e immagini delle coppie, skin del meter | [README](union-meter/README.md), [tags.md](union-meter/tags.md) (le frecce degli effetti sulle card) |
-| `union-moves/` | La mossa unione di una coppia: assegnazione, uso dal meter, nome «Titolo - N PU - …», collegamento all'animazione | [README](union-moves/README.md); l'animazione e la finestra dell'aspetto (skin, trasparenza, lato, entrate, tremolio, testo, suono) in [art/union/README.md](../art/union/README.md) |
+| `union-moves/` | La mossa unione di una coppia: assegnazione, uso dal meter, nome «Titolo - N PU - …», collegamento all'animazione | [README](union-moves/README.md); l'animazione e la finestra dell'aspetto (texture e colori, trasparenza, posizione, entrata e uscita con linea del tempo, tremolio, testo, suono) in [art/union/README.md](../art/union/README.md) |
 | `tracker/` | Il pannello dell'attore: Tracker (PV, contatori, effetti), specializzazioni, firma, PV temporanei, barra e badge sul token, persistenza dei dati | [README](tracker/README.md), [stato.md](tracker/stato.md), [specializzazioni.md](tracker/specializzazioni.md), [pv-e-token.md](tracker/pv-e-token.md), [persistenza.md](tracker/persistenza.md) |
 | `windows/` | Finestre flottanti (quickref, manuale, inventario di gruppo), popout in una finestra del browser, popout delle schede, pulsanti nei controlli di scena | [README](windows/README.md) |
 | `genesis/` | Genesis, Gigantomachia e stili del Pugno di Alsa; la console GM `gm(...)` | [README](genesis/README.md), [gm-console.md](genesis/gm-console.md) |
@@ -44,7 +44,7 @@ Altre guide fuori da `docs/`, accanto ai file di cui parlano:
 | cambiare l'aspetto di un PG sul meter, o i suoi punti unione | [union-meter](union-meter/README.md) |
 | capire cosa significano le frecce colorate sulle card | [union-meter/tags.md](union-meter/tags.md) |
 | assegnare una mossa a una coppia, o capire perché non parte | [union-moves](union-moves/README.md) |
-| cambiare l'animazione di una mossa (skin, entrata, suono, testo) | [art/union/README.md](../art/union/README.md) |
+| cambiare l'animazione di una mossa (texture, colori, entrata, suono, testo) | [art/union/README.md](../art/union/README.md) |
 | aggiungere un contatore, scegliere gli effetti mostrati, usare i clic rapidi | [tracker/stato.md](tracker/stato.md) |
 | assegnare specializzazioni, firma o tag manuali | [tracker/specializzazioni.md](tracker/specializzazioni.md) |
 | capire dove vengono salvati i dati di un attore | [tracker/persistenza.md](tracker/persistenza.md) |

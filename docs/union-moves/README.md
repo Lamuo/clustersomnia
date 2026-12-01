@@ -79,7 +79,7 @@ Il nome viene dall'oggetto com'è adesso (non da quello che aveva all'assegnazio
 
 ## 4. Animazione e aspetto
 
-La mossa ha un'animazione a schermo intero, scelta dalla coppia: art, stile, skin, trasparenza, lato, entrata, tremolio, durata, testo e suono, tutto con anteprima dal vivo nella finestra dell'aspetto. È descritta, con i disegni di ogni opzione, in [../../art/union/README.md](../../art/union/README.md). Ogni giocatore può spegnerla (*Mossa unione: animazione a schermo*) o spegnerne solo il suono (*Mossa unione: suono*), nelle impostazioni del modulo (per client).
+La mossa ha un'animazione a schermo intero, scelta dalla coppia: art, stile, texture, colori, trasparenza, posizione, entrata e uscita con una linea del tempo, tremolio, lampo, testo e suono, tutto con anteprima dal vivo nella finestra dell'aspetto, che può anche copiare l'aspetto di una coppia in un'altra o applicarlo a tutte. È descritta, con i disegni di ogni opzione, in [../../art/union/README.md](../../art/union/README.md). Ogni giocatore può spegnerla (*Mossa unione: animazione a schermo*) o spegnerne solo il suono (*Mossa unione: suono*), nelle impostazioni del modulo (per client).
 
 ---
 

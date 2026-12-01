@@ -14,7 +14,12 @@ const PAIR = new RegExp(`^${ID}\\|${ID}$`);
 const ACTOR = new RegExp(`^${ID}$`);
 const COLOR = /^#[0-9a-f]{3,8}$/i;
 const MOVE_KEYS = ["uuid", "name", "img", "art", "style", "skin", "opacity", "font", "colors",
-  "side", "enter", "duration", "shake", "textColor", "veil", "titleSize", "tilt", "sound"];
+  "side", "enter", "enterDir", "exit", "exitDir", "enterMs", "holdMs", "exitMs", "ease", "flash", "artDrift",
+  "duration", "shake", "textColor", "veil", "veilTint", "titleSize", "titleFx", "tilt", "sound"];
+const DIRS = ["side", "left", "right", "top", "bottom"];
+// `duration` and the entrances wipe / drop / flash are those of older versions: still accepted, so a move saved by
+// them doesn't make every later save of the map fail.
+const ENTERS = ["slide", "center", "zoom", "fade", "wipe", "drop", "flash"];
 
 const isPlain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // A file path of the data folder: no scheme, no "//", so nothing a client sends can point a picture at another site.
@@ -37,7 +42,14 @@ const VALIDATORS = {
     && (move.skin === undefined || (typeof move.skin === "string" && move.skin.length < 30))
     && inRange(move.duration, 2000, 8000) && inRange(move.veil, 0, 1) && inRange(move.titleSize, 0.6, 1.4) && inRange(move.tilt, -10, 10)
     && (move.side === undefined || ["left", "center", "right"].includes(move.side))
-    && (move.enter === undefined || ["slide", "zoom", "wipe", "drop", "flash"].includes(move.enter))
+    && (move.enter === undefined || ENTERS.includes(move.enter))
+    && (move.exit === undefined || ["mirror", "slide", "center", "zoom", "fade"].includes(move.exit))
+    && (move.enterDir === undefined || DIRS.includes(move.enterDir)) && (move.exitDir === undefined || DIRS.includes(move.exitDir))
+    && inRange(move.enterMs, 200, 1500) && inRange(move.holdMs, 500, 3500) && inRange(move.exitMs, 200, 1500)
+    && (move.ease === undefined || ["soft", "linear", "elastic"].includes(move.ease))
+    && (move.flash === undefined || typeof move.flash === "boolean") && (move.artDrift === undefined || typeof move.artDrift === "boolean")
+    && (move.veilTint === undefined || typeof move.veilTint === "boolean")
+    && (move.titleFx === undefined || ["follow", "slam"].includes(move.titleFx))
     && (move.shake === undefined || [0, 1, 2, 3].includes(move.shake))
     && (move.textColor === undefined || /^#[0-9a-f]{6}$/i.test(move.textColor))
     && (move.sound === undefined || isPath(move.sound))

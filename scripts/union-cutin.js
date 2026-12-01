@@ -10,32 +10,37 @@ const SOCKET_CHANNEL = "module.clustersomnia";
  * sends is ever used as a path). A move without art plays nothing. One-shot animation of `transform` / `opacity` only.
  *
  * What a pair can choose (all stored on `unionMoves[key]`, edited in the look window, union-look.js):
- *  - style / skin / opacity / colors: see below.
- *  - side, enter, duration, shake: where the slab sits, how it arrives, how long it stays, how much the screen trembles.
- *  - font, textColor, titleSize, tilt, veil: the title and the dark veil behind it.
+ *  - style / skin (the "Texture") / opacity / colors: see below.
+ *  - side: where the slab sits. enter / enterDir, exit / exitDir, enterMs / holdMs / exitMs, ease: how it comes in and
+ *    goes out, and the three parts of the timeline. flash, shake, artDrift: a white flash, the screen trembling, the art
+ *    gliding sideways (`artDrift` is left out while it follows the entrance, see `autoArtDrift`).
+ *  - font, textColor, titleSize, titleFx, tilt: the title (`titleFx`: with the slab, or slamming in after it).
+ *  - veil, veilTint: the dark veil behind everything, and whether it is tinted with the slab's colours.
  *  - sound: an audio file played on each client when the cut-in starts.
  * `lookOf(move)` returns all of them resolved (invalid or missing values fall back to the defaults).
  */
 
 /**
- * Cut-in styles. A style is a name here (label, icon for the picker, default colours) plus a CSS block keyed by the
- * class `.cs-style-<id>` on the root (union-meter.css): what the art looks like and where it sits. To add one, add an
- * entry here and its CSS block. See art/union/README.md.
- *  - sketch: a drawing on white; the slab's colours show through the white (multiply), clipped to the slab.
- *  - tint:   the same, but the pair chooses the slab's primary and accent colours (`move.colors`) instead of the skin's.
- *  - color:  finished art, shown as it is, free to spill out of the slab.
+ * Cut-in styles: what kind of picture the art is, and so how it sits in the scene. A style is a name here (label and
+ * icon for the picker) plus a CSS block keyed by the class `.cs-style-<id>` on the root (union-meter.css). See
+ * art/union/README.md.
+ *  - sketch: a drawing on white ("Disegno su bianco"); the slab's colours show through the white (multiply), clipped to
+ *            the slab.
+ *  - color:  finished art with a transparent background ("Figura ritagliata"), shown as it is, free to spill out of the slab.
+ * The slab's colours are a choice of their own (`move.colors`, "Colori" in the look window), for both styles. A move saved
+ * with the old style `tint` (a sketch with its own colours) reads as `sketch`: its colours are already stored.
  */
 export const CUTIN_STYLES = {
-  sketch: { label: "Schizzo", icon: "fa-pen", colors: ["#2de0c4", "#6a2cff"] },
-  color: { label: "Colori", icon: "fa-palette", colors: ["#2de0c4", "#6a2cff"] },
-  tint: { label: "Tinta", icon: "fa-fill-drip", colors: ["#2de0c4", "#6a2cff"] }
+  sketch: { label: "Disegno su bianco", icon: "fa-pen" },
+  color: { label: "Figura ritagliata", icon: "fa-scissors" }
 };
 
-/** Styles whose art is a drawing on white, multiplied into the slab. In "tint" the pair picks the slab's two colours. */
-const SKETCHY = new Set(["sketch", "tint"]);
+/** Styles whose art is a drawing on white, multiplied into the slab. */
+const SKETCHY = new Set(["sketch"]);
 
 /**
- * Cut-in skins: how the slab itself looks, independent of the art style. Like a style it is a name here plus a CSS block
+ * Cut-in textures: how the slab itself looks, independent of the art style. The look window calls them "Texture", because
+ * "skin" is the word of the union meter; the field and the code keep `skin`, so saved data works as it is. Like a style it is a name here plus a CSS block
  * keyed by `.cs-skin-<id>` (union-meter.css). `colors` are the defaults when the pair has none of its own.
  *  - classic: cyan/violet slab with thin stripes.
  *  - stars:   a pale slab with a faint starfield.
@@ -60,14 +65,72 @@ export const CUTIN_SIDES = {
   right: { label: "Destra", icon: "fa-align-right" }
 };
 
-/** How the slab arrives. Each has keyframes `cs-slab-<id>` / `cs-text-<id>` and a class `.cs-enter-<id>` in the CSS. */
-export const CUTIN_ENTRANCES = {
-  slide: { label: "Scorri", icon: "fa-arrow-right-long" },
+/**
+ * How the slab moves in and out. One list serves both: an entrance plays a style from its "away" state to rest, an exit
+ * plays one from rest to "away" (`mirror` = the entrance's own style, backwards). Only `dir` styles take a direction.
+ *  - slide:  the slab slides in from a side (or from the top or bottom) and the title the other way.
+ *  - center: the slab opens from its middle line outward.
+ *  - zoom:   the slab and the title grow into place.
+ *  - fade:   it appears where it is.
+ * `away(style, dir, side)` below says what "away" is, in CSS values; the keyframes (`cs-slab-in`, `cs-slab-out`, ...)
+ * only read them from variables on the root.
+ */
+export const CUTIN_MOTIONS = {
+  slide: { label: "Scorri", icon: "fa-arrow-right-long", dir: true },
+  center: { label: "Dal centro", icon: "fa-arrows-left-right" },
   zoom: { label: "Zoom", icon: "fa-magnifying-glass-plus" },
-  wipe: { label: "Taglio", icon: "fa-scissors" },
-  drop: { label: "Caduta", icon: "fa-arrow-down-long" },
-  flash: { label: "Lampo", icon: "fa-bolt" }
+  fade: { label: "Dissolvenza", icon: "fa-circle-half-stroke" }
 };
+export const CUTIN_EXITS = { mirror: { label: "Come l'entrata", icon: "fa-rotate-left" }, ...CUTIN_MOTIONS };
+
+/** Directions of a `slide`. `side` is the side the slab sits on (it follows `move.side`). They read after "Da" / "Verso". */
+export const CUTIN_DIRS = {
+  side: { label: "Suo lato", icon: "fa-location-arrow" },
+  left: { label: "Sinistra", icon: "fa-arrow-left" },
+  right: { label: "Destra", icon: "fa-arrow-right" },
+  top: { label: "Alto", icon: "fa-arrow-up" },
+  bottom: { label: "Basso", icon: "fa-arrow-down" }
+};
+
+/**
+ * How the title arrives. `follow`: with the slab, as the entrance says. `slam`: the title waits for the slab to be in
+ * place and then lands, big and with a little overshoot (and the shake, if any, lands with it).
+ */
+export const CUTIN_TITLEFX = {
+  follow: { label: "Come la fascia", icon: "fa-link" },
+  slam: { label: "Schianto", icon: "fa-burst" }
+};
+
+/** The character of the movement: the easing curve going in and coming out. */
+export const CUTIN_EASES = {
+  soft: { label: "Morbido", icon: "fa-wind", in: "cubic-bezier(0.16, 1, 0.3, 1)", out: "cubic-bezier(0.5, 0, 0.75, 0)" },
+  linear: { label: "Lineare", icon: "fa-minus", in: "linear", out: "linear" },
+  elastic: { label: "Elastico", icon: "fa-wave-square", in: "cubic-bezier(0.34, 1.56, 0.64, 1)", out: "cubic-bezier(0.36, 0, 0.66, -0.56)" }
+};
+
+const REST_CLIP = "inset(-50vh -50vw)";
+
+/**
+ * The "away" state of a style: where the slab (`t` transform, `o` opacity, `clip`) and the title (`tt`, `to`) are when
+ * they are not on the scene. `mid` is the clip at the edge of the slab: the clip animates from `clip` to `mid` over most
+ * of the time and from `mid` to the generous rest clip (room for art spilling out) at the end, so an opening or closing
+ * clip is visible for its whole length instead of only at the last moment. `dir` is the direction of a slide; `side` is the slab's side, for `dir: "side"`.
+ * The title always moves the other way from the slab, so the two cross.
+ */
+export function away(style, dir, side) {
+  const to = dir === "side" || !CUTIN_DIRS[dir] ? (side === "left" ? "left" : "right") : dir;
+  switch (style) {
+    case "slide": {
+      const sign = to === "left" || to === "top" ? -1 : 1;
+      return to === "left" || to === "right"
+        ? { t: `translateX(${sign * 30}vw)`, o: 0, clip: REST_CLIP, tt: `translateX(${-sign * 10}vw)`, to: 0 }
+        : { t: `translateY(${sign * 105}%)`, o: 1, clip: REST_CLIP, tt: `translateY(${-sign * 3}vh)`, to: 0 };
+    }
+    case "zoom": return { t: "scale(1.4)", o: 0, clip: REST_CLIP, tt: "scale(0.7)", to: 0 };
+    case "center": return { t: "none", o: 1, clip: "inset(-50vh 50% -50vh 50%)", mid: "inset(-50vh 0)", tt: "translateY(2vh)", to: 0 };
+    default: return { t: "none", o: 0, clip: REST_CLIP, tt: "translateY(2vh)", to: 0 };
+  }
+}
 
 /** Screen shake: amplitude in px. The index is what is stored in `move.shake`. */
 export const CUTIN_SHAKES = [
@@ -81,10 +144,27 @@ export const OPACITY_MIN = 0.15;
 
 /** Defaults and limits of the numeric / text options. `RANGES[key]` is [min, max]. */
 export const LOOK_DEFAULTS = {
-  side: "right", enter: "slide", duration: 3600, shake: 0,
-  textColor: "#ffffff", veil: 1, titleSize: 1, tilt: -4, font: "", sound: ""
+  side: "right", enter: "slide", enterDir: "side", exit: "mirror", exitDir: "side",
+  enterMs: 600, holdMs: 2550, exitMs: 450, ease: "soft", flash: false, shake: 0,
+  textColor: "#ffffff", veil: 1, veilTint: false, titleSize: 1, titleFx: "follow", tilt: -4, font: "", sound: ""
 };
-export const RANGES = { duration: [2000, 8000], veil: [0, 1], titleSize: [0.6, 1.4], tilt: [-10, 10] };
+export const RANGES = {
+  enterMs: [200, 1500], holdMs: [500, 3500], exitMs: [200, 1500],
+  veil: [0, 1], titleSize: [0.6, 1.4], tilt: [-10, 10]
+};
+
+/** Entrances of older versions, as what they are now (a saved move keeps working): wipe, drop and flash. */
+const OLD_ENTERS = {
+  wipe: { enter: "center" },
+  drop: { enter: "slide", enterDir: "top", ease: "elastic" },
+  flash: { enter: "fade", flash: true }
+};
+
+/** Total length of a cut-in: the three parts of the timeline. */
+export const totalMs = look => look.enterMs + look.holdMs + look.exitMs;
+
+/** Whether the art glides sideways when the move doesn't say: only with a slide that comes from a side. */
+export const autoArtDrift = look => look.enter === "slide" && ["side", "left", "right"].includes(look.enterDir);
 
 const COLOR = /^#[0-9a-f]{3,8}$/i;
 const COLOR6 = /^#[0-9a-f]{6}$/i;
@@ -117,35 +197,60 @@ export function opacityOf(move) {
 
 /** The style of a move: the one chosen for its pair, else by file type (a jpg is taken for a sketch on white). */
 export function styleOf(move) {
+  if (move?.style === "tint") return "sketch";
   if (CUTIN_STYLES[move?.style]) return move.style;
   return /\.jpe?g(\?|$)/i.test(move?.art ?? "") ? "sketch" : "color";
 }
 
-const numberOf = (move, key) => {
+const numberOf = (move, key, fallback = LOOK_DEFAULTS[key]) => {
   const [min, max] = RANGES[key];
   const value = Number(move?.[key]);
-  return move?.[key] != null && Number.isFinite(value) && value >= min && value <= max ? value : LOOK_DEFAULTS[key];
+  return move?.[key] != null && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 };
 
 /** Everything a cut-in can be told, resolved: what the look window edits and `buildCutin` draws. */
 export function lookOf(move) {
   const shake = Number(move?.shake);
-  return {
+  const legacy = OLD_ENTERS[move?.enter] ?? {};
+  const own = key => legacy[key] ?? move?.[key];
+  const pick = (key, table) => (table[own(key)] ? own(key) : LOOK_DEFAULTS[key]);
+
+  // A move saved with a single `duration` (older versions) keeps its total: the entrance and the exit stay at their
+  // defaults and the rest is the hold.
+  const enterMs = numberOf(move, "enterMs");
+  const exitMs = numberOf(move, "exitMs");
+  const oldTotal = Number(move?.duration);
+  const holdFallback = Number.isFinite(oldTotal) && oldTotal >= 2000 && oldTotal <= 8000
+    ? Math.min(RANGES.holdMs[1], Math.max(RANGES.holdMs[0], oldTotal - enterMs - exitMs))
+    : LOOK_DEFAULTS.holdMs;
+
+  const look = {
     style: styleOf(move),
     skin: skinOf(move),
     opacity: opacityOf(move),
     colors: [...colorsOf(move)],
     font: fontOf(move) ?? "",
     side: CUTIN_SIDES[move?.side] ? move.side : LOOK_DEFAULTS.side,
-    enter: CUTIN_ENTRANCES[move?.enter] ? move.enter : LOOK_DEFAULTS.enter,
-    duration: numberOf(move, "duration"),
+    enter: pick("enter", CUTIN_MOTIONS),
+    enterDir: pick("enterDir", CUTIN_DIRS),
+    exit: pick("exit", CUTIN_EXITS),
+    exitDir: pick("exitDir", CUTIN_DIRS),
+    enterMs,
+    holdMs: numberOf(move, "holdMs", holdFallback),
+    exitMs,
+    ease: pick("ease", CUTIN_EASES),
+    flash: own("flash") === true,
     shake: Number.isInteger(shake) && shake >= 0 && shake < CUTIN_SHAKES.length ? shake : 0,
     textColor: COLOR6.test(move?.textColor ?? "") ? move.textColor : LOOK_DEFAULTS.textColor,
     veil: numberOf(move, "veil"),
+    veilTint: own("veilTint") === true,
     titleSize: numberOf(move, "titleSize"),
+    titleFx: pick("titleFx", CUTIN_TITLEFX),
     tilt: numberOf(move, "tilt"),
     sound: typeof move?.sound === "string" ? move.sound : ""
   };
+  look.artDrift = typeof move?.artDrift === "boolean" ? move.artDrift : autoArtDrift(look);
+  return look;
 }
 
 /**
@@ -241,10 +346,37 @@ export async function buildCutin(key, move, { preview = false } = {}) {
   if (cost) meta.append(make("span", "cs-cutin-cost", cost));
   text.append(meta, make("strong", "cs-cutin-title", title));
 
-  const root = make("div", `cs-cutin cs-style-${look.style} cs-skin-${look.skin} cs-side-${look.side} cs-enter-${look.enter}${preview ? " cs-static" : ""}`);
+  const root = make("div", `cs-cutin cs-style-${look.style} cs-skin-${look.skin} cs-side-${look.side}${look.artDrift ? "" : " cs-art-still"}${look.titleFx === "slam" ? " cs-fx-slam" : ""}${look.veilTint ? " cs-veil-tint" : ""}${preview ? " cs-static" : ""}`);
   root.setAttribute("aria-hidden", "true");
   const set = (name, value) => root.style.setProperty(name, String(value));
-  set("--cs-ms", `${look.duration}ms`);
+
+  // The timeline: enter, hold, exit. The entrance plays from its "away" state to rest, the exit from rest to its own
+  // "away" state (the entrance's, when the exit is `mirror`). Everything the keyframes need arrives as variables.
+  set("--cs-ms", `${totalMs(look)}ms`);
+  set("--cs-in", `${look.enterMs}ms`);
+  set("--cs-out", `${look.exitMs}ms`);
+  set("--cs-out-delay", `${look.enterMs + look.holdMs}ms`);
+  // The shake lands with the slab, or with the title when it slams after the slab.
+  set("--cs-shake-delay", `${Math.round(look.enterMs * (look.titleFx === "slam" ? 1.15 : 0.85))}ms`);
+  set("--cs-flash-delay", `${Math.round(look.enterMs * 0.3)}ms`);
+  set("--cs-ease-in", CUTIN_EASES[look.ease].in);
+  set("--cs-ease-out", CUTIN_EASES[look.ease].out);
+  const enterAway = away(look.enter, look.enterDir, look.side);
+  const mirror = look.exit === "mirror";
+  const exitAway = away(mirror ? look.enter : look.exit, mirror ? look.enterDir : look.exitDir, look.side);
+  for (const [phase, state] of [["in", enterAway], ["out", exitAway]]) {
+    set(`--cs-${phase}-t`, state.t);
+    set(`--cs-${phase}-o`, state.o);
+    set(`--cs-${phase}-clip`, state.clip);
+    set(`--cs-${phase}-mid`, state.mid ?? REST_CLIP);
+    set(`--cs-${phase}-tt`, `${state.tt} rotate(var(--cs-tilt))`);
+    set(`--cs-${phase}-to`, state.to);
+  }
+  // A slamming title doesn't travel with the slab: its block only fades in, the title itself does the landing.
+  if (look.titleFx === "slam") {
+    set("--cs-in-tt", "rotate(var(--cs-tilt))");
+    set("--cs-in-to", 0);
+  }
   set("--cs-a", look.colors[0]);
   set("--cs-b", look.colors[1]);
   set("--cs-slab-opacity", look.opacity);
@@ -259,7 +391,7 @@ export async function buildCutin(key, move, { preview = false } = {}) {
   if (look.skin === "stars") bg.after(make("div", "cs-cutin-stars"));
   else if (CUTIN_SKINS[look.skin].fx) bg.after(make("div", "cs-cutin-fx"));
   root.append(make("div", "cs-cutin-veil"), slab, text);
-  if (look.enter === "flash" && !preview) root.append(make("div", "cs-cutin-flash"));
+  if (look.flash && !preview) root.append(make("div", "cs-cutin-flash"));
   return root;
 }
 
@@ -268,13 +400,14 @@ async function show(key, move) {
   if (!root) return;
   document.body.append(root);
 
-  const { sound, duration } = lookOf(move);
+  const look = lookOf(move);
+  const { sound } = look;
   if (sound && game.settings.get(MODULE_ID, "unionCutinSound")) {
     try {
       foundry.audio.AudioHelper.play({ src: sound, volume: game.settings.get("core", "globalInterfaceVolume"), autoplay: true, loop: false }, false);
     } catch (error) { console.warn(`${MODULE_ID} | ${error.message}`); }
   }
 
-  await new Promise(resolve => setTimeout(resolve, duration + 100));
+  await new Promise(resolve => setTimeout(resolve, totalMs(look) + 100));
   root.remove();
 }

@@ -1628,13 +1628,15 @@
 }
 
 /* Union move cut-in (union-cutin.js): one-shot, only transform and opacity animate. Every option of the look window
-   reaches the CSS as a variable on the root: --cs-ms (length), --cs-a / --cs-b (colours), --cs-slab-opacity, --cs-text,
-   --cs-veil, --cs-title-scale, --cs-tilt, --cs-amp (shake, px), --cs-dir (1, or -1 for the left side), --cu-font. */
+   reaches the CSS as a variable on the root: --cs-ms (whole length), --cs-in / --cs-out / --cs-out-delay (the timeline),
+   --cs-in-* / --cs-out-* (the "away" state of the entrance and of the exit: -t transform, -o opacity, -clip, -tt and -to
+   for the title), --cs-ease-in / --cs-ease-out, --cs-a / --cs-b (colours), --cs-slab-opacity, --cs-text, --cs-veil,
+   --cs-title-scale, --cs-tilt, --cs-amp (shake, px), --cs-shake-delay, --cs-flash-delay, --cs-dir (1, or -1 for the left
+   side: the art's glide), --cu-font. */
 .cs-cutin {
   --cs-a: #2de0c4;
   --cs-b: #6a2cff;
   --cs-clip: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
-  --cs-shake-delay: 0.16;
   position: fixed;
   inset: 0;
   z-index: 9000;
@@ -1655,8 +1657,10 @@
   right: 3vw;
   bottom: 0;
   width: 50vw;
-  animation: var(--cs-slab-name, cs-slab) var(--cs-ms) linear both,
-    cs-shake 0.55s linear calc(var(--cs-ms) * var(--cs-shake-delay)) both;
+  animation:
+    cs-slab-in var(--cs-in) var(--cs-ease-in) backwards,
+    cs-slab-out var(--cs-out) var(--cs-ease-out) var(--cs-out-delay) forwards,
+    cs-shake 0.55s linear var(--cs-shake-delay) both;
 }
 
 /* The slab is a slanted strip of the pair's colours; the drawing sits inside it. */
@@ -1686,8 +1690,7 @@
 }
 
 /* Style "sketch": a drawing on a white page, the white takes the colour of the slab, the lines stay. */
-.cs-style-sketch .cs-cutin-art,
-.cs-style-tint .cs-cutin-art {
+.cs-style-sketch .cs-cutin-art {
   mix-blend-mode: multiply;
 }
 
@@ -1707,8 +1710,10 @@
   gap: 0.5rem;
   color: var(--cs-text, #fff);
   transform: rotate(var(--cs-tilt, -4deg));
-  animation: var(--cs-text-name, cs-text) var(--cs-ms) linear both,
-    cs-shake 0.55s linear calc(var(--cs-ms) * var(--cs-shake-delay)) both;
+  animation:
+    cs-text-in calc(var(--cs-in) * 0.9) var(--cs-ease-in) calc(var(--cs-in) * 0.25) backwards,
+    cs-text-out var(--cs-out) var(--cs-ease-out) var(--cs-out-delay) forwards,
+    cs-shake 0.55s linear var(--cs-shake-delay) both;
 }
 
 .cs-cutin-meta {
@@ -1866,81 +1871,40 @@
   100% { opacity: 0; }
 }
 
-@keyframes cs-slab {
-  0% { transform: translateX(calc(30vw * var(--cs-dir, 1))); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  5% { opacity: 1; }
-  17% { transform: translateX(0); }
-  88% { transform: translateX(calc(-1.5vw * var(--cs-dir, 1))); opacity: 1; }
-  100% { transform: translateX(calc(-8vw * var(--cs-dir, 1))); opacity: 0; }
-}
-
+/* The art glides sideways through the whole scene, unless the move says it stays (.cs-art-still). */
 @keyframes cs-art {
   0% { transform: translateX(calc(9% * var(--cs-dir, 1))) scale(1.05); }
   100% { transform: translateX(calc(-4% * var(--cs-dir, 1))) scale(1); }
 }
 
-@keyframes cs-text {
-  0%, 10% { transform: translateX(calc(-10vw * var(--cs-dir, 1))) rotate(var(--cs-tilt, -4deg)); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  24% { transform: translateX(0) rotate(var(--cs-tilt, -4deg)); opacity: 1; }
-  88% { transform: translateX(calc(1.5vw * var(--cs-dir, 1))) rotate(var(--cs-tilt, -4deg)); opacity: 1; }
-  100% { transform: translateX(calc(-4vw * var(--cs-dir, 1))) rotate(var(--cs-tilt, -4deg)); opacity: 0; }
+/* Entrance and exit, for every style: they only read the "away" state from the variables, see away() in union-cutin.js.
+   The entrance fills backwards only and the exit forwards only, so neither holds the other's state. */
+@keyframes cs-slab-in {
+  from { transform: var(--cs-in-t); opacity: var(--cs-in-o); clip-path: var(--cs-in-clip); }
+  85% { clip-path: var(--cs-in-mid); }
+  to { transform: none; opacity: 1; clip-path: inset(-50vh -50vw); }
 }
 
-/* Entrance "zoom": the slab and the title grow into place. */
-@keyframes cs-slab-zoom {
-  0% { transform: scale(1.4); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  5% { opacity: 1; }
-  17% { transform: scale(1); }
-  88% { transform: scale(1.03); opacity: 1; }
-  100% { transform: scale(1.08); opacity: 0; }
+@keyframes cs-slab-out {
+  from { transform: none; opacity: 1; clip-path: inset(-50vh -50vw); }
+  15% { clip-path: var(--cs-out-mid); }
+  to { transform: var(--cs-out-t); opacity: var(--cs-out-o); clip-path: var(--cs-out-clip); }
 }
 
-@keyframes cs-text-zoom {
-  0%, 10% { transform: scale(0.7) rotate(var(--cs-tilt, -4deg)); opacity: 0; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  24% { transform: scale(1) rotate(var(--cs-tilt, -4deg)); opacity: 1; }
-  88% { transform: scale(1.04) rotate(var(--cs-tilt, -4deg)); opacity: 1; }
-  100% { transform: scale(1.1) rotate(var(--cs-tilt, -4deg)); opacity: 0; }
+@keyframes cs-text-in {
+  from { transform: var(--cs-in-tt); opacity: var(--cs-in-to); }
+  to { transform: rotate(var(--cs-tilt, -4deg)); opacity: 1; }
 }
 
-/* Entrance "wipe": the slab is uncovered from its own side (the clip only grows, so art spilling out is never cut). */
-@keyframes cs-slab-wipe {
-  0% { clip-path: var(--cs-wipe-from); opacity: 1; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
-  20% { clip-path: inset(-50vh -50vw); }
-  88% { opacity: 1; }
-  100% { clip-path: inset(-50vh -50vw); opacity: 0; }
+@keyframes cs-text-out {
+  from { transform: rotate(var(--cs-tilt, -4deg)); opacity: 1; }
+  to { transform: var(--cs-out-tt); opacity: var(--cs-out-to); }
 }
 
-/* Entrance "drop": the slab falls from the top and settles with a small bounce. */
-@keyframes cs-slab-drop {
-  0% { transform: translateY(-105%); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
-  14% { transform: translateY(0); animation-timing-function: ease-out; }
-  18% { transform: translateY(-2.5%); animation-timing-function: ease-in; }
-  22% { transform: translateY(0); }
-  88% { opacity: 1; }
-  100% { transform: translateY(-4%); opacity: 0; }
-}
-
-/* Entrance "flash": a white flash, the slab is already there when it clears. */
-@keyframes cs-slab-flash {
-  0%, 4% { opacity: 0; }
-  8% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* The title of the entrances that don't move it sideways: it rises a little and appears. */
-@keyframes cs-text-fade {
-  0%, 16% { transform: translateY(2vh) rotate(var(--cs-tilt, -4deg)); opacity: 0; animation-timing-function: ease-out; }
-  30% { transform: translateY(0) rotate(var(--cs-tilt, -4deg)); opacity: 1; }
-  88% { opacity: 1; }
-  100% { transform: translateY(0) rotate(var(--cs-tilt, -4deg)); opacity: 0; }
-}
-
+/* The white flash: its own element, so it goes with any entrance. */
 @keyframes cs-flash {
-  0% { opacity: 0; }
-  4% { opacity: 0.92; }
-  14% { opacity: 0; }
-  100% { opacity: 0; }
+  from { opacity: 0.92; }
+  to { opacity: 0; }
 }
 
 /* Shake rides on `translate`, a property of its own, so it adds to whatever `transform` the entrance is doing. */
@@ -1954,25 +1918,43 @@
   100% { translate: 0 0; }
 }
 
-.cs-enter-zoom { --cs-slab-name: cs-slab-zoom; --cs-text-name: cs-text-zoom; }
-.cs-enter-wipe { --cs-slab-name: cs-slab-wipe; --cs-text-name: cs-text-fade; --cs-shake-delay: 0.2; --cs-wipe-from: inset(-50vh -50vw -50vh 100%); }
-.cs-enter-drop { --cs-slab-name: cs-slab-drop; --cs-text-name: cs-text-fade; --cs-shake-delay: 0.14; }
-.cs-enter-flash { --cs-slab-name: cs-slab-flash; --cs-text-name: cs-text-fade; --cs-shake-delay: 0.05; }
+.cs-art-still .cs-cutin-art {
+  animation: none;
+}
+
+/* Title "slam": the title waits for the slab to be in place, then lands big with a little overshoot. */
+.cs-fx-slam .cs-cutin-title {
+  transform-origin: 30% 60%;
+  animation: cs-slam calc(var(--cs-in) * 0.55) cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--cs-in) * 0.65) backwards;
+}
+
+@keyframes cs-slam {
+  from { transform: scale(1.9); opacity: 0; }
+  50% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Tinted veil: the dark behind the scene takes the slab's colours (--cs-veil still sets how dark it is). */
+.cs-veil-tint .cs-cutin-veil {
+  background: radial-gradient(
+    ellipse at 66% 50%,
+    color-mix(in srgb, color-mix(in srgb, var(--cs-b) 40%, #0a0618) calc(55% * var(--cs-veil, 1)), transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--cs-a) 12%, #040210) calc(92% * var(--cs-veil, 1)), transparent)
+  );
+}
 
 .cs-cutin-flash {
   position: absolute;
   inset: 0;
   background: #fff;
-  animation: cs-flash var(--cs-ms) linear both;
+  opacity: 0;
+  animation: cs-flash 0.45s ease-out var(--cs-flash-delay) forwards;
 }
 
 /* Sides. Right is the base; left mirrors the slab and the title; centre puts the title over the slab's foot. */
 .cs-side-left {
   --cs-clip: polygon(0 0, 86% 0, 100% 100%, 14% 100%);
-  --cs-wipe-from: inset(-50vh 100% -50vh -50vw);
 }
-
-.cs-side-left.cs-enter-wipe { --cs-wipe-from: inset(-50vh 100% -50vh -50vw); }
 
 .cs-side-left .cs-cutin-slab { right: auto; left: 3vw; }
 
@@ -2021,7 +2003,8 @@
     animation: cs-fade var(--cs-ms) linear both;
   }
 
-  .cs-cutin-art {
+  .cs-cutin-art,
+  .cs-cutin-title {
     animation: none;
   }
 }
@@ -2042,7 +2025,8 @@
 .cs-static .cs-cutin-veil,
 .cs-static .cs-cutin-slab,
 .cs-static .cs-cutin-text,
-.cs-static .cs-cutin-art {
+.cs-static .cs-cutin-art,
+.cs-static .cs-cutin-title {
   animation: none;
 }
 
@@ -2056,6 +2040,8 @@
 
 .sl-stage {
   position: relative;
+  width: min(100%, 20rem);
+  margin: 0 auto;
   overflow: hidden;
   border: 1px solid var(--sl-line);
   border-radius: 6px;
@@ -2102,8 +2088,12 @@
   border-bottom-color: var(--sl-accent);
 }
 
+/* The panels scroll inside the window, so the buttons stay on screen on a low viewport. */
 .sl-panels {
-  min-height: 14rem;
+  min-height: 12rem;
+  max-height: max(12rem, calc(100vh - 35rem));
+  padding-right: 0.3rem;
+  overflow-y: auto;
 }
 
 .sl-panel {
@@ -2236,4 +2226,195 @@
 
 .sl .sl-reset[hidden] {
   display: none;
+}
+
+/* The timeline of the look window: enter, hold, exit on a fixed scale of MAX_TOTAL seconds, dragged by the right edge of
+   each part (union-look.js). */
+.sl-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sl-track {
+  position: relative;
+  height: 2.1rem;
+  margin: 0 6px;
+  border: 1px solid var(--sl-line);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  touch-action: none;
+}
+
+.sl-block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-block.in { background: rgb(45 224 196 / 0.38); border-radius: 5px 0 0 5px; }
+.sl-block.hold { background: rgb(255 255 255 / 0.1); }
+.sl-block.out { background: rgb(45 224 196 / 0.2); border-radius: 0 5px 5px 0; }
+
+.sl .sl-grip {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  z-index: 2;
+  width: 14px;
+  margin: 0 0 0 -7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.sl-grip::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 5px;
+  width: 4px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0.8;
+}
+
+.sl-grip:hover::after,
+.sl-grip:focus-visible::after,
+.sl-grip.drag::after {
+  opacity: 1;
+  background: var(--sl-accent);
+}
+
+.sl-grip:focus-visible {
+  outline: 2px solid var(--sl-accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.sl-ruler {
+  position: relative;
+  height: 0.9rem;
+  margin: 0 6px;
+  font-size: 10px;
+  opacity: 0.55;
+}
+
+.sl-ruler span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.sl-readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 6px;
+  font-size: 11px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-readout i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.3rem;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.sl-row[hidden] {
+  display: none;
+}
+
+.sl .sl-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sl .sl-switch input {
+  margin: 0;
+  accent-color: var(--sl-accent);
+}
+
+.sl-switches { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+
+/* "Altro": the options that most pairs leave alone fold away. */
+.sl-more {
+  border-top: 1px solid var(--sl-line);
+  padding-top: 0.45rem;
+}
+
+.sl-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sl-more > summary::-webkit-details-marker { display: none; }
+
+.sl-more > summary::before {
+  content: "\25B8";
+  display: inline-block;
+  width: 0.8em;
+  transition: transform 0.12s;
+}
+
+.sl-more[open] > summary::before { transform: rotate(90deg); }
+
+.sl-more .sl-summary {
+  opacity: 0.65;
+  font-size: 11px;
+}
+
+.sl-more .sl-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+/* Copy / paste of a look and "apply to all". */
+.sl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--sl-line);
+}
+
+.sl .sl-tool {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: max-content;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.sl .sl-tool:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
