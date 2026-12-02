@@ -138,12 +138,12 @@ function markup() {
     <aside class="sl-side">
       <div class="sl-stage">
         <p class="sl-empty">Scegli un'immagine per vedere l'animazione.</p>
-        <button type="button" class="sl-play"><i class="fas fa-play"></i> Prova a schermo</button>
+        <button type="button" class="sl-play" title="Mostra l'animazione a schermo intero, solo sul tuo schermo"><i class="fas fa-play"></i> Prova a schermo</button>
       </div>
       <div class="sl-tools">
-        <button type="button" class="sl-tool" data-tool="copy"><i class="fas fa-copy"></i><span>Copia aspetto</span></button>
-        <button type="button" class="sl-tool" data-tool="paste"><i class="fas fa-paste"></i><span>Incolla aspetto</span></button>
-        <button type="button" class="sl-tool" data-tool="all"><i class="fas fa-clone"></i><span>Applica a tutte le coppie</span></button>
+        <button type="button" class="sl-tool" data-tool="copy" title="Copia l'aspetto di questa coppia (non l'immagine)"><i class="fas fa-copy"></i><span>Copia aspetto</span></button>
+        <button type="button" class="sl-tool" data-tool="paste" title="Incolla l'aspetto copiato su questa coppia"><i class="fas fa-paste"></i><span>Incolla aspetto</span></button>
+        <button type="button" class="sl-tool" data-tool="all" title="Dà a ogni altra coppia questo aspetto (non l'immagine)"><i class="fas fa-clone"></i><span>Applica a tutte le coppie</span></button>
       </div>
     </aside>
     <div class="sl-main">

@@ -471,7 +471,8 @@
   transition: color 0.12s;
 }
 
-.sotdl-union-config .suc-tab i { color: #8f7f70; transition: color 0.12s; }
+.sotdl-union-config .suc-tab i { width: 14px; font-size: 13px; text-align: center; color: #8f7f70; transition: color 0.12s; }
+.sotdl-union-config .suc-tab .suc-pending { width: 7px; }
 
 .sotdl-union-config .suc-tab:hover,
 .sotdl-union-config .suc-tab:focus-visible {
@@ -515,6 +516,22 @@
 .sotdl-union-config .suc-pane[hidden] { display: none; }
 
 .sotdl-union-config > .suc-empty { padding: 18px 16px; }
+
+/* Foundry rings every focused button, so after a click the button keeps a frame until the mouse leaves. The ring is for
+   the keyboard only (:focus-visible); a selected option of the editor keeps the outline that marks it. */
+.sotdl-union-config button:focus:not(:focus-visible):not(.sl-opt.on),
+.sotdl-union-config button:hover:not(:focus-visible):not(.sl-opt.on) {
+  outline: none;
+  box-shadow: none;
+}
+
+.sotdl-union-config button:focus-visible {
+  outline: 2px solid #ff8a30;
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.sotdl-union-config .sl-opt.on:focus-visible { outline-color: #ff8a30; }
 
 .sotdl-union-config .suc-base {
   display: flex;
@@ -576,8 +593,9 @@
 }
 
 .sotdl-union-config .suc-matrix {
+  width: auto;
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 6px 4px;
   margin: 0 auto;
   border: none;
   background: none;
@@ -593,7 +611,7 @@
 
 .sotdl-union-config .suc-matrix th {
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   line-height: 1.2;
   color: #e8dcc4;

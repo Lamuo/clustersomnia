@@ -1,8 +1,8 @@
 <div class="sotdl-union-config">
   <nav class="suc-tabs" role="tablist" aria-label="Mossa unione">
-    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="costs"><i class="fas fa-coins"></i><span>Costi</span></button>
-    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="moves"><i class="fas fa-wand-sparkles"></i><span>Mosse</span></button>
-    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="anim"><i class="fas fa-film"></i><span>Animazione</span><i class="suc-pending" hidden title="Modifiche non salvate"></i></button>
+    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="costs" title="Costi: costo di ogni coppia e immagini del meter"><i class="fas fa-coins"></i><span>Costi</span></button>
+    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="moves" title="Mosse: la mossa assegnata a ogni coppia"><i class="fas fa-wand-sparkles"></i><span>Mosse</span></button>
+    <button type="button" role="tab" class="suc-tab" data-action="showTab" data-tab="anim" title="Animazione: immagine e aspetto della mossa a schermo"><i class="fas fa-film"></i><span>Animazione</span><i class="suc-pending" hidden title="Modifiche non salvate"></i></button>
   </nav>
 
   {{#unless columns.length}}
@@ -54,7 +54,7 @@
     </div>
     <div class="suc-legend-row">
       <p class="suc-legend"><i class="suc-dot"></i> Coppia già usata in questo scontro. Il pallino in ogni cella la segna come usata o la azzera.</p>
-      <button type="button" class="suc-quiet" data-action="resetUsed"><i class="fas fa-rotate-left"></i> Azzera mosse usate</button>
+      <button type="button" class="suc-quiet" data-action="resetUsed" title="Rende di nuovo pronte tutte le coppie usate in questo scontro"><i class="fas fa-rotate-left"></i> Azzera mosse usate</button>
     </div>
 
     <section class="suc-images">
