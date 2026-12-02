@@ -86,7 +86,7 @@ Le tessere di Genesis e della riga *Gigantomachia → Sangue* mostrano l'icona *
 - Il popup è riconosciuto perché contiene `input#boonsbanes` e il suo titolo contiene il nome dell'arma. Il contesto annotato da `rollWeaponAttack` vale **5 secondi**: oltre, le righe non vengono aggiunte.
 - Le righe non si aggiungono due volte (se `.cs-genesis` è già nel popup l'hook esce).
 - **Ricordo dell'ultima scelta.** Quando si tira, la scelta fatta resta nei flag dell'attore e si ritrova alla prossima apertura: `genesisLast` (elemento), `gigantoLast` (opzione), `attackStyleLast`, `attackStyleLastCat`, `attackStyleLastHybrid` (stile, uno per forma). Se si tira senza scegliere un elemento il flag diventa `null`. Uno stile non più in elenco ricade sul primo del profilo.
-- La scelta è dello **stesso popup**: si perde quando il popup si chiude (`closeDialog`).
+- La scelta è dello **stesso popup**: si perde quando il popup si chiude (`closeDialog`). Nella finestra di tiro di una coppia di armi ogni mano ha le sue righe, e la scelta è tenuta **per arma e per mano** (chiave `id#main` / `id#off`): vedi [../weapon-pairs](../weapon-pairs/README.md#8-alsa-e-le-coppie).
 - Le dimensioni delle tessere sono 32×32 px di icona in una griglia di 6 colonne (Genesis) o 4 (stili e Gigantomachia); la riga Zero ha una sola tessera nella griglia a 6.
 
 ---
@@ -372,6 +372,7 @@ I testi dell'interfaccia di questa parte (popup, finestra, card) sono scritti **
 | impostazioni registrate, avvolgimento di `rollWeaponAttack` / `rollItemAttack`, vista dell'attacco (`flavorView`, `gigantoView`), righe del popup, righe del danno e «danno dimezzato» | `scripts/alsa.js` |
 | finestra di configurazione | `scripts/alsa-config-app.js`, `templates/alsa-config.hbs` |
 | lista armi per forma | `scripts/alsa-weapons.js`, stile `.cs-form-toggle` in `styles/tracker.css` |
+| le righe per ogni mano di una coppia di armi (`mountAlsaRows` con `slot`, `alsaKey`, `setAlsaSlot`, `alsaFlavor` con nome, tipo di danno, descrizione e icona) | `scripts/alsa.js`, usate da `scripts/pair-roll.js` e `scripts/pair-card.js` |
 | righe e tessere del popup, finestra di configurazione | `styles/roll-dialog.css` (`.cs-genesis*`, `.cs-el`, `.sotdl-genesis-config*`) |
 | riquadro «Danno dimezzato», icone del danno sulla card | `styles/tracker.css` (`.cs-half`, `.roll-damage .header > img`) |
 | armare i colpi di fuoco | `armZeroFire` chiamata da `OPERATIONS.use` in `scripts/union-meter.js` |

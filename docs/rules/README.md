@@ -242,7 +242,7 @@ Piccole correzioni di stile in `styles/tracker.css`, senza codice:
 
 <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="width:300px;border:1px solid rgba(128,128,128,.45)"><div style="display:flex;gap:6px;align-items:center;padding:6px 8px;background:#3d3040;color:#efe6d8;font:13px/1.3 sans-serif"><span style="background:#5a4a5c;padding:3px 8px;border-radius:3px">Paragrafo <span style="color:#e7d1b1">&#9662;</span></span><span style="background:#5a4a5c;padding:3px 8px;border-radius:3px">Tabella <span style="color:#e7d1b1">&#9662;</span></span></div></div><div style="border:1px solid rgba(128,128,128,.45)"><div style="width:150px;background:#5a4a5c;color:#efe6d8;font:13px/1.3 sans-serif"><div style="padding:4px 8px">Titolo 1</div><div style="padding:4px 8px;background:#7a6379;color:#fff">Titolo 2</div><div style="padding:4px 8px">Paragrafo</div></div></div></div>
 
-Altri ritocchi alle schede hanno il loro posto: l'hover sugli stati del token, i distintivi di specializzazione, il numero dei PV temporanei sulla scheda e la barra dei token in [../tracker](../tracker/README.md); le icone delle monete e l'inventario in [../windows](../windows/README.md).
+Le aggiunte alle card di attacco e di danno (il chip dei vantaggi, l'origine del danno, «Aggiungi danno») e le card dell'attacco con due armi sono in [../weapon-pairs](../weapon-pairs/README.md). Altri ritocchi alle schede hanno il loro posto: l'hover sugli stati del token, i distintivi di specializzazione, il numero dei PV temporanei sulla scheda e la barra dei token in [../tracker](../tracker/README.md); le icone delle monete e l'inventario in [../windows](../windows/README.md).
 
 ---
 

@@ -24,6 +24,7 @@ Una cartella per area, ognuna con un `README.md` che fa da indice dell'area. Le 
 | `tracker/` | Il pannello dell'attore: Tracker (PV, contatori, effetti), specializzazioni, firma, PV temporanei, barra e badge sul token, persistenza dei dati | [README](tracker/README.md), [stato.md](tracker/stato.md), [specializzazioni.md](tracker/specializzazioni.md), [pv-e-token.md](tracker/pv-e-token.md), [persistenza.md](tracker/persistenza.md) |
 | `windows/` | Finestre flottanti (quickref, manuale, inventario di gruppo), popout in una finestra del browser, popout delle schede, pulsanti nei controlli di scena | [README](windows/README.md) |
 | `genesis/` | Genesis, Gigantomachia e stili del Pugno di Alsa; la console GM `gm(...)` | [README](genesis/README.md), [gm-console.md](genesis/gm-console.md) |
+| `weapon-pairs/` | Le coppie di armi (attacco con due armi): creazione, configurazione nella scheda dell'oggetto, finestra di tiro, le due card in chat (tiro e danno, una colonna per mano) e gli strumenti delle card di danno (chip dei vantaggi, origine del danno, aggiungi danno) | [README](weapon-pairs/README.md) |
 | `rules/` | I ritocchi al sistema Demon Lord: danno dell'arma per taglia, protezione degli effetti di salute, magie preparate, gruppi comprimibili, schede degli effetti per fonte, pulsanti nel dialogo di tiro, traduzioni | [README](rules/README.md) |
 | `compendia/` | Compendi, `src/packs` e `tools/packs.mjs`, permessi dei pack, filtri, relay per i Trusted (cartelle, voci, impostazioni), canale socket | [README](compendia/README.md) |
 
@@ -52,6 +53,8 @@ Altre guide fuori da `docs/`, accanto ai file di cui parlano:
 | aprire il manuale, la quickref o l'inventario di gruppo | [windows](windows/README.md) |
 | staccare una finestra o una scheda su un secondo schermo | [windows](windows/README.md) (popout) |
 | usare Genesis o Gigantomachia di Alsa | [genesis](genesis/README.md) |
+| creare una coppia di armi, o capire le card dell'attacco con due armi | [weapon-pairs](weapon-pairs/README.md) |
+| capire da dove viene il danno, aggiungere dadi al tiro del danno, il chip dei vantaggi | [weapon-pairs §7](weapon-pairs/README.md#7-strumenti-delle-card-di-danno) |
 | far eseguire codice al GM dalla console di un giocatore | [genesis/gm-console.md](genesis/gm-console.md) |
 | mettere il danno per taglia su un'arma | [rules](rules/README.md) |
 | capire cosa fanno le magie preparate o i gruppi comprimibili | [rules](rules/README.md) |
