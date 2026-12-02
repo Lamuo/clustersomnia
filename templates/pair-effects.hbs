@@ -1,0 +1,39 @@
+<div class="cs-fx">
+  <p class="cs-fx-rule">{{localize "CLUSTERSOMNIA.PairFxRule"}}</p>
+
+  <div class="cs-fx-head" aria-hidden="true">
+    <span></span>
+    <span>{{localize "CLUSTERSOMNIA.PairRollOneTarget"}}</span>
+    <span>{{localize "CLUSTERSOMNIA.PairRollTwoTargets"}}</span>
+  </div>
+
+  <ul class="cs-fx-list">
+    {{#each effects as |effect|}}
+    <li class="cs-fx-row{{#if effect.inactive}} is-inactive{{/if}}">
+      <img src="{{effect.img}}" alt="">
+      <div class="cs-fx-body">
+        <b>{{effect.name}}</b>
+        <span class="cs-fx-tags">
+          {{#each effect.tags as |tag|}}<span class="cs-fx-tag cs-fx-{{tag.kind}}">{{tag.text}}</span>{{/each}}
+          {{#if effect.inactive}}<span class="cs-fx-tag cs-fx-off">{{localize "CLUSTERSOMNIA.PairFxOff"}}</span>{{/if}}
+        </span>
+      </div>
+      {{#with effect.one as |cell|}}
+      <button type="button" class="cs-fx-switch{{#if cell.on}} is-on{{/if}}{{#if cell.custom}} is-custom{{/if}}" role="switch" aria-checked="{{cell.on}}"
+        data-action="toggle" data-mode="1" data-key="{{cell.key}}" title="{{cell.title}}" {{#unless cell.usable}}disabled{{/unless}}><i></i></button>
+      {{/with}}
+      {{#with effect.two as |cell|}}
+      <button type="button" class="cs-fx-switch{{#if cell.on}} is-on{{/if}}{{#if cell.custom}} is-custom{{/if}}" role="switch" aria-checked="{{cell.on}}"
+        data-action="toggle" data-mode="2" data-key="{{cell.key}}" title="{{cell.title}}"><i></i></button>
+      {{/with}}
+    </li>
+    {{else}}
+    <li class="cs-fx-empty">{{localize "CLUSTERSOMNIA.PairFxEmpty"}}</li>
+    {{/each}}
+  </ul>
+
+  <footer class="cs-fx-foot">
+    <span>{{localize "CLUSTERSOMNIA.PairFxMain"}}</span>
+    <button type="button" data-action="reset" {{#unless hasCustom}}disabled{{/unless}}><i class="fas fa-rotate-left"></i> {{localize "CLUSTERSOMNIA.PairFxReset"}}</button>
+  </footer>
+</div>

@@ -54,8 +54,19 @@ Hooks.on("renderActorSheet", (sheet, html) => {
 // The attack the open dialog is for. The weapon attack asks for the dialog on its first line, so the context is
 // noted just before it and picked up when the dialog renders.
 let pending = null;
-// What the open dialog has selected; read when the attack is rolled and dropped when the dialog closes.
-let choice = null;
+// What the open dialog(s) have selected, one entry per weapon id; read (and dropped) when that weapon's attack is rolled,
+// or dropped when the dialog closes. A weapon pair's window keeps one per hand.
+const choices = new Map();
+// A weapon pair can hold the same weapon in both hands (two punches, or the form's own), each with its own choices: the
+// key of a hand's choices is the weapon's id and the hand ("id#main"), and the hand being rolled is set by the pair.
+const keyOf = (id, slot) => (slot ? `${id}#${slot}` : id);
+let rollSlot = null;
+/** The key a pair hand's choices are kept under. */
+export const alsaKey = (item, slot) => keyOf(item?.id, slot);
+/** Says which hand the next attack to be rolled belongs to (null for an ordinary attack); read as it starts. */
+export function setAlsaSlot(slot) {
+  rollSlot = slot ?? null;
+}
 // The icon the damage line of the attack card being made should take (the element's, or the damage type's), and the
 // attack's name to recognise the card by (see preCreateChatMessage).
 let cardElement = null;
@@ -125,6 +136,43 @@ function gigantoView(item, option, element, icon) {
   return view;
 }
 
+/**
+ * Which rows a weapon's attack gets: Genesis elements, Gigantomachia options, attack styles, Zero's fire. "Zero": while
+ * she has fire strikes left, her unarmed attack (the one with attack styles) gets the Fire element on top of its style.
+ * With Genesis on the Genesis row already offers Fire, so nothing is added there.
+ */
+export function alsaRows(actor, item) {
+  const genesis = Boolean(item) && genesisActive(actor);
+  const giganto = Boolean(item) && gigantomachiaActive(actor);
+  const profile = item ? styleProfile(actor, item) : null;
+  const fire = Boolean(profile) && !genesis && zeroFireLeft(actor) > 0;
+  return { genesis, giganto, profile, fire };
+}
+
+/**
+ * What the choice made for a weapon (not yet rolled) gives its attack: the name and the damage type its card would
+ * carry, with its description and icon. The off hand of a pair, which doesn't roll at one target, still shows them.
+ */
+export function alsaFlavor(item, slot = null) {
+  const choice = choices.get(keyOf(item?.id, slot));
+  if (!choice) return null;
+  const element = choice.element ? genesisElements().find(candidate => candidate.id === choice.element) : null;
+  const style = choice.style ? attackStyles(choice.profile).find(candidate => candidate.id === choice.style) : null;
+  const option = choice.giganto ? gigantomachiaOptions().find(candidate => candidate.id === choice.giganto) : null;
+  const layers = [option?.plain ? option : null, element].filter(Boolean);
+  const damageType = layers.map(layer => layer.damageType?.trim()).filter(Boolean).at(-1) || null;
+  const name = layers.reduce((text, layer) => elementAttackName(layer, { name: text }), styledName(item, style));
+  // The description and icon the card would show (as in flavorView): the style's stand in for the weapon's, the layers' follow.
+  const base = hasText(style?.description) ? style.description : item.system?.description;
+  const description = [base, ...layers.map(layer => layer.description)].filter(hasText).join("");
+  return { name, damageType, description, icon: baseIcon(item, style) };
+}
+
+/** Drops the choices kept under these keys (ids of weapons, or alsaKey of a pair's hands). */
+export function dropAlsaChoices(...keys) {
+  for (const key of keys) choices.delete(key);
+}
+
 Hooks.once("ready", () => {
   const proto = CONFIG.Actor.documentClass.prototype;
 
@@ -136,12 +184,7 @@ Hooks.once("ready", () => {
 
   proto.rollWeaponAttack = function (itemId, ...rest) {
     const item = this.items.get(itemId);
-    const genesis = Boolean(item) && genesisActive(this);
-    const giganto = Boolean(item) && gigantomachiaActive(this);
-    const profile = item ? styleProfile(this, item) : null;
-    // "Zero": while she has fire strikes left, her unarmed attack (the one with attack styles) gets the Fire element on
-    // top of its style. With Genesis on the Genesis row already offers Fire, so nothing is added there.
-    const fire = Boolean(profile) && !genesis && zeroFireLeft(this) > 0;
+    const { genesis, giganto, profile, fire } = alsaRows(this, item);
     if (genesis || giganto || profile) {
       pending = { actorId: this.id, itemId: item.id, itemName: item.name, genesis, giganto, profile, fire, at: Date.now() };
     }
@@ -149,7 +192,11 @@ Hooks.once("ready", () => {
   };
 
   proto.rollItemAttack = async function (item, ...args) {
-    const mine = choice && choice.actorId === this.id && choice.itemId === item?.id ? choice : null;
+    const key = keyOf(item?.id, rollSlot);
+    rollSlot = null;
+    const found = choices.get(key);
+    const mine = found && found.actorId === this.id ? found : null;
+    if (mine) choices.delete(key);
     // A Zero strike is the Genesis element Fire (as the table edited it) with no row of its own to pick from.
     const fireOn = Boolean(mine?.hasFire && mine.fire);
     const element = mine?.element ? genesisElements().find(candidate => candidate.id === mine.element)
@@ -219,28 +266,24 @@ function rowMarkup({ cls, title, label, tiles }) {
     </div>`;
 }
 
-Hooks.on("renderDialog", (app, html) => {
-  if (!pending || Date.now() - pending.at > 5000) return;
-  const root = html[0] ?? html;
-  if (!root.querySelector?.("input#boonsbanes") || root.querySelector(".cs-genesis")) return;
-  if (!String(app.title).includes(pending.itemName)) return;
-
-  const actor = game.actors.get(pending.actorId);
-  const item = actor?.items.get(pending.itemId);
-  const { actorId, itemId, genesis, giganto, profile, fire } = pending;
+/**
+ * Puts the attack-style / Genesis / Gigantomachia / Zero rows of a weapon into `root`, before `anchor`, and returns the
+ * choice they keep up to date (it is also stored for the weapon, where rollItemAttack finds it). Used by the system's
+ * attack dialog and by each hand of a weapon pair's window.
+ */
+export function mountAlsaRows({ root, anchor, actor, item, app = null, slot = null, genesis, giganto, profile, fire, special = true }) {
   const withStyles = Boolean(profile);
-  pending = null;
-  if (!item) return;
-
-  const fireElement = fire ? genesisElements().find(candidate => candidate.id === "fire") ?? null : null;
+  const fireElement = fire && special ? genesisElements().find(candidate => candidate.id === "fire") ?? null : null;
   const elements = genesis ? genesisElements() : [];
-  const options = giganto ? gigantomachiaOptions() : [];
+  // Where only one of the attacks rolls (the off hand of a pair at one target) the special options, which are attacks of
+  // their own, and Zero's strike have no place: the row offers the flavours.
+  const options = giganto ? gigantomachiaOptions().filter(option => special || option.plain) : [];
   const styles = withStyles ? attackStyles(profile) : [];
   const lastElement = actor.getFlag(MODULE_ID, "genesisLast");
   const lastGiganto = actor.getFlag(MODULE_ID, "gigantoLast");
   const lastStyle = actor.getFlag(MODULE_ID, styleFlag(profile));
-  choice = {
-    app, actorId, itemId,
+  const choice = {
+    app, actorId: actor.id, itemId: item.id,
     hasElements: genesis,
     hasGiganto: giganto,
     hasStyles: withStyles,
@@ -299,7 +342,6 @@ Hooks.on("renderDialog", (app, html) => {
         </button>`).join("")
     }));
   }
-  const anchor = root.querySelector(".challengedialog");
   for (const row of rows) anchor.insertAdjacentHTML("beforebegin", row);
 
   const styleGrid = root.querySelector(".cs-styles .cs-genesis-grid");
@@ -411,11 +453,28 @@ Hooks.on("renderDialog", (app, html) => {
   });
   paint();
   paintElementIcons();
+  choices.set(keyOf(item.id, slot), choice);
+  return choice;
+}
+
+Hooks.on("renderDialog", (app, html) => {
+  if (!pending || Date.now() - pending.at > 5000) return;
+  const root = html[0] ?? html;
+  if (!root.querySelector?.("input#boonsbanes") || root.querySelector(".cs-genesis")) return;
+  if (!String(app.title).includes(pending.itemName)) return;
+
+  const actor = game.actors.get(pending.actorId);
+  const item = actor?.items.get(pending.itemId);
+  const { genesis, giganto, profile, fire } = pending;
+  pending = null;
+  if (!item) return;
+
+  mountAlsaRows({ root, anchor: root.querySelector(".challengedialog"), actor, item, app, genesis, giganto, profile, fire });
   app.setPosition({ height: "auto" });
 });
 
 Hooks.on("closeDialog", app => {
-  if (choice?.app === app) choice = null;
+  for (const [id, choice] of choices) if (choice.app === app) choices.delete(id);
 });
 
 // The system draws one generic icon on every damage line of the card. The first line is the attack's own damage: it takes
@@ -478,6 +537,8 @@ function gigantoLines(page, context) {
     // The copy must not inherit the first line's halving mark: it has one only if its own options say so.
     delete line.querySelector(".header").dataset.csHalf;
     fill(line, options);
+    // An alternative to the first line (other targets, a failed challenge): a pair's card leaves it unticked.
+    if (options.optional) line.querySelector(".header").dataset.csOptional = "1";
     first.parentNode.insertBefore(line, lines.at(-1).nextSibling);
     lines.push(line);
   };
@@ -491,10 +552,10 @@ function gigantoLines(page, context) {
     copy({ formula: total, label: "Grumo 2", icon: mainIcon, half: 3 });
   } else if (context.mode === "ray") {
     fill(first, { formula: total, label: "Bersaglio principale" });
-    copy({ formula: "1d6+3", label: "Altri bersagli", damageType: "Sangue", icon: context.blood });
+    copy({ formula: "1d6+3", label: "Altri bersagli", damageType: "Sangue", icon: context.blood, optional: true });
   } else if (context.mode === "spikes") {
     fill(first, { formula: total, label: "Spuntoni", half: 0 });
-    copy({ formula: "1d6", label: "Agilità fallita", damageType: "Sangue", icon: context.blood });
+    copy({ formula: "1d6", label: "Agilità fallita", damageType: "Sangue", icon: context.blood, optional: true });
   } else return false;
   return true;
 }

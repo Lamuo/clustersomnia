@@ -108,7 +108,8 @@ function rowMarkup(row, index, editable) {
 
 Hooks.on("renderDLBaseItemSheet", (sheet, html) => {
   const item = sheet.document ?? sheet.item;
-  if (item?.type !== "weapon") return;
+  // A pair takes its damage from its two weapons, so it has no table of its own.
+  if (item?.type !== "weapon" || item.getFlag(MODULE_ID, "pair")) return;
   const root = html instanceof HTMLElement ? html : html[0] ?? sheet.element;
   const damageInput = root.querySelector('input[name="system.action.damage"]');
   const damageSection = damageInput?.closest(".dl-item-section");

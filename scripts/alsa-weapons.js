@@ -13,6 +13,12 @@ const formWeaponNames = () => [
   alsaSetting("styleHybridWeapon") || "Artigli (Ibrido)"
 ].map(name => name.trim().toLowerCase());
 
+/** The unarmed weapon of the form the actor is in now (the one the eye shows), or null. Weapon pairs use it. */
+export function formWeapon(actor) {
+  const names = formWeaponNames();
+  return actor?.items.find(item => item.type === "weapon" && names.includes(item.name.trim().toLowerCase()) && styleProfile(actor, item)) ?? null;
+}
+
 /** On unless the actor has it turned off. */
 const filterOn = actor => actor.getFlag(MODULE_ID, FLAG) !== false;
 

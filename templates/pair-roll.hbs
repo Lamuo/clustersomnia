@@ -1,0 +1,39 @@
+<form class="cs-pr" autocomplete="off">
+  <div class="cs-pr-mode" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.PairRollMode'}}">
+    <button type="button" role="radio" data-mode="1" aria-checked="{{one}}" class="{{#if one}}active{{/if}}">{{localize "CLUSTERSOMNIA.PairRollOneTarget"}}</button>
+    <button type="button" role="radio" data-mode="2" aria-checked="{{two}}" class="{{#unless one}}active{{/unless}}">{{localize "CLUSTERSOMNIA.PairRollTwoTargets"}}</button>
+  </div>
+  {{#if legacy}}<p class="cs-pr-warn"><i class="fas fa-triangle-exclamation"></i> {{legacy}}</p>{{/if}}
+  <p class="cs-pr-rule">{{rule}}</p>
+  <div class="cs-pr-cols">
+    {{#each hands as |hand|}}
+    <section class="cs-pr-hand" data-hand="{{hand.key}}">
+      <header>
+        <img src="{{hand.img}}" alt="">
+        <div><b>{{hand.title}}</b><span>{{hand.name}}</span></div>
+      </header>
+      <div class="cs-pr-rolls">
+        <label class="cs-pr-field">{{localize "DL.DialogAddBonesAndBanes"}}
+          <input type="number" name="{{hand.key}}-boons" value="0">
+        </label>
+        <div class="cs-pr-chips" data-for="{{hand.key}}-boons">
+          {{#each ../boonSteps as |step|}}<button type="button" class="cs-pr-chip {{step.cls}}" data-step="{{step.n}}">{{step.label}}</button>{{/each}}
+          <button type="button" class="cs-pr-chip cs-clear" data-step="clear" title="0"><i class="fas fa-rotate-left"></i></button>
+        </div>
+        <label class="cs-pr-field">{{localize "DL.ModsAdd"}}
+          <input type="number" name="{{hand.key}}-mod" value="0">
+        </label>
+        <div class="cs-pr-chips" data-for="{{hand.key}}-mod">
+          {{#each ../modSteps as |step|}}<button type="button" class="cs-pr-chip {{step.cls}}" data-step="{{step.n}}">{{step.label}}</button>{{/each}}
+          <button type="button" class="cs-pr-chip cs-clear" data-step="clear" title="0"><i class="fas fa-rotate-left"></i></button>
+        </div>
+      </div>
+      <p class="cs-pr-extra"></p>
+      <p class="cs-pr-note">{{hand.note}}</p>
+    </section>
+    {{/each}}
+  </div>
+  <footer>
+    <button type="button" data-action="roll"><i class="fas fa-dice-d20"></i> {{localize "CLUSTERSOMNIA.PairRollGo"}}</button>
+  </footer>
+</form>

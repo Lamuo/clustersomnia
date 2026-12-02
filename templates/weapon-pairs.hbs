@@ -1,0 +1,33 @@
+<div class="cs-pairs">
+  <ul class="cs-pairs-list">
+    {{#each pairs as |pair|}}
+    <li class="cs-pairs-row{{#if pair.broken}} cs-pairs-broken{{/if}}" data-pair="{{pair.id}}">
+      <span class="cs-pairs-hand" title="{{localize 'CLUSTERSOMNIA.PairsMain'}}">
+        <img src="{{pair.main.img}}" alt=""><span>{{pair.main.name}}</span>{{#if pair.main.form}}<i class="fas fa-rotate cs-pairs-form" title="{{localize 'CLUSTERSOMNIA.PairsFormShort'}}"></i>{{/if}}
+      </span>
+      {{#if ../editable}}<a class="cs-pairs-btn-icon" data-action="swap" title="{{localize 'CLUSTERSOMNIA.PairsSwap'}}"><i class="fas fa-right-left"></i></a>{{else}}<i class="fas fa-right-left cs-pairs-static"></i>{{/if}}
+      <span class="cs-pairs-hand" title="{{localize 'CLUSTERSOMNIA.PairsOff'}}">
+        <img src="{{pair.off.img}}" alt=""><span>{{pair.off.name}}</span>{{#if pair.off.form}}<i class="fas fa-rotate cs-pairs-form" title="{{localize 'CLUSTERSOMNIA.PairsFormShort'}}"></i>{{/if}}
+      </span>
+      {{#if ../editable}}<a class="cs-pairs-btn-icon" data-action="config" title="{{localize 'CLUSTERSOMNIA.PairsConfig'}}"><i class="fas fa-gear"></i></a><a class="cs-pairs-btn-icon" data-action="remove" title="{{localize 'CLUSTERSOMNIA.PairsRemove'}}"><i class="fas fa-trash"></i></a>{{/if}}
+    </li>
+    {{else}}
+    <li class="cs-pairs-empty">{{localize "CLUSTERSOMNIA.PairsEmpty"}}</li>
+    {{/each}}
+  </ul>
+  {{#if editable}}
+  <footer class="cs-pairs-new">
+    {{#if canCreate}}
+    <label>{{localize "CLUSTERSOMNIA.PairsMain"}}
+      <select name="main">{{selectOptions weapons selected=mainDefault valueAttr="id" labelAttr="name"}}</select>
+    </label>
+    <label>{{localize "CLUSTERSOMNIA.PairsOff"}}
+      <select name="off">{{selectOptions weapons selected=offDefault valueAttr="id" labelAttr="name"}}</select>
+    </label>
+    <button type="button" data-action="create">{{localize "CLUSTERSOMNIA.PairsCreate"}}</button>
+    {{else}}
+    <p class="cs-pairs-hint">{{localize "CLUSTERSOMNIA.PairsNoWeapons"}}</p>
+    {{/if}}
+  </footer>
+  {{/if}}
+</div>

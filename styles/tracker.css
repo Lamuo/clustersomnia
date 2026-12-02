@@ -1058,3 +1058,451 @@
   padding-right: 14px;
   scrollbar-gutter: stable;
 }
+
+/* Chip with the net boons/banes beside the attack card's "Vantaggi/Svantaggi" heading (scripts/roll-boons.js). */
+.demonlord .cs-boba-chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 15px;
+  vertical-align: baseline;
+  color: #fff;
+  background: #6b6b6b;
+}
+
+.demonlord .cs-boba-chip.cs-boba-boon { background: #2f7d3a; }
+.demonlord .cs-boba-chip.cs-boba-bane { background: #a22223; }
+
+/* Where each part of a damage roll came from (scripts/damage-sources.js): the attack card's bullet list, one row each. */
+.demonlord .cs-damage-sources .cs-damage-source {
+  padding-left: 6px;
+}
+
+/* "Add damage" button before a damage line and its dice picker (scripts/damage-add.js). Same grey, border, radius and
+   font as the card's own damage line: the sidebar's `#sidebar button` rule (white, IM Fell SC) is unreadable here and
+   wins on specificity, hence the `#sidebar` twin of each selector.
+   The picker lives on <body>, outside the chat card, so it carries its own colours. */
+.demonlord .cs-add-damage-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 0 0;
+}
+
+.demonlord .cs-add-damage,
+#sidebar .demonlord .cs-add-damage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: auto;
+  height: 19px;
+  margin: 0;
+  padding: 1px 5px;
+  border: 1px solid #4b4a44;
+  border-radius: 3px;
+  background: #ddd;
+  color: #191813;
+  font: 400 12px/1 Signika, sans-serif;
+  cursor: pointer;
+}
+
+.demonlord .cs-add-damage:hover,
+.demonlord .cs-add-damage.is-set,
+#sidebar .demonlord .cs-add-damage:hover,
+#sidebar .demonlord .cs-add-damage.is-set { background: #ccc; }
+.demonlord .cs-add-damage i { width: 12px; margin: 0; font-size: 11px; line-height: 1; text-align: center; }
+
+.demonlord .cs-add-damage-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: #a22223;
+  color: #fff;
+  font: 700 11px/1 Signika, sans-serif;
+}
+
+.demonlord .cs-add-damage-chip[hidden] { display: none; }
+
+.cs-add-picker {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 10000;
+  padding: 6px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #d2d2d2;
+  color: #191813;
+  font: 400 12px/1 Signika, sans-serif;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.cs-add-picker .cs-add-chips { display: flex; gap: 4px; }
+.cs-add-picker .cs-add-more { margin-top: 5px; }
+.cs-add-picker .cs-add-more[hidden] { display: none; }
+
+.cs-add-picker .cs-add-die {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  color: #191813;
+  font: 400 12px/24px Signika, sans-serif;
+  cursor: pointer;
+}
+
+.cs-add-picker .cs-add-die:hover { background: #cfcfcf; }
+.cs-add-picker .cs-add-toggle i { margin-left: 5px; font-size: 9px; }
+.cs-add-picker .cs-add-die.is-set { border-color: #a22223; }
+
+.cs-add-picker .cs-add-count {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 14px;
+  border-radius: 7px;
+  background: #a22223;
+  color: #fff;
+  font: 700 10px/14px Signika, sans-serif;
+}
+
+.cs-add-picker .cs-add-count:empty { display: none; }
+
+.cs-add-picker .cs-add-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #3d3a34;
+}
+
+.cs-add-picker .cs-add-clear {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  color: #191813;
+  font: 400 10px/15px Signika, sans-serif;
+  cursor: pointer;
+}
+
+/* Damage taken away with "Add damage" (negative picks) reads blue-grey instead of red. */
+.demonlord .cs-add-damage-chip.is-neg { background: #3b5d7a; }
+.cs-add-picker .cs-add-die.is-neg { border-color: #3b5d7a; }
+.cs-add-picker .cs-add-die.is-neg .cs-add-count { background: #3b5d7a; }
+
+/* Weapon pairs (scripts/weapon-pairs.js): the button in the weapons header, the pair rows and the pairs window. */
+.cs-pairs-btn {
+  margin-right: 8px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.cs-pairs-btn:hover { opacity: 1; }
+.cs-pair-row.cs-pair-broken { opacity: 0.5; }
+.cs-pair-row .row > [class*="col-"]:nth-child(2) { white-space: nowrap; }
+
+.cs-pairs-app .cs-pairs { display: flex; flex-direction: column; gap: 10px; padding: 8px; font: 400 13px Signika, sans-serif; }
+.cs-pairs-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+
+.cs-pairs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  color: #191813;
+}
+
+.cs-pairs-row.cs-pairs-broken { opacity: 0.55; }
+.cs-pairs-hand { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; }
+.cs-pairs-hand img { flex: none; width: 24px; height: 24px; border: 0; border-radius: 2px; }
+.cs-pairs-hand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-pairs-btn-icon { flex: none; padding: 2px 4px; color: #191813; cursor: pointer; }
+.cs-pairs-btn-icon:hover { color: #a22223; }
+.cs-pairs-empty, .cs-pairs-hint { margin: 0; padding: 4px 2px; color: #4a4540; font-style: italic; }
+
+.cs-pairs-new { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.cs-pairs-new label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.cs-pairs-new select { width: 100%; }
+.cs-pairs-new button { grid-column: 1 / -1; }
+
+.cs-pairs-hand .cs-pairs-form { flex: none; font-size: 10px; opacity: 0.7; }
+
+/* Rolling a weapon pair (scripts/pair-roll.js): the window with a column per hand, and the tag on the chat cards. */
+.demonlord .cs-pair-tag {
+  margin: 3px 0 2px;
+  font: 400 11px/1.3 Signika, sans-serif;
+  color: #4a4540;
+}
+
+.cs-pr-app .cs-pr { display: flex; flex-direction: column; gap: 8px; padding: 8px; font: 400 13px Signika, sans-serif; }
+
+.cs-pr-app .cs-pr-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+.cs-pr-app .cs-pr-mode button,
+.cs-pr-app .cs-pr-chip,
+.cs-pr-app footer button {
+  margin: 0;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  color: #191813;
+  font: 400 12px/1 Signika, sans-serif;
+  cursor: pointer;
+}
+
+.cs-pr-app .cs-pr-mode button { height: 26px; }
+.cs-pr-app .cs-pr-mode button.active { border-color: #a22223; background: #d6d6d6; font-weight: 700; }
+.cs-pr-app .cs-pr-rule { margin: 0; color: #c8c4bc; font-size: 12px; line-height: 1.35; }
+
+.cs-pr-app .cs-pr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.cs-pr-app .cs-pr-hand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #d2d2d2;
+  color: #191813;
+}
+
+.cs-pr-app .cs-pr-hand header { display: flex; align-items: center; gap: 6px; }
+.cs-pr-app .cs-pr-hand header img { flex: none; width: 28px; height: 28px; border: 0; border-radius: 2px; }
+.cs-pr-app .cs-pr-hand header div { display: flex; flex-direction: column; min-width: 0; }
+.cs-pr-app .cs-pr-hand header span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #3d3a34; }
+
+.cs-pr-app .cs-pr-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+.cs-pr-app .cs-pr-field input { width: 52px; height: 22px; text-align: center; }
+.cs-pr-app .cs-pr-chips { display: flex; gap: 3px; margin-bottom: 2px; }
+.cs-pr-app .cs-pr-chip { flex: 1 1 0; min-width: 0; height: 22px; padding: 0; }
+.cs-pr-app .cs-pr-chip.cs-bane { color: #5a2c9c; }
+.cs-pr-app .cs-pr-chip.cs-boon { color: #7a4f00; }
+.cs-pr-app .cs-pr-chip.cs-neg { color: #a22223; }
+.cs-pr-app .cs-pr-chip:hover { background: #cfcfcf; }
+.cs-pr-app .cs-pr-note { min-height: 0; margin: 0; font-size: 11px; line-height: 1.3; color: #3d3a34; }
+.cs-pr-app .cs-pr-note:empty { display: none; }
+.cs-pr-app .cs-pr-quiet .cs-pr-rolls { opacity: 0.4; pointer-events: none; }
+.cs-pr-app footer { display: flex; justify-content: flex-end; }
+.cs-pr-app footer button { height: 28px; padding: 0 16px; border-color: #a22223; background: #d6d6d6; font-weight: 700; }
+
+.cs-pr-app .cs-pr-warn { margin: 0; padding: 4px 6px; border: 1px solid #a22223; border-radius: 3px; background: rgba(162, 34, 35, 0.15); color: #f0c8c8; font-size: 12px; line-height: 1.3; }
+.cs-pr-app .cs-genesis { margin: 0; padding: 6px; }
+.cs-pr-app .cs-genesis-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-pr-app .cs-genesis .cs-el { color: #191813; }
+
+/* Weapon pair configuration (scripts/pair-config.js) and the pair's extras in the roll window and on the sheet row. */
+.cs-pr-app .cs-pr-extra { margin: 0; font-size: 11px; line-height: 1.3; color: #7a4f00; }
+.cs-pr-app .cs-pr-extra:empty { display: none; }
+.demonlord .cs-pair-config { margin-right: 6px; opacity: 0.7; cursor: pointer; }
+.demonlord .cs-pair-config:hover { opacity: 1; }
+.demonlord .cs-pair-note { font-style: italic; }
+
+/* The pair's configuration rows on its item sheet: the label takes the line, the field sits at the right. */
+.cs-pair-sheet .cs-pc-row > span:first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-pair-sheet .cs-pc-row input { flex: 0 0 4.5em; min-width: 0; text-align: center; }
+.cs-pair-sheet .cs-pc-title { margin-top: 4px; font-size: 11px; font-weight: 700; opacity: 0.7; }
+.cs-pair-sheet .cs-pc-title + .item-group-damage .cs-pc-row > span:first-child,
+.cs-pair-sheet .item-group-damage + .item-group-damage .cs-pc-row > span:first-child { padding-left: 0; }
+
+/* A weapon pair's chat cards (scripts/pair-card.js): one attack card and one damage card, a column per hand. The columns
+   sit side by side and stack when the card is too narrow for two. The pair's description is the title's subtitle. */
+.demonlord .cs-duo-flavor {
+  margin: -4px 0 4px;
+  font: italic 400 12px/1.35 Signika, sans-serif;
+  color: #3d3a34;
+}
+.demonlord .cs-duo-flavor p { margin: 0 0 3px; }
+
+.demonlord .cs-duo-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0 8px;
+  margin-top: 6px;
+}
+
+.demonlord .cs-duo-col {
+  min-width: 0;
+  padding-left: 8px;
+  border-left: 1px solid rgba(0, 0, 0, 0.28);
+}
+.demonlord .cs-duo-col:first-child { padding-left: 0; border-left: 0; }
+
+.demonlord .cs-duo-who { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.demonlord .cs-duo-who img { flex: none; width: 28px; height: 28px; border: 1px solid #666; border-radius: 3px; }
+.demonlord .cs-duo-who div { min-width: 0; line-height: 1.15; }
+.demonlord .cs-duo-who small { display: block; font: 400 10px Signika, sans-serif; opacity: 0.7; }
+.demonlord .cs-duo-who b { display: block; font: 700 12px Signika, sans-serif; overflow-wrap: anywhere; }
+.demonlord .cs-duo-note { margin-top: 4px; font: italic 400 11px/1.3 Signika, sans-serif; color: #4a4540; }
+
+/* The result boxes are the system's; in a narrow column the "vs" and the two boxes just share the width. */
+.demonlord .cs-duo-col .result { margin-top: 4px; }
+
+/* Damage lines: the system's grey bar, but it may wrap (the columns are narrow), with a tick in front. */
+.demonlord.cs-duo .roll-damage { height: auto; min-height: 27px; cursor: pointer; }
+.demonlord.cs-duo .roll-damage .header { display: flex; align-items: flex-start; gap: 4px; }
+.demonlord.cs-duo .roll-damage .header img { float: none; flex: none; margin: 0; }
+.demonlord.cs-duo .roll-damage .header div { float: none; min-width: 0; padding-left: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.demonlord.cs-duo .roll-damage:has(.cs-duo-pick.is-off) { opacity: 0.55; }
+
+.demonlord .cs-duo-pick {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+  border: 1px solid #191813;
+  border-radius: 3px;
+  background: #191813;
+}
+.demonlord .cs-duo-pick::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 3px;
+  height: 7px;
+  border: solid #ddd;
+  border-width: 0 2px 2px 0;
+  transform: rotate(40deg);
+}
+.demonlord .cs-duo-pick.is-off { background: transparent; }
+.demonlord .cs-duo-pick.is-off::after { display: none; }
+
+.demonlord .cs-duo-go { margin-top: 8px; }
+.demonlord .cs-duo-roll,
+#sidebar .demonlord .cs-duo-roll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 27px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  color: #191813;
+  font: 400 12px/1 Signika, sans-serif;
+  cursor: pointer;
+}
+.demonlord .cs-duo-roll:hover:not(:disabled),
+#sidebar .demonlord .cs-duo-roll:hover:not(:disabled) { background: #aaa; }
+.demonlord .cs-duo-roll:disabled,
+#sidebar .demonlord .cs-duo-roll:disabled { opacity: 0.55; cursor: default; }
+.demonlord .cs-duo-roll img { border: 0; }
+
+/* The damage card: a row per roll (type and total; the dice on hover), the total of the hand under them. */
+.demonlord .cs-duo-hit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  padding: 3px 5px;
+  border: 1px solid #666;
+  border-radius: 3px;
+  background: #bbb;
+  font: 400 12px/1.25 Signika, sans-serif;
+}
+.demonlord .cs-duo-hit span { min-width: 0; overflow-wrap: anywhere; }
+.demonlord .cs-duo-hit b { flex: none; font: 700 14px "Nodesto", Signika, serif; }
+.demonlord .cs-duo-hit.cs-duo-sum { background: #d2d2d2; border-color: #4b4a44; }
+.demonlord.cs-duo-damage .cs-duo-col .damageaction { margin-top: 5px; }
+.demonlord.cs-duo-damage > .gmonly { margin-top: 8px; }
+
+/* The system's small header floats its text and has a fixed height; a pair's long name wraps, so it grows and the
+   columns start below it. */
+.demonlord.cs-duo-damage .card-headersmall { height: auto; min-height: 30px; overflow: hidden; }
+.demonlord.cs-duo-damage .card-headersmall .attackbox .header { float: none; padding: 3px 0; line-height: 1.25; }
+.demonlord .cs-duo-cols { clear: both; }
+.demonlord.cs-duo-damage .card-headersmall .cs-duo-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.demonlord.cs-duo-damage .cs-duo-total span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.demonlord.cs-duo-damage .cs-duo-total span:last-child { flex: none; }
+.demonlord.cs-duo-damage .card-headersmall .cs-duo-total { flex-wrap: wrap; column-gap: 8px; }
+.demonlord.cs-duo .roll-damage .header { justify-content: flex-start; align-items: center; }
+
+/* "Apply" buttons of the damage card: the system's grey bar, one short line each; three in a row under the columns
+   (one target), stacked inside a column (two targets). */
+.demonlord.cs-duo-damage .damageaction { height: auto; min-height: 27px; margin-top: 5px; cursor: pointer; }
+.demonlord.cs-duo-damage .damageaction .header { display: flex; align-items: center; gap: 5px; }
+.demonlord.cs-duo-damage .damageaction .header div { float: none; padding-left: 0; margin: 0; }
+.demonlord.cs-duo-damage .damageaction .header .blood { flex: none; width: 10px; text-align: center; }
+.demonlord.cs-duo-damage .damageaction:hover { background: #aaa; }
+.demonlord.cs-duo-damage .cs-duo-apply { margin-top: 5px; }
+.demonlord.cs-duo-damage > .cs-duo-apply { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+.demonlord.cs-duo-damage > .cs-duo-apply .damageaction { margin-top: 0; }
+
+/* The off-hand effects window (scripts/pair-effects.js): a list of the actor's attack effects, two switches each (one
+   target, two targets). Same parchment bars as the other pair windows. */
+.cs-fx-app .cs-fx { display: flex; flex-direction: column; gap: 8px; padding: 10px; font: 400 13px Signika, sans-serif; }
+.cs-fx-app .cs-fx-rule { margin: 0; color: #c8c4bc; font-size: 12px; line-height: 1.4; }
+
+.cs-fx-app .cs-fx-head,
+.cs-fx-app .cs-fx-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 74px 74px; column-gap: 8px; align-items: center; }
+.cs-fx-app .cs-fx-head { margin: 2px 8px -2px; color: #c8c4bc; font-size: 11px; text-align: center; }
+.cs-fx-app .cs-fx-head span:first-child { grid-column: 1 / 3; }
+
+.cs-fx-app .cs-fx-list { display: flex; flex-direction: column; gap: 4px; max-height: 56vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.cs-fx-app .cs-fx-row { padding: 6px 8px; border: 1px solid #666; border-radius: 3px; background: #d2d2d2; color: #191813; }
+.cs-fx-app .cs-fx-row.is-inactive { opacity: 0.55; }
+.cs-fx-app .cs-fx-row img { width: 28px; height: 28px; border: 0; border-radius: 3px; object-fit: cover; }
+.cs-fx-app .cs-fx-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cs-fx-app .cs-fx-body b { overflow-wrap: anywhere; font: 700 13px/1.2 Signika, sans-serif; }
+.cs-fx-app .cs-fx-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.cs-fx-app .cs-fx-tag { padding: 1px 6px; border-radius: 9px; background: rgba(0, 0, 0, 0.1); font: 400 10px/14px Signika, sans-serif; }
+.cs-fx-app .cs-fx-tag.cs-fx-roll { background: rgba(122, 79, 0, 0.16); color: #6b4300; }
+.cs-fx-app .cs-fx-tag.cs-fx-damage { background: rgba(162, 34, 35, 0.14); color: #8a1b1c; }
+.cs-fx-app .cs-fx-tag.cs-fx-off { background: rgba(0, 0, 0, 0.18); color: #3d3a34; }
+.cs-fx-app .cs-fx-empty { padding: 12px 8px; border: 1px dashed #666; border-radius: 3px; color: #c8c4bc; font-size: 12px; text-align: center; }
+
+/* The switch: grey when the effect doesn't count for the off hand, green when it does; a red dot marks a choice that
+   differs from the default. */
+.cs-fx-app .cs-fx-switch {
+  position: relative;
+  justify-self: center;
+  box-sizing: border-box;
+  width: 38px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #666;
+  border-radius: 10px;
+  background: #9a9a9a;
+  cursor: pointer;
+}
+.cs-fx-app .cs-fx-switch i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #f4f1ea; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.12s ease; }
+.cs-fx-app .cs-fx-switch.is-on { border-color: #1f5a28; background: #2f7d3a; }
+.cs-fx-app .cs-fx-switch.is-on i { transform: translateX(18px); }
+.cs-fx-app .cs-fx-switch.is-custom::after { content: ""; position: absolute; top: -4px; right: -4px; width: 7px; height: 7px; border: 1px solid #d2d2d2; border-radius: 50%; background: #a22223; }
+.cs-fx-app .cs-fx-switch:hover:not(:disabled) { filter: brightness(1.1); }
+.cs-fx-app .cs-fx-switch:focus-visible { outline: 2px solid #a22223; outline-offset: 2px; }
+.cs-fx-app .cs-fx-switch:disabled { opacity: 0.35; cursor: default; }
+
+.cs-fx-app .cs-fx-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #c8c4bc; font-size: 11px; }
+.cs-fx-app .cs-fx-foot span { flex: 1; min-width: 0; }
+.cs-fx-app .cs-fx-foot button { flex: none; width: auto; height: 24px; margin: 0; padding: 0 10px; border: 1px solid #666; border-radius: 3px; background: #bbb; color: #191813; font: 400 12px/1 Signika, sans-serif; cursor: pointer; }
+.cs-fx-app .cs-fx-foot button:hover:not(:disabled) { background: #cfcfcf; }
+.cs-fx-app .cs-fx-foot button:disabled { opacity: 0.45; cursor: default; }

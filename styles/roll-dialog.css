@@ -40,7 +40,7 @@ input#boonsbanes.cs-set, input#modifier.cs-set { border-color: #8a5a00; box-shad
 .cs-genesis-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .cs-styles .cs-genesis-grid, .cs-giganto .cs-genesis-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-.window-app .cs-el {
+:is(.window-app, .cs-pr-app) .cs-el {
   --ink: color-mix(in srgb, var(--el) 55%, #1d1a14);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   min-width: 0; height: auto; margin: 0; padding: 5px 1px 4px; line-height: 1.1;
@@ -49,14 +49,14 @@ input#boonsbanes.cs-set, input#modifier.cs-set { border-color: #8a5a00; box-shad
   cursor: pointer; box-shadow: none; text-shadow: none;
   transition: background .12s, transform .12s;
 }
-.window-app .cs-el img { width: 32px; height: 32px; border: 0; object-fit: contain; }
-.window-app .cs-el:hover { background: color-mix(in srgb, var(--el) 22%, #fff); transform: translateY(-1px); }
-.window-app .cs-el.active { background: color-mix(in srgb, var(--el) 60%, #fff); box-shadow: 0 0 0 2px var(--el); }
-.window-app .cs-el:focus-visible { outline: 3px solid #2a6fdb; outline-offset: 1px; }
+:is(.window-app, .cs-pr-app) .cs-el img { width: 32px; height: 32px; border: 0; object-fit: contain; }
+:is(.window-app, .cs-pr-app) .cs-el:hover { background: color-mix(in srgb, var(--el) 22%, #fff); transform: translateY(-1px); }
+:is(.window-app, .cs-pr-app) .cs-el.active { background: color-mix(in srgb, var(--el) 60%, #fff); box-shadow: 0 0 0 2px var(--el); }
+:is(.window-app, .cs-pr-app) .cs-el:focus-visible { outline: 3px solid #2a6fdb; outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .window-app .cs-el { transition: none; }
-  .window-app .cs-el:hover { transform: none; }
+  :is(.window-app, .cs-pr-app) .cs-el { transition: none; }
+  :is(.window-app, .cs-pr-app) .cs-el:hover { transform: none; }
 }
 
 /* ------------------------------------------------------------------ */
