@@ -1051,3 +1051,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-group-chevron { transition: none; }
 }
+
+/* Impostazioni di gioco: con molti moduli la lista a sinistra scorre e la sua
+   barra copriva i contatori [n]; si lascia uno spazio fisso per la barra. */
+#client-settings aside.sidebar nav.tabs {
+  padding-right: 14px;
+  scrollbar-gutter: stable;
+}
