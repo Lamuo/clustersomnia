@@ -30,7 +30,7 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: true
     },
     position: {
-      width: 760,
+      width: 960,
       height: 720
     },
     actions: {
@@ -43,6 +43,7 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       clearMove: UnionConfigApp.#onClearMove,
       goAnim: UnionConfigApp.#onGoAnim,
       pickPair: UnionConfigApp.#onPickPair,
+      setFilter: UnionConfigApp.#onSetFilter,
       save: UnionConfigApp.#onSave,
       close: UnionConfigApp.#onCancel
     }
@@ -56,11 +57,16 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   tab = "costs";
   pair = null;
+  /** The Animazione list: which pairs it shows ("all", "noart", "art") and the text typed in the search. */
+  filter = "all";
+  query = "";
   /** Look drafts by pair key (createLookState). */
   #looks = new Map();
   /** Typed costs not saved yet: `{ defaultCost, costs: { [pairKey]: value } }`. */
   #pending = null;
   #mounted = null;
+  /** The pairs with a move by key, for the editor's heading. */
+  #info = {};
 
   /* -------------------------------------------- */
   /*  Data                                         */
@@ -89,7 +95,13 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const key = pairKey(actor.id, other.id);
       const label = `${actor.name} + ${other.name}`;
       const move = moves[key] ? { ...moves[key], name: currentMoveName(moves[key]) } : null;
-      if (move) pairs.push({ key, name: move.name, label, a: actor, b: other });
+      if (move) {
+        pairs.push({
+          key, name: move.name, label, a: actor, b: other, art: move.art ?? "",
+          short: `${actor.short} + ${other.short}`,
+          find: `${move.name} ${label}`.toLowerCase()
+        });
+      }
       return { key, move, label };
     });
 
@@ -99,10 +111,20 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       pair.dirty = Boolean(this.#looks.get(pair.key)?.dirty);
     }
 
+    const total = people.length * (people.length - 1) / 2;
+    const counts = {
+      all: pairs.length,
+      art: pairs.filter(pair => pair.art).length,
+      noart: pairs.filter(pair => !pair.art).length,
+      noMove: total - pairs.length,
+      oneNoMove: total - pairs.length === 1
+    };
+
     // Bubble images are edited in place and written to the setting only on save.
     this.images ??= Object.fromEntries(party.map(actor => [actor.id, bubbleImage(actor)]));
     const images = party.map(actor => ({ id: actor.id, name: actor.name, short: shortName(actor), src: this.images[actor.id] }));
-    return { defaultCost, columns, rows, moveRows, pairs, images };
+    this.#info = Object.fromEntries(pairs.map(pair => [pair.key, pair]));
+    return { defaultCost, columns, rows, moveRows, pairs, counts, images };
   }
 
   /** Reads the cost inputs, so a render doesn't lose what was typed. */
@@ -142,6 +164,7 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#showTab(this.tab);
     this.#wireCosts();
     this.#wireMoves();
+    this.#wireNav();
     this.#syncDirty();
   }
 
@@ -169,6 +192,50 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       input.addEventListener("input", syncChanged);
       this.#hover(input, input.closest("td"));
     }
+  }
+
+  /** The search box, the filters and the arrow keys of the Animazione list. */
+  #wireNav() {
+    const find = this.element.querySelector(".suc-find");
+    if (!find) return;
+    find.value = this.query;
+    find.addEventListener("input", () => { this.query = find.value; this.#applyFilter(); });
+    // Up and down move through the pairs that are shown, like a list box.
+    this.element.querySelector(".suc-pairs").addEventListener("keydown", event => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      const shown = [...this.element.querySelectorAll(".suc-pairs li:not([hidden]) .suc-pair")];
+      const next = shown[shown.findIndex(button => button.dataset.pair === this.pair) + step];
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      next.click();
+    });
+    this.#applyFilter();
+    this.#markPair();
+  }
+
+  #applyFilter() {
+    const query = this.query.trim().toLowerCase();
+    let shown = 0;
+    for (const item of this.element.querySelectorAll(".suc-pairs li")) {
+      const art = item.dataset.art === "1";
+      const hidden = (this.filter === "art" && !art) || (this.filter === "noart" && art)
+        || (query && !item.dataset.find.includes(query));
+      item.hidden = Boolean(hidden);
+      if (!hidden) shown++;
+    }
+    for (const button of this.element.querySelectorAll(".suc-filter")) {
+      const on = button.dataset.filter === this.filter;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+    }
+    this.element.querySelector(".suc-nomatch").hidden = shown > 0;
+  }
+
+  static #onSetFilter(_event, target) {
+    this.filter = target.dataset.filter;
+    this.#applyFilter();
   }
 
   /** Hovering or focusing a cell marks both PGs of the pair in the headers. */
@@ -205,7 +272,10 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       button.setAttribute("aria-selected", String(on));
     }
     for (const pane of this.element.querySelectorAll(".suc-pane")) pane.hidden = pane.dataset.pane !== tab;
-    if (tab === "anim") this.#mountEditor();
+    if (tab === "anim") {
+      this.#mountEditor();
+      this.#markPair();
+    }
   }
 
   /** The look editor of the chosen pair; built when the tab is shown, once per render and pair. */
@@ -260,7 +330,19 @@ export class UnionConfigApp extends HandlebarsApplicationMixin(ApplicationV2) {
       const on = button.dataset.pair === this.pair;
       button.classList.toggle("on", on);
       button.setAttribute("aria-selected", String(on));
+      if (on) button.scrollIntoView({ block: "nearest" });
     }
+    // The heading over the editor says whose animation it is.
+    const head = this.element.querySelector("[data-head]");
+    const info = this.#info[this.pair];
+    if (!head || !info) return;
+    head.replaceChildren();
+    const duo = Object.assign(document.createElement("span"), { className: "suc-duo" });
+    for (const actor of [info.a, info.b]) duo.append(Object.assign(document.createElement("img"), { src: actor.img, alt: "" }));
+    const text = Object.assign(document.createElement("span"), { className: "suc-pair-text" });
+    text.append(Object.assign(document.createElement("b"), { textContent: info.name }));
+    text.append(Object.assign(document.createElement("small"), { textContent: info.label }));
+    head.append(duo, text);
   }
 
   /* -------------------------------------------- */

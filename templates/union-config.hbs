@@ -124,20 +124,36 @@
   </section>
 
   {{!-- ANIMAZIONE --}}
-  <section class="suc-pane" role="tabpanel" data-pane="anim" hidden>
+  <section class="suc-pane suc-pane-anim" role="tabpanel" data-pane="anim" hidden>
     {{#if pairs.length}}
-    <ul class="suc-pairs" role="listbox" aria-label="Coppia da modificare">
-      {{#each pairs as |pair|}}
-      <li>
-        <button type="button" role="option" class="suc-pair{{#if pair.active}} on{{/if}}" data-action="pickPair" data-pair="{{pair.key}}" aria-selected="{{#if pair.active}}true{{else}}false{{/if}}" title="{{pair.label}}">
-          <span class="suc-duo"><img src="{{pair.a.img}}" alt=""><img src="{{pair.b.img}}" alt=""></span>
-          <span class="suc-pair-text"><b>{{pair.name}}</b><small>{{pair.label}}</small></span>
-          <i class="suc-pending" data-dirty="{{pair.key}}" {{#unless pair.dirty}}hidden{{/unless}} title="Modifiche non salvate"></i>
-        </button>
-      </li>
-      {{/each}}
-    </ul>
-    <div class="suc-editor" data-editor></div>
+    <aside class="suc-nav">
+      <input type="search" class="suc-find" placeholder="Cerca coppia o mossa" aria-label="Cerca coppia o mossa" autocomplete="off">
+      <div class="suc-filters" role="group" aria-label="Filtra le coppie">
+        <button type="button" class="suc-filter" data-action="setFilter" data-filter="all">Tutte <b>{{counts.all}}</b></button>
+        <button type="button" class="suc-filter" data-action="setFilter" data-filter="noart" title="Coppie con una mossa ma senza immagine">Da fare <b>{{counts.noart}}</b></button>
+        <button type="button" class="suc-filter" data-action="setFilter" data-filter="art" title="Coppie con un'animazione">Pronte <b>{{counts.art}}</b></button>
+      </div>
+      <ul class="suc-pairs" role="listbox" aria-label="Coppia da modificare">
+        {{#each pairs as |pair|}}
+        <li data-find="{{pair.find}}" data-art="{{#if pair.art}}1{{else}}0{{/if}}">
+          <button type="button" role="option" class="suc-pair{{#if pair.active}} on{{/if}}" data-action="pickPair" data-pair="{{pair.key}}" aria-selected="{{#if pair.active}}true{{else}}false{{/if}}" title="{{pair.label}}: {{pair.name}}">
+            <span class="suc-duo"><img src="{{pair.a.img}}" alt=""><img src="{{pair.b.img}}" alt=""></span>
+            <span class="suc-pair-text"><b>{{pair.name}}</b><small>{{pair.short}}</small></span>
+            <span class="suc-thumb{{#unless pair.art}} none{{/unless}}">{{#if pair.art}}<img src="{{pair.art}}" alt="" loading="lazy" decoding="async">{{else}}<i class="fas fa-film" title="Senza immagine"></i>{{/if}}</span>
+            <i class="suc-pending" data-dirty="{{pair.key}}" {{#unless pair.dirty}}hidden{{/unless}} title="Modifiche non salvate"></i>
+          </button>
+        </li>
+        {{/each}}
+      </ul>
+      <p class="suc-nomatch" hidden>Nessuna coppia corrisponde.</p>
+      {{#if counts.noMove}}
+      <p class="suc-nomove">{{counts.noMove}} {{#if counts.oneNoMove}}coppia senza mossa: la assegni{{else}}coppie senza mossa: le assegni{{/if}} nella scheda Mosse.</p>
+      {{/if}}
+    </aside>
+    <div class="suc-detail">
+      <header class="suc-detail-head" data-head></header>
+      <div class="suc-editor" data-editor></div>
+    </div>
     {{else}}
     <p class="suc-empty">Nessuna coppia ha ancora una mossa. Assegnane una nella scheda Mosse: poi potrai scegliere qui l'immagine e l'aspetto dell'animazione.</p>
     {{/if}}

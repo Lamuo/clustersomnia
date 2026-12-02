@@ -2546,64 +2546,146 @@
   cursor: default;
 }
 
-/* Animazione tab of the union window: the pairs that have a move, then the look editor of the chosen one. */
-.sotdl-union-config .suc-pairs {
+/* Animazione tab of the union window: a list of the pairs that have a move (search, filters, one row each, made for a
+   party of seven: 21 pairs) beside the editor of the chosen one. Each side scrolls by itself. */
+.sotdl-union-config .suc-pane-anim {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sotdl-union-config .suc-pane-anim > .suc-empty { grid-column: 1 / -1; padding: 18px 16px; }
+
+.sotdl-union-config .suc-nav {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  padding: 12px 8px 10px 12px;
+  background: #190f0d;
+  border-right: 1px solid #3a2a25;
+}
+
+.sotdl-union-config .suc-find {
+  flex: none;
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  font-size: 12px;
+  color: #f6ecd6;
+  background: #2a1d1a;
+  border: 1px solid #5a463d;
+  border-radius: 3px;
+}
+
+.sotdl-union-config .suc-find::placeholder { color: #8f7f70; }
+
+.sotdl-union-config .suc-find:focus {
+  border-color: #e8dcc4;
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(255 138 48 / 0.35);
+}
+
+.sotdl-union-config .suc-filters {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.sotdl-union-config .suc-filter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  height: 26px;
+  min-height: 0;
   margin: 0;
-  padding: 0 0 8px;
-  overflow-x: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: #b9a994;
+  background: none;
+  border: 1px solid #3a2a25;
+  border-radius: 13px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.sotdl-union-config .suc-filter b { font-size: 11px; color: #8f7f70; }
+.sotdl-union-config .suc-filter:hover { color: #f6ecd6; border-color: #8f7f70; background: none; }
+
+.sotdl-union-config .suc-filter.on {
+  color: #150e0d;
+  background: #e8dcc4;
+  border-color: #e8dcc4;
+}
+
+.sotdl-union-config .suc-filter.on b { color: #150e0d; }
+
+.sotdl-union-config .suc-pairs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
   list-style: none;
-  border-bottom: 1px solid #3a2a25;
 }
 
 .sotdl-union-config .suc-pairs li { flex: none; margin: 0; }
+.sotdl-union-config .suc-pairs li[hidden] { display: none; }
 
 .sotdl-union-config .suc-pair {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: auto;
+  gap: 8px;
+  width: 100%;
   height: auto;
   min-height: 0;
   margin: 0;
-  padding: 6px 12px 6px 8px;
+  padding: 5px 8px 5px 6px;
   text-align: left;
   color: #e8dcc4;
-  background: #1c1512;
-  border: 1px solid #3a2a25;
+  background: none;
+  border: 1px solid transparent;
   border-radius: 6px;
   box-shadow: none;
   cursor: pointer;
 }
 
-.sotdl-union-config .suc-pair:hover { border-color: #8f7f70; box-shadow: none; }
-.sotdl-union-config .suc-pair:focus-visible { outline: 2px solid #ff8a30; outline-offset: 1px; box-shadow: none; }
+.sotdl-union-config .suc-pair:hover { background: #251915; box-shadow: none; }
 
 .sotdl-union-config .suc-pair.on {
-  background: #2a1d1a;
+  background: #2f201b;
   border-color: #ff8a30;
 }
 
 .sotdl-union-config .suc-duo { display: flex; flex: none; }
 
 .sotdl-union-config .suc-duo img {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   object-fit: cover;
   background: #2a1d1a;
-  border: 2px solid #150e0d;
+  border: 2px solid #190f0d;
   border-radius: 50%;
 }
 
-.sotdl-union-config .suc-duo img + img { margin-left: -9px; }
+.sotdl-union-config .suc-duo img + img { margin-left: -8px; }
 
 .sotdl-union-config .suc-pair-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
-  max-width: 11rem;
   line-height: 1.2;
 }
 
@@ -2617,10 +2699,71 @@
 .sotdl-union-config .suc-pair-text b { font-size: 12px; }
 .sotdl-union-config .suc-pair-text small { font-size: 11px; color: #b9a994; }
 
-.sotdl-union-config .suc-pair .suc-pending { position: absolute; top: 5px; right: 5px; }
+/* The art of the pair, small: the list shows at a glance who still has none. */
+.sotdl-union-config .suc-thumb {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  background: #2a1d1a;
+  border: 1px solid #5a463d;
+  border-radius: 4px;
+}
+
+.sotdl-union-config .suc-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.sotdl-union-config .suc-thumb.none {
+  font-size: 10px;
+  color: #6f6054;
+  background: none;
+  border-style: dashed;
+}
+
+.sotdl-union-config .suc-pair .suc-pending { position: absolute; top: 4px; left: 4px; }
+
+.sotdl-union-config .suc-nomatch,
+.sotdl-union-config .suc-nomove {
+  flex: none;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #b9a994;
+}
+
+.sotdl-union-config .suc-nomatch[hidden] { display: none; }
+.sotdl-union-config .suc-nomove { padding-top: 6px; border-top: 1px solid #3a2a25; }
+
+.sotdl-union-config .suc-detail {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sotdl-union-config .suc-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #3a2a25;
+}
+
+.sotdl-union-config .suc-detail-head .suc-duo img { width: 30px; height: 30px; }
+.sotdl-union-config .suc-detail-head b { font-size: 14px; }
+.sotdl-union-config .suc-detail-head small { font-size: 12px; }
 
 /* The editor reuses the .sl rules; here it only gets the window's palette. */
-.sotdl-union-config .suc-editor { color: #f6ecd6; }
+.sotdl-union-config .suc-editor {
+  flex: 1;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  color: #f6ecd6;
+}
 .sotdl-union-config .suc-editor .sl-name { color: #b9a994; opacity: 1; }
 
 .sl .sl-artpick img {
