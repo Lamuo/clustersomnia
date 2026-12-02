@@ -253,7 +253,7 @@ Una chiave che non è in `VALIDATORS` non passa dal relay. Sono registrate come 
 | `unionDefaultCost` | costo predefinito di una coppia | intero da 1 a 100 | `UnionConfigApp` |
 | `unionCosts` | oggetto `chiaveCoppia → costo` | chiavi coppia valide, costi interi 1–100 | `UnionConfigApp` |
 | `unionImages` | oggetto `idAttore → percorso` | id da 16 caratteri alfanumerici, percorsi validi | `UnionConfigApp` |
-| `unionMoves` | oggetto `chiaveCoppia → mossa` | vedi sotto | `UnionMovesApp`, finestra dell'aspetto (`union-look.js`) |
+| `unionMoves` | oggetto `chiaveCoppia → mossa` | vedi sotto | `UnionConfigApp` (schede Mosse e Animazione, `union-look.js`) |
 
 - Una **chiave coppia** è `<idA>|<idB>`, due id da 16 caratteri alfanumerici.
 - Un **percorso** è una stringa di 1–399 caratteri senza schema (`http:`, `data:`…) e che non comincia con `//`: nessun client può far puntare un'immagine o un suono a un altro sito.

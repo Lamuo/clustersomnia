@@ -277,7 +277,7 @@ Cosa decide la skin (e cosa no):
 | Impostazione | Chiave | Ambito | Default | Note |
 | --- | --- | --- | --- | --- |
 | Mossa unione: costo predefinito | `unionDefaultCost` | mondo | 5 | 1–100 |
-| Mossa unione: costi e reset | menu `unionConfig` | mondo | — | finestra dei costi, solo GM |
+| Mossa unione | menu `unionConfig` | mondo | — | finestra con tre schede (costi, mosse, animazione), solo GM |
 | Punti unione: skin | `unionSkin` | mondo | `daniele-v1` | preset |
 | Punti unione: cartella skin personalizzata | `unionSkinFolder` | mondo | vuoto | ha la precedenza |
 | Tag: ogni effetto attivo conta | `tagsEveryEffect` | mondo | sì | vedi [tags.md](tags.md) |
@@ -354,7 +354,7 @@ mountPartyCards(host, "mioScalaSetting", {
 | Cosa | Dove |
 | --- | --- |
 | card, pila, host, impostazioni, skin, operazioni PU e PV, socket | `scripts/union-meter.js` |
-| finestra dei costi e delle immagini | `scripts/union-config-app.js`, `templates/union-config.hbs` |
+| finestra «Mossa unione» (costi, immagini, mosse, animazione) | `scripts/union-config-app.js`, `templates/union-config.hbs` |
 | sezione Party del Combat Tracker | `scripts/combat-party.js` |
 | card personale | `scripts/personal-card.js` |
 | tag e specializzazione | `scripts/tags.js` |

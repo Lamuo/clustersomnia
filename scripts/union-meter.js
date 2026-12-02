@@ -1,5 +1,5 @@
 import { UnionConfigApp } from "./union-config-app.js";
-import { UnionMovesApp, useUnionMove, unionMoves } from "./union-moves.js";
+import { useUnionMove, unionMoves } from "./union-moves.js";
 import { armZeroFire } from "./alsa-data.js";
 import { currentMoveName } from "./union-cutin.js";
 import { displayedEffects, tokenEffects, effectKey, stepCounter, pendingBurst, counterKey } from "./persistence.js";
@@ -175,23 +175,15 @@ Hooks.once("init", () => {
     range: { min: 1, max: 100, step: 1 }, onChange: redraw
   });
   game.settings.registerMenu(MODULE_ID, "unionConfig", {
-    name: "Mossa unione: costi e reset",
-    label: "Configura",
-    hint: "Costo per ogni coppia di PG e azzeramento di punti e mosse usate.",
+    name: "Mossa unione",
+    label: "Apri",
+    hint: "Costi e reset, mosse assegnate e animazione a schermo di ogni coppia, in un'unica finestra.",
     icon: "fas fa-link",
     type: UnionConfigApp,
     restricted: true
   });
   game.settings.register(MODULE_ID, "unionMoves", {
     scope: "world", config: false, type: Object, default: {}
-  });
-  game.settings.registerMenu(MODULE_ID, "unionMovesConfig", {
-    name: "Mossa unione: assegna mosse",
-    label: "Assegna",
-    hint: "Assegna a ogni coppia di combattenti una mossa trascinata da un compendio: usandola dal meter finisce in chat.",
-    icon: "fas fa-wand-sparkles",
-    type: UnionMovesApp,
-    restricted: true
   });
   game.settings.register(MODULE_ID, "unionSkin", {
     name: "Punti unione: skin",
@@ -1105,7 +1097,7 @@ function updateRows(el, skin, party, only = null) {
           icon.classList.add("clickable");
           icon.addEventListener("click", () => {
             requestOperation("use", { a: actor.id, b: other.id });
-            // The pair's assigned move (UnionMovesApp) is played here, by the user who clicked, so it goes to chat.
+            // The pair's assigned move (UnionConfigApp, tab Mosse) is played here, by the user who clicked, so it goes to chat.
             useUnionMove(actor, other).catch(error => console.error(`${MODULE_ID} | ${error.message}`));
           });
         }

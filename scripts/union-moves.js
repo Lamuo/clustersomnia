@@ -1,15 +1,11 @@
-import { pairKey, unionParty, shortName } from "./union-meter.js";
-import { playUnionCutin, CUTIN_STYLES, CUTIN_SKINS, styleOf, skinOf, currentMoveName } from "./union-cutin.js";
-import { openLookDialog } from "./union-look.js";
-import { setWorldSetting } from "./settings-relay.js";
-
-const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+import { pairKey } from "./union-meter.js";
+import { playUnionCutin } from "./union-cutin.js";
 
 const MODULE_ID = "clustersomnia";
 
 /**
  * The union move assigned to each pair of fighters: the world setting `unionMoves` `{ [pairKey]: { uuid, name, img } }`,
- * set by dragging an item from a compendium onto the pair's cell in UnionMovesApp. When a ready pair is used from the
+ * set by dragging an item from a compendium onto the pair's cell in the "Mosse" tab of UnionConfigApp. When a ready pair is used from the
  * union meter, `useUnionMove` plays that item as a normal use of the item, so it lands in chat the way a click on it
  * from the sheet would (the system's own roll for a talent, a spell or a weapon).
  */
@@ -67,145 +63,6 @@ export async function useUnionMove(a, b) {
       });
   }
   return true;
-}
-
-export class UnionMovesApp extends HandlebarsApplicationMixin(ApplicationV2) {
-  static DEFAULT_OPTIONS = {
-    id: "sotdl-union-moves",
-    tag: "div",
-    classes: ["sotdl-union-config-app", "sotdl-union-moves-app"],
-    window: {
-      title: "Mossa unione: assegna mosse",
-      icon: "fas fa-wand-sparkles",
-      resizable: true
-    },
-    position: {
-      width: 520,
-      height: "auto"
-    },
-    actions: {
-      openMove: UnionMovesApp.#onOpen,
-      clearMove: UnionMovesApp.#onClear,
-      pickArt: UnionMovesApp.#onPickArt,
-      playArt: UnionMovesApp.#onPlayArt,
-      pickLook: UnionMovesApp.#onPickLook,
-      close: UnionMovesApp.#onClose
-    }
-  };
-
-  static PARTS = {
-    body: {
-      template: "modules/clustersomnia/templates/union-moves.hbs"
-    }
-  };
-
-  async _prepareContext(_options) {
-    const moves = unionMoves();
-    const people = unionParty().map(actor => ({
-      id: actor.id, name: actor.name, img: actor.img, short: shortName(actor)
-    }));
-    // Staircase matrix, like the costs: each pair appears once, above the diagonal.
-    const columns = people.slice(1);
-    const rows = people.slice(0, -1).map((actor, i) => ({
-      actor,
-      cells: columns.map((other, j) => {
-        if (j < i) return {};
-        const key = pairKey(actor.id, other.id);
-        const move = moves[key] ? { ...moves[key], name: currentMoveName(moves[key]) } : null;
-        const style = move?.art ? CUTIN_STYLES[styleOf(move)] : null;
-        const skin = move?.art ? CUTIN_SKINS[skinOf(move)] : null;
-        return { key, move, style, skin, label: `${actor.name} + ${other.name}` };
-      })
-    }));
-    return { columns, rows };
-  }
-
-  _onRender(_context, _options) {
-    for (const zone of this.element.querySelectorAll(".sum-drop")) {
-      zone.addEventListener("dragover", event => {
-        event.preventDefault();
-        zone.classList.add("over");
-      });
-      zone.addEventListener("dragleave", () => zone.classList.remove("over"));
-      zone.addEventListener("drop", event => this.#onDrop(event, zone));
-    }
-    // Right click on the art button takes the art away.
-    for (const button of this.element.querySelectorAll(".sum-art.set")) {
-      button.addEventListener("contextmenu", async event => {
-        event.preventDefault();
-        await this.#setArt(button.closest(".sum-drop").dataset.pair, null);
-      });
-    }
-    // Hovering a cell marks both PGs of the pair in the headers, as in the costs matrix.
-    for (const zone of this.element.querySelectorAll(".sum-drop")) {
-      const mark = on => {
-        const cell = zone.closest("td");
-        cell.closest("tr").querySelector("th")?.classList.toggle("hot", on);
-        cell.closest("table").tHead.rows[0].cells[cell.cellIndex]?.classList.toggle("hot", on);
-      };
-      zone.addEventListener("mouseenter", () => mark(true));
-      zone.addEventListener("mouseleave", () => mark(false));
-    }
-  }
-
-  async #onDrop(event, zone) {
-    event.preventDefault();
-    zone.classList.remove("over");
-    const data = TextEditor.getDragEventData(event);
-    if (data?.type !== "Item") return ui.notifications.warn("Trascina qui un oggetto (talento, magia, arma…) da un compendio.");
-    const item = await Item.implementation.fromDropData(data);
-    if (!item) return;
-    const moves = foundry.utils.deepClone(unionMoves());
-    // The art belongs to the pair: changing the move keeps it.
-    const art = moves[zone.dataset.pair]?.art;
-    moves[zone.dataset.pair] = { uuid: item.uuid, name: item.name, img: item.img, ...(art ? { art } : {}) };
-    await setWorldSetting("unionMoves", moves);
-    this.render();
-  }
-
-  static async #onClear(_event, target) {
-    const moves = foundry.utils.deepClone(unionMoves());
-    delete moves[target.closest(".sum-drop").dataset.pair];
-    await setWorldSetting("unionMoves", moves);
-    this.render();
-  }
-
-  async #setArt(key, path) {
-    const moves = foundry.utils.deepClone(unionMoves());
-    if (!moves[key]) return;
-    if (path) moves[key].art = path;
-    else delete moves[key].art;
-    await setWorldSetting("unionMoves", moves);
-    this.render();
-  }
-
-  static #onPickArt(_event, target) {
-    const key = target.closest(".sum-drop").dataset.pair;
-    new FilePicker({
-      type: "image",
-      current: unionMoves()[key]?.art ?? `modules/${MODULE_ID}/art/union/`,
-      callback: path => this.#setArt(key, path)
-    }).browse();
-  }
-
-  /** The look window of the pair's cut-in (union-look.js); redraws this window after a save. */
-  static #onPickLook(_event, target) {
-    return openLookDialog(target.closest(".sum-drop").dataset.pair, () => this.render());
-  }
-
-  /** Preview on this screen only. */
-  static #onPlayArt(_event, target) {
-    playUnionCutin(target.closest(".sum-drop").dataset.pair);
-  }
-
-  static async #onOpen(_event, target) {
-    const move = unionMoves()[target.closest(".sum-drop").dataset.pair];
-    (await fromUuid(move?.uuid))?.sheet.render(true);
-  }
-
-  static #onClose(_event, _target) {
-    this.close();
-  }
 }
 
 // A union move is named "Title - 3 PU - Alsa/Diane": in the chat card the title stands alone and the cost and the pair

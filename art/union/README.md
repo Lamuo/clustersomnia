@@ -14,13 +14,7 @@ I disegni di questa guida sono HTML inline, ricostruiti sui valori del CSS vero:
 
 ## Configurarla (dall'interfaccia)
 
-*Impostazioni modulo → Mossa unione: assegna mosse*. Sulle celle con una mossa, al passaggio del mouse:
-
-| Bottone | Azione |
-| --- | --- |
-| immagine | sceglie l'art (clic); tasto destro la toglie |
-| tavolozza | apre la finestra dell'aspetto, vedi sotto |
-| triangolo | anteprima, **solo sul tuo schermo** |
+*Impostazioni modulo → Mossa unione → Apri*: una sola finestra con tre schede (Costi, Mosse, Animazione). L'immagine e l'aspetto si scelgono nella scheda **Animazione**: in alto le coppie che hanno una mossa, sotto l'editor della coppia scelta (immagine nella scheda *Immagine*, anteprima a sinistra, «Prova a schermo» la mostra **solo sul tuo schermo**). Nella scheda Mosse la cella con una mossa ha un segno a pellicola che porta direttamente all'Animazione di quella coppia. Le modifiche si scrivono con **Salva** (una bozza per coppia resta finché la finestra è aperta); chiudere con modifiche non salvate chiede conferma.
 
 Le art vanno bene ovunque dentro i dati di Foundry; questa cartella (`art/union/`) è solo un posto comodo. File grandi: 1500–2500 px sul lato lungo bastano, l'art viene caricata prima di partire.
 
@@ -184,7 +178,7 @@ Variabili CSS sulla radice, tutte impostate da `buildCutin`: `--cs-a`, `--cs-b` 
 | scena, stili, texture, entrate, socket, coda, suono | `scripts/union-cutin.js` |
 | finestra dell'aspetto | `scripts/union-look.js` |
 | quando parte | `useUnionMove` in `scripts/union-moves.js` (prima del tiro, senza aspettarlo) |
-| celle e scelta art | `UnionMovesApp` (`pickArt`, `pickLook`, `playArt`) e `templates/union-moves.hbs` |
+| finestra, schede Mosse e Animazione | `UnionConfigApp` (`goAnim`, `pickPair`) e `templates/union-config.hbs` |
 | dati | impostazione di mondo `unionMoves`, per coppia; chiavi e controlli in `scripts/settings-relay.js` |
 | stile e animazioni | `styles/union-meter.css`, sezioni *Union move cut-in* e *look window* |
 | impostazioni per client | `unionCutin` e `unionCutinSound`, registrate in `union-cutin.js` |

@@ -42,23 +42,17 @@ Dettagli che contano:
 
 ## 2. Assegnare le mosse
 
-*Impostazioni del modulo → Mossa unione: assegna mosse → Assegna* (`UnionMovesApp`, menu riservato al GM). Una matrice a scala con i PG del meter (i personaggi con il talento «Punti Unione»): ogni coppia compare una volta, sopra la diagonale.
-
-**Aspetto** (la cella in alto a sinistra con il mouse sopra; sotto, una cella vuota e una cella in cui si sta trascinando un oggetto)
-
-<table style="background:#15121f;color:#ddd;border-collapse:collapse;border:1px solid rgba(128,128,128,.45)"><tr><td style="padding:6px 10px;"></td><th style="padding:6px 10px;"><div style="display:flex;flex-direction:column;align-items:center;gap:2px;font:11px sans-serif"><span style="width:26px;height:26px;border-radius:50%;background:#7a5a2a;border:1px solid rgba(128,128,128,.45);display:inline-block"></span><span>Diane</span></div></th><th style="padding:6px 10px;"><div style="display:flex;flex-direction:column;align-items:center;gap:2px;font:11px sans-serif"><img src="../../art/pg/quark/quark-token.png" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid rgba(128,128,128,.45)"><span>Quark</span></div></th></tr><tr><th style="padding:6px 10px;"><div style="display:flex;flex-direction:column;align-items:center;gap:2px;font:11px sans-serif"><img src="../../art/pg/alsa/alsa-token.png" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid rgba(128,128,128,.45)"><span>Alsa</span></div></th><td style="padding:8px 10px;"><div style="position:relative;width:44px;height:44px;margin:0 auto;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#1c1512;border:1px solid #ff8a30"><img src="../../art/pg/alsa/alsa-token.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:4px"><span style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#7a2a1a;border:1px solid #ff8a30;color:#fff;font:9px/14px sans-serif;text-align:center">&#10005;</span><span style="position:absolute;top:-6px;left:-6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#123a35;border:1px solid #2de0c4;color:#fff;font:9px/14px sans-serif;text-align:center">&#9998;</span><span style="position:absolute;bottom:-6px;right:-6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#123a35;border:1px solid #2de0c4;color:#fff;font:9px/14px sans-serif;text-align:center">&#128444;</span><span style="position:absolute;bottom:-6px;left:-6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#123a35;border:1px solid #2de0c4;color:#fff;font:9px/14px sans-serif;text-align:center">&#9654;</span></div></td><td style="padding:8px 10px;"><div style="position:relative;width:44px;height:44px;margin:0 auto;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#8f7f70;background:#1c1512;border:1px dashed #5a4a3a;font:20px/1 sans-serif">+</div></td></tr><tr><th style="padding:6px 10px;"><div style="display:flex;flex-direction:column;align-items:center;gap:2px;font:11px sans-serif"><span style="width:26px;height:26px;border-radius:50%;background:#7a5a2a;border:1px solid rgba(128,128,128,.45);display:inline-block"></span><span>Diane</span></div></th><td style="padding:8px 10px;"></td><td style="padding:8px 10px;"><div style="position:relative;width:44px;height:44px;margin:0 auto;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#ffb066;background:#3a211a;border:1px dashed #ff8a30;font:20px/1 sans-serif">+</div></td></tr></table>
+*Impostazioni del modulo → Mossa unione → Apri*, scheda **Mosse** (`UnionConfigApp`, menu riservato al GM; è la stessa finestra dei costi e dell'animazione, in tre schede). Una matrice a scala con i PG del meter (i personaggi con il talento «Punti Unione»): ogni coppia compare una volta, sopra la diagonale.
 
 | Gesto | Effetto |
 | --- | --- |
 | trascinare un oggetto sulla cella | assegna la mossa (solo `Item`: dal compendio o da una scheda). L'art e le scelte sull'aspetto della coppia restano |
 | clic sull'icona dell'oggetto | apre la scheda dell'oggetto |
 | X in alto a destra | toglie la mossa della coppia |
-| immagine in basso a destra | sceglie l'art dell'animazione (sul tasto destro la toglie) |
-| tavolozza in alto a sinistra | apre la finestra dell'aspetto (compare solo con un'art) |
-| triangolo in basso a sinistra | anteprima dell'animazione, solo sul tuo schermo (compare solo con un'art) |
+| pellicola in basso a destra | porta alla scheda **Animazione** di quella coppia (resta visibile quando la coppia ha già un'animazione) |
 | mouse sulla cella | evidenzia i due PG nelle intestazioni |
 
-I pulsanti tondi (16 px) compaiono al passaggio del mouse; l'immagine resta visibile quando l'art c'è. I dati sono nell'impostazione di mondo `unionMoves` `{ chiave: { uuid, name, img, art?, … } }` (i campi dell'aspetto sono nella guida dell'animazione). Per i giocatori Trusted il salvataggio passa dal client del GM: [../compendia/README.md](../compendia/README.md) (relay delle impostazioni).
+Le modifiche di questa scheda valgono subito; quelle di costi, immagini e animazione si scrivono con **Salva**. I dati sono nell'impostazione di mondo `unionMoves` `{ chiave: { uuid, name, img, art?, … } }` (i campi dell'aspetto sono nella guida dell'animazione). Per i giocatori Trusted il salvataggio passa dal client del GM: [../compendia/README.md](../compendia/README.md) (relay delle impostazioni).
 
 ---
 
@@ -79,7 +73,7 @@ Il nome viene dall'oggetto com'è adesso (non da quello che aveva all'assegnazio
 
 ## 4. Animazione e aspetto
 
-La mossa ha un'animazione a schermo intero, scelta dalla coppia: art, stile, texture, colori, trasparenza, posizione, entrata e uscita con una linea del tempo, tremolio, lampo, testo e suono, tutto con anteprima dal vivo nella finestra dell'aspetto, che può anche copiare l'aspetto di una coppia in un'altra o applicarlo a tutte. È descritta, con i disegni di ogni opzione, in [../../art/union/README.md](../../art/union/README.md). Ogni giocatore può spegnerla (*Mossa unione: animazione a schermo*) o spegnerne solo il suono (*Mossa unione: suono*), nelle impostazioni del modulo (per client).
+La mossa ha un'animazione a schermo intero, scelta dalla coppia: art, stile, texture, colori, trasparenza, posizione, entrata e uscita con una linea del tempo, tremolio, lampo, testo e suono, tutto con anteprima dal vivo nella scheda Animazione della finestra «Mossa unione», che può anche copiare l'aspetto di una coppia in un'altra o applicarlo a tutte. È descritta, con i disegni di ogni opzione, in [../../art/union/README.md](../../art/union/README.md). Ogni giocatore può spegnerla (*Mossa unione: animazione a schermo*) o spegnerne solo il suono (*Mossa unione: suono*), nelle impostazioni del modulo (per client).
 
 ---
 
@@ -89,7 +83,7 @@ La mossa ha un'animazione a schermo intero, scelta dalla coppia: art, stile, tex
 | --- | --- |
 | uso della mossa (cerca la copia, azzera usi, tira, chat) | `useUnionMove` in `scripts/union-moves.js` |
 | clic sulla bolla del compagno, spesa dei PU | `scripts/union-meter.js` (`requestOperation("use")`, operazione `use`) |
-| finestra di assegnazione | `UnionMovesApp` in `scripts/union-moves.js`, `templates/union-moves.hbs` |
+| finestra «Mossa unione» (costi, mosse, animazione) | `UnionConfigApp` in `scripts/union-config-app.js`, `templates/union-config.hbs` |
 | nome «Titolo - N PU - …» in chat | hook `renderChatMessage` in `scripts/union-moves.js`, stile in `styles/tracker.css` (`.cs-move-title`, `.cs-move-meta`) |
 | dati | impostazione di mondo `unionMoves` |
-| animazione e finestra dell'aspetto | `scripts/union-cutin.js`, `scripts/union-look.js` |
+| animazione e editor dell'aspetto (scheda Animazione) | `scripts/union-cutin.js`, `scripts/union-look.js` |

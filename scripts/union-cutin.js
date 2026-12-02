@@ -5,11 +5,11 @@ const SOCKET_CHANNEL = "module.clustersomnia";
 
 /**
  * Union move cut-in: when a pair uses its move, everyone gets a full-screen "ultimate" splash for a moment, like the
- * gacha games do. The art belongs to the pair: `unionMoves[pairKey].art` (picked in UnionMovesApp, world setting), so
+ * gacha games do. The art belongs to the pair: `unionMoves[pairKey].art` (picked in the Animazione tab of UnionConfigApp, world setting), so
  * the socket message carries only the pair key and each client reads the art and the names itself (nothing a client
  * sends is ever used as a path). A move without art plays nothing. One-shot animation of `transform` / `opacity` only.
  *
- * What a pair can choose (all stored on `unionMoves[key]`, edited in the look window, union-look.js):
+ * What a pair can choose (all stored on `unionMoves[key]`, edited in the Animazione tab, union-look.js):
  *  - style / skin (the "Texture") / opacity / colors: see below.
  *  - side: where the slab sits. enter / enterDir, exit / exitDir, enterMs / holdMs / exitMs, ease: how it comes in and
  *    goes out, and the three parts of the timeline. flash, shake, artDrift: a white flash, the screen trembling, the art

@@ -1,6 +1,6 @@
 import {
   CUTIN_STYLES, CUTIN_SKINS, CUTIN_SIDES, CUTIN_MOTIONS, CUTIN_EXITS, CUTIN_DIRS, CUTIN_EASES, CUTIN_SHAKES, CUTIN_TITLEFX,
-  LOOK_DEFAULTS, RANGES, lookOf, autoArtDrift, totalMs, buildCutin, cutinFonts, currentMoveName, playUnionCutin
+  LOOK_DEFAULTS, RANGES, lookOf, autoArtDrift, totalMs, buildCutin, cutinFonts, playUnionCutin, styleOf
 } from "./union-cutin.js";
 import { setWorldSetting } from "./settings-relay.js";
 
@@ -8,10 +8,12 @@ const MODULE_ID = "clustersomnia";
 const esc = value => Handlebars.Utils.escapeExpression(value);
 
 /**
- * The look window of a union move: everything a pair can choose about its cut-in, in four tabs, under a live stage that
- * shows the result as it is edited (the real cut-in element at its resting frame, drawn at the size of the screen and
- * scaled down, so what is seen is what plays). Nothing is written until "Salva"; "Prova a schermo" plays it for real
- * on this screen, sound included. The data is the pair's entry in `unionMoves`, see union-cutin.js for the fields.
+ * The look editor of a union move, the "Animazione" tab of UnionConfigApp: the art and everything else a pair can choose
+ * about its cut-in, in four tabs, beside a live stage that shows the result as it is edited (the real cut-in element at
+ * its resting frame, drawn at the size of the screen and scaled down, so what is seen is what plays). The editor writes
+ * nothing: it works on a state (`createLookState`) that the window keeps per pair and saves with `commitLook`;
+ * "Prova a schermo" plays it for real on this screen, sound included. The data is the pair's entry in `unionMoves`,
+ * see union-cutin.js for the fields.
  *
  * The strip under the panels copies the look of this pair, pastes it into another one (a look is everything but the art and
  * the art's style: those depend on the picture) and applies it to every other pair at once.
@@ -133,13 +135,25 @@ function markup() {
   const fonts = cutinFonts().map(name => `<option value="${esc(name)}" style="font-family: '${esc(name)}'">${esc(name)}</option>`).join("");
   return `
   <div class="sl">
-    <div class="sl-stage"><button type="button" class="sl-play"><i class="fas fa-play"></i> Prova a schermo</button></div>
+    <aside class="sl-side">
+      <div class="sl-stage">
+        <p class="sl-empty">Scegli un'immagine per vedere l'animazione.</p>
+        <button type="button" class="sl-play"><i class="fas fa-play"></i> Prova a schermo</button>
+      </div>
+      <div class="sl-tools">
+        <button type="button" class="sl-tool" data-tool="copy"><i class="fas fa-copy"></i><span>Copia aspetto</span></button>
+        <button type="button" class="sl-tool" data-tool="paste"><i class="fas fa-paste"></i><span>Incolla aspetto</span></button>
+        <button type="button" class="sl-tool" data-tool="all"><i class="fas fa-clone"></i><span>Applica a tutte le coppie</span></button>
+      </div>
+    </aside>
+    <div class="sl-main">
     <nav class="sl-tabs">
       ${TABS.map(t => `<button type="button" class="sl-tab" data-tab="${t.id}"><i class="fas ${t.icon}"></i><span>${t.label}</span></button>`).join("")}
     </nav>
     <div class="sl-panels">
       <section class="sl-panel" data-tab="art">
-        ${row("Art", seg("style", CUTIN_STYLES))}
+        ${row("Immagine", `<button type="button" class="sl-pick sl-artpick"><img alt="" hidden><i class="fas fa-image"></i><span></span></button><button type="button" class="sl-reset" data-clear="art" title="Togli l'immagine"><i class="fas fa-xmark"></i></button>`)}
+        ${row("Stile", seg("style", CUTIN_STYLES))}
         ${row("Texture", "")}
         ${skinGrid()}
         ${row("Colori", seg("colorMode", COLOR_MODES))}
@@ -168,7 +182,7 @@ function markup() {
         ${row("Da", seg("enterDir", CUTIN_DIRS), 'data-row="enterDir"')}
         ${row("Esce", seg("exit", CUTIN_EXITS))}
         ${row("Verso", seg("exitDir", CUTIN_DIRS), 'data-row="exitDir"')}
-        ${row("Suono", `<button type="button" class="sl-pick"><i class="fas fa-music"></i><span></span></button><button type="button" class="sl-reset" data-reset="sound" title="Togli il suono"><i class="fas fa-xmark"></i></button>`)}
+        ${row("Suono", `<button type="button" class="sl-pick sl-sound"><i class="fas fa-music"></i><span></span></button><button type="button" class="sl-reset" data-reset="sound" title="Togli il suono"><i class="fas fa-xmark"></i></button>`)}
         <details class="sl-more">
           <summary><span>Altro</span><span class="sl-summary"></span></summary>
           <div class="sl-more-body">
@@ -179,23 +193,41 @@ function markup() {
         </details>
       </section>
     </div>
-    <div class="sl-tools">
-      <button type="button" class="sl-tool" data-tool="copy"><i class="fas fa-copy"></i><span>Copia aspetto</span></button>
-      <button type="button" class="sl-tool" data-tool="paste"><i class="fas fa-paste"></i><span>Incolla aspetto</span></button>
-      <button type="button" class="sl-tool" data-tool="all"><i class="fas fa-clone"></i><span>Applica a tutte le coppie</span></button>
     </div>
   </div>`;
 }
 
-/** Opens the window for the pair `key`. `onSaved` runs after a successful save (the caller redraws). */
-export async function openLookDialog(key, onSaved) {
+/** What the editor works on for one pair: the draft, which values are the pair's own, the art, and whether it differs from what is saved. */
+export function createLookState(key) {
   const saved = game.settings.get(MODULE_ID, "unionMoves")?.[key];
-  if (!saved) return;
-
-  const draft = lookOf(saved);
+  if (!saved) return null;
   // Opacity, colours and the art's glide follow the skin / the entrance until the pair picks its own.
   const touched = { opacity: saved.opacity != null, colors: Array.isArray(saved.colors), artDrift: typeof saved.artDrift === "boolean" };
-  let tab = "art";
+  const draft = lookOf(saved);
+  draft.colorMode = touched.colors ? "custom" : "auto";
+  return { saved, art: saved.art ?? "", draft, touched, tab: "art", dirty: false };
+}
+
+/** Writes the state onto the stored move `move` (a clone of the setting): art, style and the look. */
+export function commitLook(move, state) {
+  move.style = state.draft.style;
+  if (state.art) move.art = state.art;
+  else delete move.art;
+  writeLook(move, state.draft, state.touched);
+}
+
+/**
+ * Builds the editor inside `host` (an empty element) for the pair `key`, working on `state` (createLookState). Nothing is
+ * written here: the caller saves with commitLook. `onChange(dirty)` runs when the state starts or stops differing from
+ * what was saved; `onApplied` after "Applica a tutte le coppie" wrote the other pairs.
+ */
+export function mountLookEditor(host, key, state, { onChange, onApplied } = {}) {
+  const { saved, draft, touched } = state;
+  const snap = () => JSON.stringify([draft, touched, state.art]);
+  const initial = state.initial ??= snap();
+  host.innerHTML = markup();
+  const $ = selector => host.querySelector(selector);
+  const $$ = selector => [...host.querySelectorAll(selector)];
 
   const payload = () => ({
     style: draft.style, skin: draft.skin, opacity: draft.opacity,
@@ -207,17 +239,7 @@ export async function openLookDialog(key, onSaved) {
     font: draft.font || undefined, sound: draft.sound || undefined
   });
   // `duration` and the old entrance names belong to older versions: the draft already holds what they meant.
-  const preview = () => ({ ...saved, duration: undefined, ...payload() });
-
-  const save = async () => {
-    const moves = foundry.utils.deepClone(game.settings.get(MODULE_ID, "unionMoves") ?? {});
-    const move = moves[key];
-    if (!move) return;
-    move.style = draft.style;
-    writeLook(move, draft, touched);
-    try { await setWorldSetting("unionMoves", moves); } catch { return; }
-    onSaved?.();
-  };
+  const preview = () => ({ ...saved, duration: undefined, ...payload(), art: state.art || undefined });
 
   // Copy, paste, apply to all. A snapshot holds the draft and which of its values are the pair's own.
   const snapshot = () => ({ look: foundry.utils.deepClone(draft), touched: { ...touched } });
@@ -245,215 +267,220 @@ export async function openLookDialog(key, onSaved) {
     for (const other of targets) writeLook(moves[other], look, own);
     try { await setWorldSetting("unionMoves", moves); } catch { return; }
     ui.notifications.info(`Aspetto applicato a ${many}.`);
+    onApplied?.(targets);
   };
 
-  await foundry.applications.api.DialogV2.wait({
-    window: { title: `Aspetto: ${currentMoveName(saved)}`, icon: "fas fa-swatchbook" },
-    position: { width: 700 },
-    content: markup(),
-    rejectClose: false,
-    render: (_event, dialog) => {
-      // Foundry passes the dialog element itself here (the application in other versions).
-      const root = dialog.element ?? dialog;
-      const $ = selector => root.querySelector(selector);
-      const $$ = selector => [...root.querySelectorAll(selector)];
+  // --- the live stage: the real cut-in at screen size, scaled to the width of the box.
+  const stage = $(".sl-stage");
+  stage.style.aspectRatio = `${window.innerWidth} / ${window.innerHeight}`;
+  const fit = () => stage.style.setProperty("--stage-scale", String(stage.clientWidth / window.innerWidth));
+  new ResizeObserver(fit).observe(stage);
+  fit();
+  let run = 0;
+  let timer = 0;
+  const drawStage = async () => {
+    const mine = ++run;
+    stage.querySelector(".cs-cutin")?.remove();
+    stage.classList.toggle("empty", !state.art);
+    $(".sl-play").hidden = !state.art;
+    if (!state.art) return;
+    const frame = await buildCutin(key, preview(), { preview: true });
+    if (!frame || mine !== run) return;
+    stage.querySelector(".cs-cutin")?.remove();
+    stage.prepend(frame);
+  };
+  const queueStage = () => { clearTimeout(timer); timer = setTimeout(drawStage, 60); };
 
-      // --- the live stage: the real cut-in at screen size, scaled to the width of the box.
-      const stage = $(".sl-stage");
-      stage.style.aspectRatio = `${window.innerWidth} / ${window.innerHeight}`;
-      const fit = () => stage.style.setProperty("--stage-scale", String(stage.clientWidth / window.innerWidth));
-      new ResizeObserver(fit).observe(stage);
-      fit();
-      let run = 0;
-      let timer = 0;
-      const drawStage = async () => {
-        const mine = ++run;
-        const frame = await buildCutin(key, preview(), { preview: true });
-        if (!frame || mine !== run) return;
-        stage.querySelector(".cs-cutin")?.remove();
-        stage.prepend(frame);
-      };
-      const queueStage = () => { clearTimeout(timer); timer = setTimeout(drawStage, 60); };
+  // --- the timeline: ruler once, blocks and handles from the draft (the stage doesn't depend on the timing)
+  const ruler = $(".sl-ruler");
+  for (let s = 1; s * 1000 <= MAX_TOTAL; s++) {
+    const tick = document.createElement("span");
+    tick.style.left = `${(s * 1000 / MAX_TOTAL) * 100}%`;
+    tick.textContent = `${s} s`;
+    ruler.append(tick);
+  }
+  const syncTime = () => {
+    let start = 0;
+    for (const part of PARTS) {
+      const ms = draft[part];
+      const block = $(`.sl-block[data-part=${part}]`);
+      block.style.left = `${(start / MAX_TOTAL) * 100}%`;
+      block.style.width = `${(ms / MAX_TOTAL) * 100}%`;
+      block.textContent = seconds(ms);
+      start += ms;
+      const grip = $(`.sl-grip[data-grip=${part}]`);
+      grip.style.left = `${(start / MAX_TOTAL) * 100}%`;
+      grip.setAttribute("aria-valuenow", String(ms));
+      grip.setAttribute("aria-valuetext", seconds(ms));
+      $(`[data-out=${part}]`).textContent = seconds(ms);
+    }
+    $("[data-out=total]").textContent = seconds(totalMs(draft));
+  };
 
-      // --- the timeline: ruler once, blocks and handles from the draft (the stage doesn't depend on the timing)
-      const ruler = $(".sl-ruler");
-      for (let s = 1; s * 1000 <= MAX_TOTAL; s++) {
-        const tick = document.createElement("span");
-        tick.style.left = `${(s * 1000 / MAX_TOTAL) * 100}%`;
-        tick.textContent = `${s} s`;
-        ruler.append(tick);
+  // --- draft -> controls
+  const sync = () => {
+    draft.colorMode = touched.colors ? "custom" : "auto";
+    for (const group of $$(".sl-seg")) {
+      for (const opt of group.querySelectorAll(".sl-opt")) {
+        opt.classList.toggle("on", String(draft[group.dataset.field]) === opt.dataset.value);
       }
-      const syncTime = () => {
-        let start = 0;
-        for (const part of PARTS) {
-          const ms = draft[part];
-          const block = $(`.sl-block[data-part=${part}]`);
-          block.style.left = `${(start / MAX_TOTAL) * 100}%`;
-          block.style.width = `${(ms / MAX_TOTAL) * 100}%`;
-          block.textContent = seconds(ms);
-          start += ms;
-          const grip = $(`.sl-grip[data-grip=${part}]`);
-          grip.style.left = `${(start / MAX_TOTAL) * 100}%`;
-          grip.setAttribute("aria-valuenow", String(ms));
-          grip.setAttribute("aria-valuetext", seconds(ms));
-          $(`[data-out=${part}]`).textContent = seconds(ms);
-        }
-        $("[data-out=total]").textContent = seconds(totalMs(draft));
-      };
+    }
+    for (const input of $$("input[type=range]")) {
+      const slide = SLIDERS[input.dataset.field];
+      const value = slide.fromDraft(draft[input.dataset.field]);
+      input.value = value;
+      input.nextElementSibling.textContent = slide.text(value);
+    }
+    for (const input of $$("input[data-color]")) input.value = draft.colors[Number(input.dataset.color)];
+    for (const input of $$("input[data-bool]")) input.checked = Boolean(draft[input.dataset.bool]);
+    $(".sl-tint").hidden = !touched.colors;
+    // A direction only for the styles that have one.
+    $("[data-row=enterDir]").hidden = !CUTIN_MOTIONS[draft.enter]?.dir;
+    $("[data-row=exitDir]").hidden = draft.exit !== "slide";
+    $("input[data-field=textColor]").value = draft.textColor;
+    $(".sl-hex").textContent = draft.textColor;
+    $(".sl-font").value = draft.font;
+    $(".sl-sound span").textContent = draft.sound ? decodeURIComponent(draft.sound.split("/").pop()) : "Scegli un file audio…";
+    $("[data-reset=sound]").hidden = !draft.sound;
+    const fileName = state.art ? decodeURIComponent(state.art.split("/").pop()) : "";
+    $(".sl-artpick span").textContent = fileName || "Scegli un'immagine…";
+    const thumb = $(".sl-artpick img");
+    thumb.hidden = !state.art;
+    if (state.art) thumb.src = state.art;
+    $("[data-clear=art]").hidden = !state.art;
+    for (const t of $$(".sl-tab")) t.classList.toggle("on", t.dataset.tab === state.tab);
+    for (const p of $$(".sl-panel")) p.hidden = p.dataset.tab !== state.tab;
+    // "Altro" says what is set inside it, so folded it doesn't hide a change.
+    const set = [];
+    if (draft.ease !== LOOK_DEFAULTS.ease) set.push(CUTIN_EASES[draft.ease].label.toLowerCase());
+    if (draft.shake) set.push(`tremolio ${CUTIN_SHAKES[draft.shake].label.toLowerCase()}`);
+    if (draft.flash) set.push("lampo");
+    if (touched.artDrift) set.push(draft.artDrift ? "art che scivola" : "art ferma");
+    $(".sl-summary").textContent = set.length ? `· ${set.join(", ")}` : "";
+    $("[data-tool=paste]").disabled = !clipboard;
+    syncTime();
+    queueStage();
+    const dirty = snap() !== initial;
+    if (dirty !== state.dirty) { state.dirty = dirty; onChange?.(dirty); }
+  };
 
-      // --- draft -> controls
-      const sync = () => {
-        draft.colorMode = touched.colors ? "custom" : "auto";
-        for (const group of $$(".sl-seg")) {
-          for (const opt of group.querySelectorAll(".sl-opt")) {
-            opt.classList.toggle("on", String(draft[group.dataset.field]) === opt.dataset.value);
-          }
-        }
-        for (const input of $$("input[type=range]")) {
-          const ui = SLIDERS[input.dataset.field];
-          const value = ui.fromDraft(draft[input.dataset.field]);
-          input.value = value;
-          input.nextElementSibling.textContent = ui.text(value);
-        }
-        for (const input of $$("input[data-color]")) input.value = draft.colors[Number(input.dataset.color)];
-        for (const input of $$("input[data-bool]")) input.checked = Boolean(draft[input.dataset.bool]);
-        $(".sl-tint").hidden = !touched.colors;
-        // A direction only for the styles that have one.
-        $("[data-row=enterDir]").hidden = !CUTIN_MOTIONS[draft.enter]?.dir;
-        $("[data-row=exitDir]").hidden = draft.exit !== "slide";
-        $("input[data-field=textColor]").value = draft.textColor;
-        $(".sl-hex").textContent = draft.textColor;
-        $(".sl-font").value = draft.font;
-        $(".sl-pick span").textContent = draft.sound ? decodeURIComponent(draft.sound.split("/").pop()) : "Scegli un file audio…";
-        $("[data-reset=sound]").hidden = !draft.sound;
-        for (const t of $$(".sl-tab")) t.classList.toggle("on", t.dataset.tab === tab);
-        for (const p of $$(".sl-panel")) p.hidden = p.dataset.tab !== tab;
-        // "Altro" says what is set inside it, so folded it doesn't hide a change.
-        const set = [];
-        if (draft.ease !== LOOK_DEFAULTS.ease) set.push(CUTIN_EASES[draft.ease].label.toLowerCase());
-        if (draft.shake) set.push(`tremolio ${CUTIN_SHAKES[draft.shake].label.toLowerCase()}`);
-        if (draft.flash) set.push("lampo");
-        if (touched.artDrift) set.push(draft.artDrift ? "art che scivola" : "art ferma");
-        $(".sl-summary").textContent = set.length ? `· ${set.join(", ")}` : "";
-        $("[data-tool=paste]").disabled = !clipboard;
-        syncTime();
-        queueStage();
-      };
-
-      // --- controls -> draft
-      for (const t of $$(".sl-tab")) t.addEventListener("click", () => { tab = t.dataset.tab; sync(); });
-      for (const opt of $$(".sl-opt")) {
-        opt.addEventListener("click", () => {
-          const field = opt.closest("[data-field]").dataset.field;
-          if (field === "colorMode") {
-            touched.colors = opt.dataset.value === "custom";
-            if (!touched.colors) draft.colors = [...CUTIN_SKINS[draft.skin].colors];
-            sync();
-            return;
-          }
-          draft[field] = field === "shake" ? Number(opt.dataset.value) : opt.dataset.value;
-          if (field === "skin") {
-            if (!touched.opacity) draft.opacity = CUTIN_SKINS[draft.skin].opacity;
-            if (!touched.colors) draft.colors = [...CUTIN_SKINS[draft.skin].colors];
-          }
-          if ((field === "enter" || field === "enterDir") && !touched.artDrift) draft.artDrift = autoArtDrift(draft);
-          sync();
-        });
-      }
-      for (const input of $$("input[type=range]")) {
-        input.addEventListener("input", () => {
-          const field = input.dataset.field;
-          if (field === "opacity") touched.opacity = true;
-          draft[field] = SLIDERS[field].toDraft(Number(input.value));
-          sync();
-        });
-      }
-      for (const input of $$("input[data-bool]")) {
-        input.addEventListener("change", () => {
-          draft[input.dataset.bool] = input.checked;
-          if (input.dataset.bool === "artDrift") touched.artDrift = true;
-          sync();
-        });
-      }
-      for (const input of $$("input[data-color]")) {
-        input.addEventListener("input", () => {
-          touched.colors = true;
-          draft.colors[Number(input.dataset.color)] = input.value;
-          queueStage();
-        });
-      }
-
-      // The handles: pointer drag (mouse, touch, pen) and keys. Each one changes the length of its own part, so what
-      // comes after it shifts; the values are rounded to STEP_MS and kept inside RANGES.
-      const track = $(".sl-track");
-      for (const grip of $$(".sl-grip")) {
-        const part = grip.dataset.grip;
-        const [min, max] = RANGES[part];
-        const setMs = ms => {
-          draft[part] = Math.min(max, Math.max(min, Math.round(ms / STEP_MS) * STEP_MS));
-          syncTime();
-        };
-        grip.addEventListener("pointerdown", event => {
-          event.preventDefault();
-          grip.setPointerCapture(event.pointerId);
-          grip.classList.add("drag");
-          const x0 = event.clientX;
-          const v0 = draft[part];
-          const move = ev => setMs(v0 + ((ev.clientX - x0) / track.clientWidth) * MAX_TOTAL);
-          const up = () => {
-            grip.classList.remove("drag");
-            grip.removeEventListener("pointermove", move);
-            grip.removeEventListener("pointerup", up);
-            grip.removeEventListener("pointercancel", up);
-          };
-          grip.addEventListener("pointermove", move);
-          grip.addEventListener("pointerup", up);
-          grip.addEventListener("pointercancel", up);
-        });
-        grip.addEventListener("keydown", event => {
-          const big = event.shiftKey ? 5 : 1;
-          const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
-          if (delta) setMs(draft[part] + delta * big * STEP_MS);
-          else if (event.key === "Home") setMs(min);
-          else if (event.key === "End") setMs(max);
-          else return;
-          event.preventDefault();
-        });
-      }
-
-      $("input[data-field=textColor]").addEventListener("input", event => { draft.textColor = event.target.value; sync(); });
-      $(".sl-font").addEventListener("change", event => { draft.font = event.target.value; sync(); });
-      for (const button of $$("[data-reset]")) {
-        button.addEventListener("click", () => { draft[button.dataset.reset] = LOOK_DEFAULTS[button.dataset.reset]; sync(); });
-      }
-      $(".sl-pick").addEventListener("click", () => {
-        new FilePicker({
-          type: "audio",
-          current: draft.sound || `modules/${MODULE_ID}/art/union/`,
-          callback: path => { draft.sound = path; sync(); }
-        }).browse();
-      });
-      $(".sl-play").addEventListener("click", () => playUnionCutin(key, { move: preview() }));
-
-      // "Altro" starts open when something inside it is not at its default.
-      $(".sl-more").open = draft.ease !== LOOK_DEFAULTS.ease || draft.shake > 0 || draft.flash || touched.artDrift;
-
-      const copyButton = $("[data-tool=copy]");
-      copyButton.addEventListener("click", () => {
-        clipboard = snapshot();
-        const label = copyButton.querySelector("span");
-        label.textContent = "Copiato";
-        setTimeout(() => { label.textContent = "Copia aspetto"; }, 1200);
+  // --- controls -> draft
+  for (const t of $$(".sl-tab")) t.addEventListener("click", () => { state.tab = t.dataset.tab; sync(); });
+  for (const opt of $$(".sl-opt")) {
+    opt.addEventListener("click", () => {
+      const field = opt.closest("[data-field]").dataset.field;
+      if (field === "colorMode") {
+        touched.colors = opt.dataset.value === "custom";
+        if (!touched.colors) draft.colors = [...CUTIN_SKINS[draft.skin].colors];
         sync();
-      });
-      $("[data-tool=paste]").addEventListener("click", () => { paste(); sync(); });
-      $("[data-tool=all]").addEventListener("click", applyToAll);
-
+        return;
+      }
+      draft[field] = field === "shake" ? Number(opt.dataset.value) : opt.dataset.value;
+      if (field === "skin") {
+        if (!touched.opacity) draft.opacity = CUTIN_SKINS[draft.skin].opacity;
+        if (!touched.colors) draft.colors = [...CUTIN_SKINS[draft.skin].colors];
+      }
+      if ((field === "enter" || field === "enterDir") && !touched.artDrift) draft.artDrift = autoArtDrift(draft);
       sync();
-    },
-    buttons: [
-      { action: "save", label: "Salva", icon: "fas fa-check", default: true, callback: save },
-      { action: "cancel", label: "Annulla", icon: "fas fa-xmark" }
-    ]
+    });
+  }
+  for (const input of $$("input[type=range]")) {
+    input.addEventListener("input", () => {
+      const field = input.dataset.field;
+      if (field === "opacity") touched.opacity = true;
+      draft[field] = SLIDERS[field].toDraft(Number(input.value));
+      sync();
+    });
+  }
+  for (const input of $$("input[data-bool]")) {
+    input.addEventListener("change", () => {
+      draft[input.dataset.bool] = input.checked;
+      if (input.dataset.bool === "artDrift") touched.artDrift = true;
+      sync();
+    });
+  }
+  for (const input of $$("input[data-color]")) {
+    input.addEventListener("input", () => {
+      touched.colors = true;
+      draft.colors[Number(input.dataset.color)] = input.value;
+      queueStage();
+    });
+  }
+
+  // The handles: pointer drag (mouse, touch, pen) and keys. Each one changes the length of its own part, so what
+  // comes after it shifts; the values are rounded to STEP_MS and kept inside RANGES.
+  const track = $(".sl-track");
+  for (const grip of $$(".sl-grip")) {
+    const part = grip.dataset.grip;
+    const [min, max] = RANGES[part];
+    const setMs = ms => {
+      draft[part] = Math.min(max, Math.max(min, Math.round(ms / STEP_MS) * STEP_MS));
+      sync();
+    };
+    grip.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      grip.setPointerCapture(event.pointerId);
+      grip.classList.add("drag");
+      const x0 = event.clientX;
+      const v0 = draft[part];
+      const move = ev => setMs(v0 + ((ev.clientX - x0) / track.clientWidth) * MAX_TOTAL);
+      const up = () => {
+        grip.classList.remove("drag");
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
+    });
+    grip.addEventListener("keydown", event => {
+      const big = event.shiftKey ? 5 : 1;
+      const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+      if (delta) setMs(draft[part] + delta * big * STEP_MS);
+      else if (event.key === "Home") setMs(min);
+      else if (event.key === "End") setMs(max);
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  $("input[data-field=textColor]").addEventListener("input", event => { draft.textColor = event.target.value; sync(); });
+  $(".sl-font").addEventListener("change", event => { draft.font = event.target.value; sync(); });
+  for (const button of $$("[data-reset]")) {
+    button.addEventListener("click", () => { draft[button.dataset.reset] = LOOK_DEFAULTS[button.dataset.reset]; sync(); });
+  }
+  $(".sl-sound").addEventListener("click", () => {
+    new FilePicker({
+      type: "audio",
+      current: draft.sound || `modules/${MODULE_ID}/art/union/`,
+      callback: path => { draft.sound = path; sync(); }
+    }).browse();
   });
+  // The art sets the default style (a .jpg is a sketch, anything else is in colour); the style row can still override it.
+  $(".sl-artpick").addEventListener("click", () => {
+    new FilePicker({
+      type: "image",
+      current: state.art || `modules/${MODULE_ID}/art/union/`,
+      callback: path => { state.art = path; draft.style = styleOf({ art: path }); sync(); }
+    }).browse();
+  });
+  $("[data-clear=art]").addEventListener("click", () => { state.art = ""; sync(); });
+  $(".sl-play").addEventListener("click", () => playUnionCutin(key, { move: preview() }));
+
+  // "Altro" starts open when something inside it is not at its default.
+  $(".sl-more").open = draft.ease !== LOOK_DEFAULTS.ease || draft.shake > 0 || draft.flash || touched.artDrift;
+
+  const copyButton = $("[data-tool=copy]");
+  copyButton.addEventListener("click", () => {
+    clipboard = snapshot();
+    const label = copyButton.querySelector("span");
+    label.textContent = "Copiato";
+    setTimeout(() => { label.textContent = "Copia aspetto"; }, 1200);
+    sync();
+  });
+  $("[data-tool=paste]").addEventListener("click", () => { paste(); sync(); });
+  $("[data-tool=all]").addEventListener("click", applyToAll);
+
+  sync();
 }
