@@ -2,7 +2,8 @@
 // stay where they always were). A "Coppia" block is added to the weapon sheet of a pair item; every field saves as it
 // is changed, and an empty field means "the default" (see pairConfig in weapon-pairs.js).
 
-import { pairOf, pairConfig, autoName } from "./weapon-pairs.js";
+import { pairOf, pairConfig, autoName, pairWeapons } from "./weapon-pairs.js";
+import { damageForSize } from "./weapon-size-damage.js";
 import { openPairEffects } from "./pair-effects.js";
 
 const MODULE_ID = "clustersomnia";
@@ -29,10 +30,19 @@ const numberInput = (name, value, placeholder, min) =>
   `<input type="number" class="input-group-textbox" name="${name}" value="${esc(value ?? "")}" placeholder="${esc(placeholder)}" step="1"${min != null ? ` min="${min}"` : ""}>`;
 const textInput = (name, value) => `<input type="text" class="input-group-textbox" name="${name}" value="${esc(value ?? "")}" placeholder="—">`;
 
-const title = text => `<div class="cs-pc-title">${esc(text)}</div>`;
 const hand = key => t(key).replace(/^mano\s+/i, "").replace(/^./, c => c.toUpperCase());
 
-function modeMarkup(config, mode) {
+// One line per hand, like the system's attack roll row: the hand's name at the left, then its fields, each its own
+// labelled box (at one target the secondary has no boon field, so the damage takes the room).
+const field = (label, input, cls, base) => `<div class="item-group-damage ${cls}"><div class="input-group cs-pc-row">
+    <span title="${esc(label)}">${esc(label)}</span><span class="sep"></span>${base ? `<span class="cs-pc-base" title="${esc(t("PairSheetBase"))}">${esc(base)} +</span>` : ""}${input}</div></div>`;
+const handRow = (name, boons, damage, base) => `<div class="dl-item-section item-properties cs-damage-by-size cs-pair-sheet cs-pc-line"><b>${esc(name)}</b>
+    <div class="dl-item-section-group">${boons ? field(t("PairSheetBoons"), boons, "cs-pc-f-boons") : ""}${field(t("PairSheetDamage"), damage, "cs-pc-f-damage", base)}</div></div>`;
+
+/** The damage the weapon in a hand does on its own (the table by size counts), shown before the pair's extra. */
+const baseDamage = (actor, weapon) => weapon ? (damageForSize(weapon, actor?.system?.characteristics?.size) ?? weapon.system?.action?.damage ?? "") : "";
+
+function modeMarkup(config, mode, bases) {
   const main = config.hands.main;
   const off = config.hands.off;
   const defaultBanes = game.settings.get(MODULE_ID, mode === 2 ? "pairBanesTwo" : "pairBanesOne");
@@ -40,13 +50,9 @@ function modeMarkup(config, mode) {
     <b>${esc(t(mode === 1 ? "PairRollOneTarget" : "PairRollTwoTargets"))}</b>
     <div class="dl-item-section-column">
       ${row(t("PairConfigBanes"), numberInput(`banes-${mode}`, config.banes[mode], defaultBanes, 0))}
-      ${title(hand("PairsMain"))}
-      ${row(t("PairSheetBoons"), numberInput(`main-boons-${mode}`, main.boons[mode], "—"))}
-      ${row(t("PairSheetDamage"), textInput(`main-damage-${mode}`, main.damage[mode]))}
-      ${title(hand("PairsOff"))}
-      ${mode === 2 ? row(t("PairSheetBoons"), numberInput("off-boons-2", off.boons[2], "—")) : ""}
-      ${row(t("PairSheetDamage"), textInput(`off-damage-${mode}`, off.damage[mode]))}
-    </div></div>`;
+    </div></div>
+    ${handRow(hand("PairsMain"), numberInput(`main-boons-${mode}`, main.boons[mode], "—"), textInput(`main-damage-${mode}`, main.damage[mode]), bases.main)}
+    ${handRow(hand("PairsOff"), mode === 2 ? numberInput("off-boons-2", off.boons[2], "—") : "", textInput(`off-damage-${mode}`, off.damage[mode]), bases.off)}`;
 }
 
 Hooks.on("renderDLBaseItemSheet", (sheet, html) => {
@@ -61,9 +67,11 @@ Hooks.on("renderDLBaseItemSheet", (sheet, html) => {
   const editable = sheet.isEditable !== false;
   const config = pairConfig(pair);
   const choices = Object.keys(config.effects[1]).length + Object.keys(config.effects[2]).length;
+  const weapons = pairWeapons(item.parent, pair);
+  const bases = { main: baseDamage(item.parent, weapons.main), off: baseDamage(item.parent, weapons.off) };
   const wrapper = document.createElement("div");
   wrapper.className = "cs-pair-sheet-wrap";
-  wrapper.innerHTML = `${modeMarkup(config, 1)}${modeMarkup(config, 2)}
+  wrapper.innerHTML = `${modeMarkup(config, 1, bases)}${modeMarkup(config, 2, bases)}
     <div class="dl-item-section item-properties cs-damage-by-size cs-pair-sheet">
       <b>${esc(t("PairConfigOptions"))}</b>
       <div class="dl-item-section-column">
