@@ -1,0 +1,19 @@
+<div class="cs-dt-config">
+  <p class="cs-dt-hint">{{localize "CLUSTERSOMNIA.DamageTypes.Rule"}}</p>
+  <ul class="cs-dt-list">
+    {{#each types as |entry|}}
+    <li class="cs-dt-row">
+      <a class="cs-dt-iconbtn" data-action="pickIcon" data-index="{{entry.index}}" title="{{localize 'CLUSTERSOMNIA.DamageTypes.ChangeIcon'}}">{{{entry.iconHtml}}}</a>
+      <input type="text" class="cs-dt-name-input" data-index="{{entry.index}}" value="{{entry.name}}" placeholder="{{localize 'CLUSTERSOMNIA.DamageTypes.NamePlaceholder'}}">
+      <a class="cs-dt-remove" data-action="remove" data-index="{{entry.index}}" title="{{localize 'CLUSTERSOMNIA.DamageTypes.Remove'}}"><i class="fa-solid fa-trash"></i></a>
+    </li>
+    {{/each}}
+  </ul>
+  <footer class="cs-dt-footer">
+    <button type="button" data-action="add"><i class="fa-solid fa-plus"></i> {{localize "CLUSTERSOMNIA.DamageTypes.Add"}}</button>
+    <button type="button" data-action="reset"><i class="fa-solid fa-rotate-left"></i> {{localize "CLUSTERSOMNIA.DamageTypes.Reset"}}</button>
+    <span class="cs-dt-spacer"></span>
+    <button type="button" data-action="save"><i class="fa-solid fa-check"></i> {{localize "CLUSTERSOMNIA.Save"}}</button>
+    <button type="button" data-action="cancel">{{localize "CLUSTERSOMNIA.Cancel"}}</button>
+  </footer>
+</div>

@@ -84,6 +84,12 @@ Le stringhe della sezione sono in `lang/*.json`, sotto `CLUSTERSOMNIA.WeaponSize
 
 ---
 
+### Tipo di danno scelto da una lista
+
+Nelle armi e nelle magie il campo **tipo di danno** (quello del danno principale e quelli dei danni extra) è un selettore con l'icona di ogni tipo, non più testo libero. Sull'arma resta scritto solo il **nome** del tipo (`system.action.damagetype`): il campo di testo del sistema è ancora lì, nascosto, e il selettore ci scrive dentro e lancia `change`, quindi chat, card e armi vecchie non cambiano. Un nome che non è in lista si vede com'è, con un'icona generica.
+
+La lista è l'impostazione del mondo `damageTypes` `[{ name, icon }]`, modificata dal GM nelle impostazioni del modulo (**Tipi di danno**, `DamageTypesApp`): aggiungere, rinominare, eliminare, ripristinare i predefiniti. L'icona è una classe Font Awesome (`fa-solid fa-hammer`, scelta da una griglia o scritta a mano) oppure il percorso di un'immagine (selettore file). **In chat** l'icona del tipo prende il posto dell'immagine fissa del danno nelle righe di danno (anche nelle card della coppia) e compare davanti al titolo della card del risultato ("Fuoco Tiro di danno: 10") e alle righe della card di danno della coppia. Si disegna al momento di mostrare il messaggio, senza scriverla nel messaggio: cambiare l'icona di un tipo cambia anche i messaggi vecchi. Rinominare un tipo non aggiorna le armi che lo usano. Codice: `scripts/damage-types.js`, `templates/damage-types.hbs`, stili in fondo a `styles/tracker.css`.
+
 ## 2. Protezione degli effetti di salute
 
 Il sistema risponde a ogni cambio di salute con `handleHealthChange`, che aggiunge o toglie gli effetti **Ferito** e **Incapacitato** controllando prima ("c'è già?") e agendo dopo un'attesa. Lo stesso metodo aggiorna di nuovo l'attore (il flag `injured`) e così riparte prima di aver finito. Due esecuzioni sovrapposte creavano lo stesso effetto due volte (due Ferito sullo stesso PG) o lo toglievano due volte (errori "ActiveEffect … does not exist").
@@ -98,6 +104,18 @@ Il modulo avvolge `handleHealthChange` (all'evento `ready`) e lo fa girare **una
 | se manca il metodo | avviso in console, la protezione è spenta |
 
 ---
+
+### Cura dimezzata per difetto
+
+La cura dimezzata (il bottone in chat e il clic destro sul riquadro del tasso di guarigione) cura la **metà del tasso, arrotondata per difetto**: con tasso 9 cura 4, non 5. Il sistema lasciava la frazione (4,5) e poi arrotondava il danno rimasto per difetto, cosa che faceva guarire di più. `scripts/half-healing.js` avvolge `applyHealing` all'evento `ready`; la cura intera non cambia. Il danno dimezzato era già per difetto.
+
+### Più richieste di tiro di sfida
+
+Sotto "Richiesta Tiro di Sfida" (armi, magie, talenti) un **+** aggiunge altre richieste, ognuna con il suo attributo e i suoi vantaggi/svantaggi; il cestino le toglie. Stanno nel flag `clustersomnia.extraChallenges` `[{ attribute, boba }]`. In chat ogni richiesta in più è un bottone in più nel blocco del GM, fatto come quello del sistema (`.request-challengeroll` con `data-attribute` e `data-boba`), quindi lo stesso gestore del sistema lo usa senza modifiche. Non compaiono nelle card delle coppie. Codice: `scripts/challenge-requests.js`.
+
+### Quali cure mostrare in chat
+
+Sotto "Mostra opzioni di Guarigione" (magie, talenti, incantesimi) una riga di chip sceglie quali bottoni di cura compaiono in chat: ½ HR, HR, 2 HR, 3 HR, 4 HR (HR = fattore di guarigione). Flag `clustersomnia.healingOptions` (lista di moltiplicatori; senza flag valgono ½ e 1, come nel sistema). In chat i bottoni del sistema sono sostituiti da uno per moltiplicatore: curano ogni bersaglio per il **suo** HR per il moltiplicatore, per difetto, e chiamano l'hook `DL.ApplyHealing` del sistema. Codice: `scripts/healing-options.js`.
 
 ## 3. Magie preparate
 
@@ -292,6 +310,7 @@ Non tutto è nei file di lingua: alcune finestre usano testi scritti **direttame
 | tabella, regola e tiro del danno per taglia | `scripts/weapon-size-damage.js` (`tableOf`, `ruleDamage`, `damageForSize`, il wrapper di `rollItemAttack` all'evento `ready`) |
 | sezione "Danno per taglia" sulla scheda dell'arma | `scripts/weapon-size-damage.js` (hook `renderDLBaseItemSheet`) e `styles/tracker.css` (`.cs-damage-by-size`) |
 | protezione degli effetti di salute | `scripts/health-guard.js` (wrapper di `handleHealthChange`) |
+| cura dimezzata per difetto | `scripts/half-healing.js` (wrapper di `applyHealing`) |
 | magie preparate | `scripts/prepared-spells.js` (`isPrepared`, hook `renderActorSheet`) e `styles/tracker.css` (`.cs-prep*`, `.cs-unprepared`) |
 | gruppi comprimibili | `scripts/collapsible-groups.js` (impostazione `groupsCollapsed`) e `styles/tracker.css` (`.cs-group-*`) |
 | schede degli effetti | `scripts/effect-tabs.js` (`regroup`, wrapper di `getData` di `DLCharacterSheet`) |

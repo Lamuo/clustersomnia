@@ -525,9 +525,6 @@
   flex: none;
 }
 
-:is(.demonlord, .creature, .vehicle) :is(.talentactions, .combatactions, .damageaction, .challengeaction) > .header > .blood {
-  margin: 0 0 0 -3px;
-}
 
 /* "Danno dimezzato corrisponde a: N", under the damage roll of the Gigantomachia attacks that are halved. */
 .cs-half {
@@ -539,11 +536,6 @@
   font-size: 12px;
 }
 
-/* Damage-line icons swapped in by the module are full pictures: the system's -5px margin (made for its own generic icon) pushes them out to the left. */
-.roll-damage .header > img:not([src*="items/damage.webp"]) {
-  margin-left: 0;
-  margin-right: 3px;
-}
 
 /* ---- Tabs of the actor panel (Tracker | Custom) ---- */
 .clustersomnia-custom-app [data-tab][hidden] {
@@ -1320,9 +1312,13 @@
 /* The pair's configuration rows on its item sheet: the label takes the line, the field sits at the right. */
 .cs-pair-sheet .cs-pc-row > span:first-child { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-pair-sheet .cs-pc-row input { flex: 0 0 4.5em; min-width: 0; text-align: center; }
-.cs-pair-sheet .cs-pc-title { margin-top: 4px; font-size: 11px; font-weight: 700; opacity: 0.7; }
-.cs-pair-sheet .cs-pc-title + .item-group-damage .cs-pc-row > span:first-child,
-.cs-pair-sheet .item-group-damage + .item-group-damage .cs-pc-row > span:first-child { padding-left: 0; }
+.cs-pair-sheet.cs-pc-line .dl-item-section-group { flex: 1; min-width: 0; justify-content: flex-end; gap: 6px; }
+.cs-pair-sheet .cs-pc-f-boons { flex: 0 0 11em; }
+.cs-pair-sheet .cs-pc-f-damage { flex: 1 1 8em; min-width: 0; max-width: 16em; }
+.cs-pair-sheet .cs-pc-f-boons .cs-pc-row > span:first-child,
+.cs-pair-sheet .cs-pc-f-damage .cs-pc-row > span:first-child { flex: 0 1 auto; }
+.cs-pair-sheet .cs-pc-f-boons input { flex: 1; }
+.cs-pair-sheet .cs-pc-f-damage input { flex: 1; text-align: left; }
 
 /* A weapon pair's chat cards (scripts/pair-card.js): one attack card and one damage card, a column per hand. The columns
    sit side by side and stack when the card is too narrow for two. The pair's description is the title's subtitle. */
@@ -1506,3 +1502,158 @@
 .cs-fx-app .cs-fx-foot button { flex: none; width: auto; height: 24px; margin: 0; padding: 0 10px; border: 1px solid #666; border-radius: 3px; background: #bbb; color: #191813; font: 400 12px/1 Signika, sans-serif; cursor: pointer; }
 .cs-fx-app .cs-fx-foot button:hover:not(:disabled) { background: #cfcfcf; }
 .cs-fx-app .cs-fx-foot button:disabled { opacity: 0.45; cursor: default; }
+
+/* The hands of a pair are sub-rows of "1 bersaglio" / "2 bersagli": indented under it, lighter, with a guide line. */
+.cs-pair-sheet.cs-pc-line > b {
+  position: relative;
+  padding-left: 18px;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.cs-pair-sheet.cs-pc-line > b::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: -9px;
+  bottom: 50%;
+  width: 8px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+.cs-pair-sheet .cs-pc-base { flex: 0 0 auto; padding: 0 6px; font-size: 12px; opacity: 0.7; white-space: nowrap; }
+
+/* ---- Damage type picker on weapon sheets and its list in the settings (scripts/damage-types.js) ---- */
+.cs-dt-hidden { display: none !important; }
+.cs-dt-btn {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; align-self: stretch;
+  padding: 0 6px; cursor: pointer; color: inherit; text-decoration: none;
+}
+.cs-dt-btn:hover, .cs-dt-btn:focus-visible { background: rgba(255, 255, 255, 0.07); outline: none; }
+.cs-dt-btn.cs-dt-disabled { cursor: default; pointer-events: none; }
+.cs-dt-btn .cs-dt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-dt-btn .cs-dt-empty { opacity: 0.5; }
+.cs-dt-btn .cs-dt-caret { font-size: 10px; opacity: 0.6; }
+.cs-dt-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex: 0 0 18px; }
+.cs-dt-icon img { width: 100%; height: 100%; object-fit: contain; border: none; }
+.cs-dt-menu {
+  position: fixed; z-index: 100000; max-height: 50vh; overflow-y: auto; padding: 3px;
+  background: #1b171c; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.cs-dt-option { display: flex; align-items: center; gap: 8px; padding: 4px 8px; color: #e8e2d6; cursor: pointer; border-radius: 3px; white-space: nowrap; }
+.cs-dt-option:hover { background: rgba(255, 255, 255, 0.12); }
+.cs-dt-option.cs-dt-current { background: rgba(255, 255, 255, 0.08); font-weight: 700; }
+
+.cs-dt-config { display: flex; flex-direction: column; height: 100%; gap: 6px; }
+.cs-dt-hint { margin: 0; font-size: 12px; opacity: 0.75; }
+.cs-dt-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.cs-dt-row { display: flex; align-items: center; gap: 6px; }
+.cs-dt-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: 0 0 30px; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 4px; cursor: pointer; font-size: 15px; }
+.cs-dt-iconbtn:hover { background: rgba(128, 128, 128, 0.25); }
+.cs-dt-iconbtn img { width: 22px; height: 22px; object-fit: contain; border: none; }
+.cs-dt-name-input { flex: 1; min-width: 0; }
+.cs-dt-remove { cursor: pointer; opacity: 0.6; padding: 4px; }
+.cs-dt-remove:hover { opacity: 1; color: #d33; }
+.cs-dt-pop { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 4px; background: rgba(128, 128, 128, 0.12); }
+.cs-dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 3px; }
+.cs-dt-cell { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 4px; cursor: pointer; font-size: 15px; }
+.cs-dt-cell:hover { background: rgba(128, 128, 128, 0.35); }
+.cs-dt-footer { display: flex; gap: 6px; align-items: center; }
+.cs-dt-footer .cs-dt-spacer { flex: 1; }
+/* Where the type sits beside the formula (the weapon's damage rows) the formula keeps a small box and the type gets the rest. */
+.input-group:has(> .cs-dt-btn) > input.input-group-textbox:not(.cs-dt-hidden) { flex: 0 1 4.5em; width: 4.5em; min-width: 0; }
+.input-group > .cs-dt-btn { flex: 1 1 0; min-width: 5.5em; }
+.input-group > .cs-dt-btn { padding: 0 4px; gap: 4px; min-width: 6.5em; }
+.input-group > .cs-dt-btn .cs-dt-caret { display: none; }
+.input-group:has(> .cs-dt-btn) > input.input-group-textbox:not(.cs-dt-hidden) { flex-basis: 3.8em; width: 3.8em; }
+.input-group > .cs-dt-btn { min-width: 0; }
+.input-group:has(> .cs-dt-btn) > input.input-group-textbox:not(.cs-dt-hidden) { flex-basis: 4.8em; width: 4.8em; }
+/* Icon and name centred as one unit, like the text of the neighbouring fields; an empty type keeps a faint icon so the slot looks the same. */
+.input-group > .cs-dt-btn { justify-content: center; }
+.input-group > .cs-dt-btn .cs-dt-name { flex: 0 1 auto; }
+.input-group > .cs-dt-btn .cs-dt-icon { font-size: 14px; line-height: 1; }
+.input-group > .cs-dt-btn .cs-dt-icon i { display: block; width: 16px; text-align: center; line-height: 16px; }
+.cs-dt-btn .cs-dt-icon.cs-dt-empty { opacity: 0.35; }
+
+/* The damage type's icon in chat (scripts/damage-types.js) */
+.demonlord .cs-dt-chat { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-right: 4px; flex: none; vertical-align: middle; font-size: 13px; line-height: 1; }
+.demonlord .cs-dt-chat img { width: 15px; height: 15px; object-fit: contain; border: none; }
+/* In the damage result title ("Fuoco Tiro di danno: 7") the icon sits on the text's line: lift it so it centres on the letters. */
+.demonlord .card-headersmall .attackbox > .header > .cs-dt-chat { position: relative; top: -1px; }
+
+/* ---- Icons in the chat's action boxes: one slot for all of them ----
+   The system gives every icon its own margin (-5px for the 15px pictures, -8px for the drop, the 22px challenge and
+   talent pictures sit apart), so the icons of one card started at different distances from the edge and the text after
+   them did too. Every icon now sits in a 20px slot (the icon centred in it) and the text starts 6px after the slot,
+   whatever the icon: 15px pictures and type icons, the 9px drop, the 22px challenge/talent pictures.
+   Vertically the icon is centred in the box, so on a tall button (text on several lines) it sits in the middle of it. */
+:is(.demonlord, .creature, .vehicle) :is(.talentactions, .combatactions, .damageaction, .challengeaction) > .header.header {
+  gap: 6px;
+  align-items: center;
+}
+:is(.demonlord, .creature, .vehicle) :is(.talentactions, .combatactions, .damageaction, .challengeaction) > .header.header > :is(img, .cs-dt-chat, .blood) {
+  box-sizing: content-box;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  padding: 0 2.5px;
+  margin: 0;
+  text-align: center;
+}
+:is(.demonlord, .creature, .vehicle) :is(.talentactions, .combatactions, .damageaction, .challengeaction) > .header.header > .blood {
+  height: auto;
+  line-height: 15px;
+  font-size: 12px;
+}
+:is(.demonlord, .creature, .vehicle) :is(.talentactions, .combatactions, .damageaction, .challengeaction) > .header.header > :is(.challenge-img, .init-img, .talent-img) {
+  flex: none;
+  margin: -2px -1px;
+}
+/* The damage result title is plain text with the icon inline: same slot, same centre. */
+.demonlord .card-headersmall .attackbox > .header > .cs-dt-chat { box-sizing: content-box; padding: 0 2.5px; margin: 0 6px 0 -4px; }
+/* The pair damage card's rows ("Tipo   24"): the icon inline in the label, in the same slot. */
+.demonlord .cs-duo-hit > span > .cs-dt-chat { box-sizing: content-box; padding: 0 2.5px; margin: 0 6px 0 0; }
+/* The pair damage card's apply buttons sit in a row and share a height: the label and its drop stay in the middle of a tall one. */
+.demonlord.cs-duo-damage .damageaction { display: flex; align-items: center; }
+.demonlord.cs-duo-damage .damageaction > .header { flex: 1; min-width: 0; }
+
+/* ---- Extra challenge roll requests on item sheets (scripts/challenge-requests.js) ---- */
+.cs-ce-add { flex: none; cursor: pointer; }
+.cs-ce-add:hover, .cs-ce-add:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+.cs-ce-extra .cs-ce-attr { cursor: pointer; }
+.cs-ce-extra > b { font-weight: 400; opacity: 0.75; padding-left: 18px; }
+.cs-ce-extra .cs-ce-remove { flex: none; cursor: pointer; }
+.cs-ce-extra .cs-ce-remove:hover { background: rgba(255, 255, 255, 0.1); }
+.cs-ce-add, .cs-ce-extra .cs-ce-remove { flex: 0 0 24px; width: 24px; min-width: 24px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.cs-ce-add .input-group-button, .cs-ce-remove .input-group-button { margin: 0; }
+.cs-ce-extra .item-group-dropdown, .cs-ce-add ~ .item-group-dropdown { min-width: 0; }
+/* Room for the longest attribute ("Percezione") with its icon, and even space between the controls of the row. */
+.dl-item-section-group:has(> .cs-ce-add), .cs-ce-extra .dl-item-section-group { gap: 6px; }
+.dl-item-section-group:has(> .cs-ce-add) .item-group-dropdown,
+.cs-ce-extra .item-group-dropdown { flex: 0 0 118px; width: 118px; min-width: 0; }
+.dl-item-section-group:has(> .cs-ce-add) .item-group-boba,
+.cs-ce-extra .item-group-boba { flex: 0 0 56px; width: 56px; min-width: 0; }
+.cs-ce-extra .item-group-dropdown .input-group { white-space: nowrap; }
+.cs-dt-option .cs-ce-menu-icon { width: 16px; height: 16px; flex: none; background-color: currentColor; }
+.cs-ce-add, .cs-ce-extra .cs-ce-remove { height: 22px; border-radius: 3px; font-size: 12px; background: rgba(255, 255, 255, 0.06); }
+.cs-ce-add:hover, .cs-ce-extra .cs-ce-remove:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* ---- Healing buttons picked on the sheet (scripts/healing-options.js) ----
+   A row of five switches, right-aligned like the other controls. On a narrow sheet the whole group drops under the label
+   instead of squeezing: the row wraps, the chips never do. */
+.cs-ho-row { height: auto; min-height: 22px; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.cs-ho-row > b { font-weight: 400; opacity: 0.75; padding-left: 18px; }
+.cs-ho-chips { display: flex; flex-wrap: nowrap; gap: 4px; margin-left: auto; min-width: 0; }
+.cs-ho-chip {
+  flex: 0 0 auto; box-sizing: border-box; width: auto; min-width: 38px; height: 22px; margin: 0; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; white-space: nowrap;
+  font: inherit; font-size: 12px; color: inherit; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px;
+}
+.cs-ho-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.cs-ho-chip:focus-visible { outline: 2px solid #e8a93a; outline-offset: 1px; }
+.cs-ho-chip[aria-checked="true"] { background: #e8a93a; border-color: #e8a93a; color: #1b1308; font-weight: 700; }
+.cs-ho-chip:disabled { cursor: default; opacity: 0.7; }
+.demonlord .cs-roll-healing { cursor: pointer; }
