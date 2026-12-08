@@ -909,7 +909,20 @@
    hollow when the spell isn't chosen for the period and filled when it is. The system's row is a 12-column grid, so the
    magic tab's header and rows become 6 + 26px + 6 tracks and the new cell takes the middle one. */
 .tab.spells .cs-prep-grid {
-  grid-template-columns: repeat(6, 1fr) 26px repeat(6, 1fr);
+  /* minmax(0, 1fr): with plain 1fr the header's wide labels (Rango) stretched their track and the header's columns drifted
+     from the rows' (the diamond, Tipo, Rango all sat a few pixels off the column below them). */
+  grid-template-columns: repeat(6, minmax(0, 1fr)) 38px repeat(6, minmax(0, 1fr));
+}
+
+/* The header's narrow columns keep their label on one line, centred on the column even when it is wider than it (Rango). */
+.tab.spells .dl-item-row-header.cs-prep-grid > :is(.col-1, .col-2) {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  min-width: 0;
+  /* The system sizes them to their text, so each label sat at the start of its track; they fill it and centre on it, like the cells below. */
+  width: 100%;
+  justify-self: stretch;
 }
 
 .tab.spells .cs-prep-cell {
@@ -945,6 +958,7 @@
 .tab.spells .cs-prep i,
 .tab.spells .cs-prep-head i {
   display: block;
+  margin: 0; /* the system gives its icons a margin that pushed the row diamonds off the centre of their cell */
   box-sizing: border-box;
   width: 10px;
   height: 10px;
@@ -970,18 +984,41 @@
   outline-offset: 1px;
 }
 
-/* The header: the filled diamond with how many are prepared. */
+/* The header: the filled diamond with how many are prepared. The turned square is wider than its box, so it gets margin
+   to match, and the number is centred on the diamond's own middle (line-height 1, no extra leading). */
 .tab.spells button.cs-prep-head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  position: relative;
+  gap: 3px;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .tab.spells .cs-prep-head i {
-  width: 7px;
-  height: 7px;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  /* Measured against the header's capitals (MAGIA, TIPO): the badge sat about 1px low, the diamond more than the number. */
+  transform: translateY(-0.9px) rotate(45deg);
+}
+
+.tab.spells .cs-prep-head b {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  /* The sheet's serif has old-style figures (a 5 hangs below the line, small): the number uses the rows' own sans, lining. */
+  font-family: Signika, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  /* Beside the diamond, not part of the group that is centred: the diamond itself stands exactly above the diamonds of the rows. */
+  position: absolute;
+  left: calc(50% + 10px);
+  top: calc(50% - 0.5px);
+  transform: translateY(-50%);
 }
 
 /* A spell that isn't prepared fades; hovering or focusing it brings it back so it can still be read and rolled. */
@@ -1355,7 +1392,7 @@
 
 /* Damage lines: the system's grey bar, but it may wrap (the columns are narrow), with a tick in front. */
 .demonlord.cs-duo .roll-damage { height: auto; min-height: 27px; cursor: pointer; }
-.demonlord.cs-duo .roll-damage .header { display: flex; align-items: flex-start; gap: 4px; }
+.demonlord.cs-duo .roll-damage .header { display: flex; align-items: center; gap: 4px; }
 .demonlord.cs-duo .roll-damage .header img { float: none; flex: none; margin: 0; }
 .demonlord.cs-duo .roll-damage .header div { float: none; min-width: 0; padding-left: 0; overflow-wrap: anywhere; line-height: 1.25; }
 .demonlord.cs-duo .roll-damage:has(.cs-duo-pick.is-off) { opacity: 0.55; }
@@ -1366,7 +1403,7 @@
   box-sizing: border-box;
   width: 13px;
   height: 13px;
-  margin-top: 1px;
+  margin: 0;
   border: 1px solid #191813;
   border-radius: 3px;
   background: #191813;
@@ -1374,13 +1411,14 @@
 .demonlord .cs-duo-pick::after {
   content: "";
   position: absolute;
-  left: 3px;
-  top: 0;
+  left: 50%;
+  top: 50%;
   width: 3px;
   height: 7px;
   border: solid #ddd;
   border-width: 0 2px 2px 0;
-  transform: rotate(40deg);
+  /* The rotated check has its weight low and to the right: nudged up so it reads centred in the box. */
+  transform: translate(-50%, -62%) rotate(40deg);
 }
 .demonlord .cs-duo-pick.is-off { background: transparent; }
 .demonlord .cs-duo-pick.is-off::after { display: none; }
@@ -1560,6 +1598,16 @@
 .cs-dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 3px; }
 .cs-dt-cell { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 4px; cursor: pointer; font-size: 15px; }
 .cs-dt-cell:hover { background: rgba(128, 128, 128, 0.35); }
+.cs-dt-cell.is-on { background: rgba(128, 128, 128, 0.3); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+/* The variants tray: the family of the chosen glyph, then the glyph in every colour (the picture of an emoji's skin tones). */
+.cs-dt-tray { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(128, 128, 128, 0.4); }
+.cs-dt-tray:empty { display: none; }
+.cs-dt-section { display: flex; flex-direction: column; gap: 3px; }
+.cs-dt-label { font-size: 11px; opacity: 0.7; }
+.cs-dt-variants { display: flex; flex-wrap: wrap; gap: 3px; }
+.cs-dt-variants .cs-dt-cell { width: 34px; height: 34px; font-size: 20px; }
+.cs-dt-tools { display: flex; gap: 6px; align-items: center; }
+.cs-dt-tools input { flex: 1; min-width: 0; }
 .cs-dt-footer { display: flex; gap: 6px; align-items: center; }
 .cs-dt-footer .cs-dt-spacer { flex: 1; }
 /* Where the type sits beside the formula (the weapon's damage rows) the formula keeps a small box and the type gets the rest. */
@@ -1581,7 +1629,14 @@
 .demonlord .cs-dt-chat { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-right: 4px; flex: none; vertical-align: middle; font-size: 13px; line-height: 1; }
 .demonlord .cs-dt-chat img { width: 15px; height: 15px; object-fit: contain; border: none; }
 /* In the damage result title ("Fuoco Tiro di danno: 7") the icon sits on the text's line: lift it so it centres on the letters. */
-.demonlord .card-headersmall .attackbox > .header > .cs-dt-chat { position: relative; top: -1px; }
+.demonlord .card-headersmall .attackbox > .header > .cs-dt-chat { position: static; display: inline-flex; vertical-align: 0; }
+.demonlord .cs-dt-chat > :is(img, i) { display: block; margin: 0; }
+.demonlord .cs-dt-chat > i { width: 15px; height: 15px; text-align: center; line-height: 15px; font-size: 12px; overflow: visible; }
+/* Where the icon sits in a row beside text, each place has its own small lift (measured against the text, not the box). */
+.demonlord .cs-duo-hit > span > .cs-dt-chat > i { transform: translateY(-2.4px); }
+/* The wide glyphs (skull and crossbones) and the narrow ones (drop) share the same 15px box and size, so they sit on one centre. */
+/* The fang picture is white on black: on the card it becomes a plain black shape (the white is turned black, the black is let through). */
+.demonlord .cs-dt-chat img[src$="olditems/fangs.webp"] { filter: invert(1); mix-blend-mode: multiply; }
 
 /* ---- Icons in the chat's action boxes: one slot for all of them ----
    The system gives every icon its own margin (-5px for the 15px pictures, -8px for the drop, the 22px challenge and
@@ -1614,7 +1669,7 @@
 /* The damage result title is plain text with the icon inline: same slot, same centre. */
 .demonlord .card-headersmall .attackbox > .header > .cs-dt-chat { box-sizing: content-box; padding: 0 2.5px; margin: 0 6px 0 -4px; }
 /* The pair damage card's rows ("Tipo   24"): the icon inline in the label, in the same slot. */
-.demonlord .cs-duo-hit > span > .cs-dt-chat { box-sizing: content-box; padding: 0 2.5px; margin: 0 6px 0 0; }
+.demonlord .cs-duo-hit > span > .cs-dt-chat { box-sizing: content-box; padding: 0 2.5px; margin: 0 6px 0 0; vertical-align: -3px; }
 /* The pair damage card's apply buttons sit in a row and share a height: the label and its drop stay in the middle of a tall one. */
 .demonlord.cs-duo-damage .damageaction { display: flex; align-items: center; }
 .demonlord.cs-duo-damage .damageaction > .header { flex: 1; min-width: 0; }
@@ -1657,3 +1712,19 @@
 .cs-ho-chip[aria-checked="true"] { background: #e8a93a; border-color: #e8a93a; color: #1b1308; font-weight: 700; }
 .cs-ho-chip:disabled { cursor: default; opacity: 0.7; }
 .demonlord .cs-roll-healing { cursor: pointer; }
+
+/* The pair card's roll button: one icon per picked damage line, at its left. */
+.demonlord .cs-duo-roll .cs-duo-roll-icons { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.demonlord .cs-duo-roll .cs-duo-roll-icons :is(img, .cs-dt-chat) { width: 15px; height: 15px; margin: 0; padding: 0; box-sizing: content-box; }
+.demonlord .cs-duo-roll .cs-duo-roll-icons .cs-dt-chat img { width: 15px; height: 15px; }
+
+/* A white-on-black picture (the fangs) tinted with a colour: the picture is a luminance mask over a box of that colour. */
+.cs-dt-mask {
+  display: inline-block; width: 15px; height: 15px; flex: none; background: var(--cs-tint);
+  -webkit-mask: var(--cs-mask) center / contain no-repeat; mask: var(--cs-mask) center / contain no-repeat;
+  -webkit-mask-mode: luminance; mask-mode: luminance;
+}
+.cs-dt-icon .cs-dt-mask { width: 18px; height: 18px; }
+.cs-dt-iconbtn .cs-dt-mask { width: 22px; height: 22px; }
+.cs-dt-variants .cs-dt-mask { width: 22px; height: 22px; }
+.cs-dt-variants .cs-dt-cell img { width: 22px; height: 22px; object-fit: contain; }

@@ -65,6 +65,15 @@
             <span>Elemento (tipo di danno)</span>
             <input type="text" name="damageType" value="{{element.damageType}}">
           </label>
+          <div class="gc-field gc-dmgicon">
+            <span>Icona del tipo di danno</span>
+            <div class="gc-dmgrow">
+              <button type="button" class="gc-dmgbtn" data-action="pickDamageIcon" title="Scegli l'icona">{{{element.damageIconHtml}}}</button>
+              <button type="button" class="gc-small" data-action="clearDamageIcon" title="Usa l'icona dell'elemento"><i class="fas fa-rotate-left"></i></button>
+              <input type="hidden" name="damageIcon" value="{{element.damageIcon}}">
+              <input type="hidden" name="damageIconColor" value="{{element.damageIconColor}}">
+            </div>
+          </div>
           <label class="gc-field gc-wide">
             <span>Descrizione</span>
             <textarea name="description" rows="3">{{element.description}}</textarea>
@@ -100,6 +109,15 @@
             <span>Nome dell'attacco</span>
             <input type="text" name="name" value="{{option.name}}" placeholder="{nome}">
           </label>
+          <div class="gc-field gc-dmgicon">
+            <span>Icona del tipo di danno</span>
+            <div class="gc-dmgrow">
+              <button type="button" class="gc-dmgbtn" data-action="pickDamageIcon" title="Scegli l'icona">{{{option.damageIconHtml}}}</button>
+              <button type="button" class="gc-small" data-action="clearDamageIcon" title="Togli l'icona scelta"><i class="fas fa-rotate-left"></i></button>
+              <input type="hidden" name="damageIcon" value="{{option.damageIcon}}">
+              <input type="hidden" name="damageIconColor" value="{{option.damageIconColor}}">
+            </div>
+          </div>
           <label class="gc-field gc-wide">
             <span>Descrizione</span>
             <textarea name="description" rows="4">{{option.description}}</textarea>
@@ -136,6 +154,17 @@
         <span>Effetto della forma Ibrida</span>
         <input type="text" name="styleHybridEffect" value="{{styleHybridEffect}}" placeholder="Forma Ibrida">
       </label>
+      {{#each formIcons as |form|}}
+      <div class="gc-field gc-dmgicon gc-formicon">
+        <span>{{form.label}}: icona del tipo di danno</span>
+        <div class="gc-dmgrow">
+          <button type="button" class="gc-dmgbtn" data-action="pickDamageIcon" title="Scegli l'icona">{{{form.html}}}</button>
+          <button type="button" class="gc-small" data-action="clearDamageIcon" title="Togli l'icona scelta"><i class="fas fa-rotate-left"></i></button>
+          <input type="hidden" name="style{{form.key}}DamageIcon" value="{{form.icon}}">
+          <input type="hidden" name="style{{form.key}}DamageIconColor" value="{{form.color}}">
+        </div>
+      </div>
+      {{/each}}
       <p>Gli stili compaiono nel popup dell'arma indicata, anche senza Genesis. In forma umana sull'arma a mani nude; in forma Gatto e Ibrida sull'arma della forma, con Artigli (che lascia nome e icona dell'arma) e Morso per primi. Sono solo racconto: cambiano nome, icona e descrizione nella card, mai il danno o le altre caratteristiche. Lascia vuota l'icona o la descrizione per tenere quelle dell'arma. Più effetti si separano con una virgola.</p>
     </div>
 
@@ -155,6 +184,15 @@
             <span>Nome dell'attacco</span>
             <input type="text" name="name" value="{{style.name}}" placeholder="nome dell'arma">
           </label>
+          <div class="gc-field gc-dmgicon">
+            <span>Icona del tipo di danno</span>
+            <div class="gc-dmgrow">
+              <button type="button" class="gc-dmgbtn" data-action="pickDamageIcon" title="Scegli l'icona">{{{style.damageIconHtml}}}</button>
+              <button type="button" class="gc-small" data-action="clearDamageIcon" title="Togli l'icona scelta"><i class="fas fa-rotate-left"></i></button>
+              <input type="hidden" name="damageIcon" value="{{style.damageIcon}}">
+              <input type="hidden" name="damageIconColor" value="{{style.damageIconColor}}">
+            </div>
+          </div>
           <label class="gc-field gc-wide">
             <span>Descrizione</span>
             <textarea name="description" rows="2" placeholder="vuota: quella dell'arma">{{style.description}}</textarea>

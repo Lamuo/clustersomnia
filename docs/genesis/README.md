@@ -235,13 +235,13 @@ Il sistema disegna la stessa icona (una spada con i segni del colpo, nera) su og
 
 | Tipo (corrisponde a) | Icona | Come si ottiene |
 | --- | --- | --- |
-| Contundente (`/contundent/i`) | un pugno (`systems/demonlord/assets/icons/olditems/punch.webp`) | immagine bianca su nero: il nero diventa trasparente e la forma si disegna in nero |
-| Perforante (`/perforant/i`) | zanne (`.../olditems/fangs.webp`) | come sopra |
-| Veleno, Veleno concentrato (`/velen/i`) | una goccia <svg width="28" height="28" viewBox="0 0 64 64" style="vertical-align:middle;background:#d4cdbb;border-radius:4px"><path d="M32 3C44 17 54 30 54 41A22 22 0 0 1 10 41C10 30 20 17 32 3Z" fill="#000"/><path d="M18.6 49.7A15 15 0 0 1 17 41" fill="none" stroke="#d4cdbb" stroke-width="4.5" stroke-linecap="round"/></svg> | disegnata a codice (64×64 px), con un riflesso a sinistra ritagliato via |
+| Perforante, Morso (`/perforant|morso/i`) | zanne (`.../olditems/fangs.webp`) | immagine bianca su nero: il nero diventa trasparente e la forma si disegna in nero |
 | Taglio, Tagliente, Tagliante (`/tagli/i`) | i soli segni del colpo | ricavata dall'icona generica del sistema (`ui/items/damage.webp`): se ne tolgono la spada e le forme vicine alla sua diagonale, i due segni si avvicinano fino a unirsi e il risultato si ritaglia a tutta icona |
 | Sangue (righe di Gigantomachia) | la stessa goccia del veleno | `bloodDropIcon()` |
 
-Un tipo senza voce lascia l'icona generica. Il riconoscimento della card avviene in `preCreateChatMessage`: entro **8 secondi** dal tiro, il messaggio che contiene il nome dell'attacco e l'icona generica viene riscritto (solo il contenuto, `message.updateSource`). Le icone sostitutive sono immagini intere: un CSS toglie il margine sinistro di -5 px che il sistema dà alla sua.
+Veleno e Veleno Forte non hanno più una voce qui: seguono l'elenco dei tipi di danno del modulo (goccia e teschio), come le altre armi. Lo stesso vale per le armi in `PLAIN_ICON_WEAPONS` (Zanne velenose), che non usano nessuna icona propria di Alsa.
+
+**Icona scelta a mano.** Gli elementi di Genesis, le opzioni di Gigantomachia e gli stili del Pugno hanno il campo «Icona del tipo di danno» (flag `alsa`: `damageIcon` e `damageIconColor`), con lo stesso selettore dei tipi di danno (`buildIconPicker` in `damage-types.js`: glifi Font Awesome, simili, colori a due toni, immagine). Per la prima riga vale la prima che c'è tra elemento, opzione e stile; senza nessuna, l'immagine dell'elemento. L'icona dello stile (senza elemento) vale anche per le altre righe dello stesso tipo di danno dell'arma (`styleType`); il Pugno parte con il pugno (`punch.webp`), che si cambia o si svuota nella finestra. Una classe Font Awesome si disegna nello slot `.cs-dt-chat`, un'immagine anche; nel chat la decorazione di `damage-types.js` non la sostituisce. Il colore vale solo per i glifi e per le zanne. Un tipo senza voce lascia l'icona generica. Il riconoscimento della card avviene in `preCreateChatMessage`: entro **8 secondi** dal tiro, il messaggio che contiene il nome dell'attacco e l'icona generica viene riscritto (solo il contenuto, `message.updateSource`). Le icone sostitutive sono immagini intere: un CSS toglie il margine sinistro di -5 px che il sistema dà alla sua.
 
 ### 7.4 Le righe del danno di Gigantomachia
 

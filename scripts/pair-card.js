@@ -13,6 +13,7 @@ import { damageForSize } from "./weapon-size-damage.js";
 import { resetAdded } from "./damage-add.js";
 import { fixGlue, splitFormula } from "./damage-sources.js";
 import { offDamageParts } from "./pair-effects.js";
+import { setLineIcon, offLineIcon, offAttackIcon } from "./alsa.js";
 
 const MODULE_ID = "clustersomnia";
 const t = (key, data) => (data ? game.i18n.format(`CLUSTERSOMNIA.${key}`, data) : game.i18n.localize(`CLUSTERSOMNIA.${key}`));
@@ -211,6 +212,8 @@ export async function postAttack({ actor, item, mode, banes, cfg, cards, main, o
       const line = sample.cloneNode(true);
       const header = line.children[0];
       header.dataset.itemId = off.id;
+      const lineIcon = await offLineIcon(actor, flavor, entry.type, off);
+      setLineIcon(line, lineIcon, lineIcon && lineIcon === flavor?.lineIcon ? flavor.lineColor : "");
       header.dataset.damage = entry.damage;
       header.dataset.damagetype = entry.type;
       // Like the system's own line: the damage type and the formula. The weapon's (or Alsa's style's) name is the column's title.
@@ -236,7 +239,7 @@ export async function postAttack({ actor, item, mode, banes, cfg, cards, main, o
     columns.push(columnMarkup({
       hand: "off",
       name: offFlavor?.name ?? off.name,
-      img: offFlavor?.icon || off.img,
+      img: await offAttackIcon(offFlavor, off.img),
       outcome: mainCard?.info.outcome ?? "",
       note: t("PairRollNoRoll", { damage: entries[0]?.damage ?? "―" }),
       body: description ? [description] : [],
@@ -284,8 +287,15 @@ function paintGo(card) {
   const hands = new Set(pickedLines(card).map(line => line.dataset.csHand));
   const names = ["main", "off"].filter(hand => hands.has(hand)).map(hand => t(hand === "main" ? "PairsMainShort" : "PairsOffShort"));
   button.disabled = !names.length;
+  // One icon per damage line picked (its own: the type's, Alsa's element's), in the order of the lines.
+  const icons = Object.assign(document.createElement("span"), { className: "cs-duo-roll-icons" });
+  for (const line of pickedLines(card)) {
+    const source = line.children[0]?.querySelector(":scope > img, :scope > .cs-dt-chat");
+    if (source) icons.append(source.cloneNode(true));
+  }
+  if (!icons.children.length) icons.append(Object.assign(document.createElement("img"), { src: "systems/demonlord/assets/ui/items/damage.webp", alt: "" }));
   button.replaceChildren(
-    Object.assign(document.createElement("img"), { src: "systems/demonlord/assets/ui/items/damage.webp", width: 15, height: 15 }),
+    icons,
     Object.assign(document.createElement("span"), { textContent: names.length ? `${t("DuoRollDamage")} · ${names.join(" + ")}` : t("DuoNothingPicked") })
   );
 }
@@ -326,6 +336,8 @@ Hooks.on("renderChatMessage", (_message, html) => {
   if (!card || card.dataset.csDuoWired) return;
   card.dataset.csDuoWired = "1";
   paintGo(card);
+  // The damage icons of the lines are put by other renderChatMessage hooks, which may run after this one.
+  queueMicrotask(() => paintGo(card));
 
   // A click on a damage line ticks or unticks it: the system's own handler (one card per line) must not see it.
   card.addEventListener("click", event => {

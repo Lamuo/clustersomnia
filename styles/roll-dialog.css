@@ -90,3 +90,19 @@ input#boonsbanes.cs-set, input#modifier.cs-set { border-color: #8a5a00; box-shad
 .sotdl-genesis-config .gc-footer { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / .15); }
 .sotdl-genesis-config .gc-spacer { flex: 1; }
 .sotdl-genesis-config .gc-save { font-weight: 700; }
+
+/* The damage-line icon of an element (the same window as the damage types'): two square buttons, preview and reset. The
+   system's own button styles (flex, a wide reset button) made the icon sit off the middle of its button, so both are
+   spelled out here, with the glyph in a box of its own width centred on the button. */
+.sotdl-genesis-config .gc-dmgrow { display: flex; align-items: center; gap: 6px; }
+.sotdl-genesis-config .gc-dmgrow > button {
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 30px; height: 30px; min-width: 0; margin: 0; padding: 0; line-height: 1;
+}
+.sotdl-genesis-config .gc-dmgrow > button > :is(i, img, .cs-dt-mask) { display: block; margin: 0; flex: none; }
+.sotdl-genesis-config .gc-dmgrow > button > i { width: auto; height: 16px; font-size: 16px; line-height: 16px; text-align: center; }
+.sotdl-genesis-config .gc-dmgrow > button > img { width: 22px; height: 22px; object-fit: contain; border: none; }
+.sotdl-genesis-config .gc-dmgrow > button > .cs-dt-mask { width: 22px; height: 22px; }
+
+/* The damage icon picker of the cat and hybrid claws spans the whole row under their fields. */
+.gc-pane-base > .cs-dt-pop { grid-column: 1 / -1; }

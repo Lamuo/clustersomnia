@@ -1,8 +1,34 @@
 import {
-  MODULE_ID, genesisElements, genesisActive, genesisActor, elementAttackName, composeIcon, attackStyles, styleProfile, damageTypeIcon,
+  MODULE_ID, genesisElements, genesisActive, genesisActor, elementAttackName, composeIcon, attackStyles, styleProfile, alsaSetting, damageTypeIcon,
   gigantomachiaOptions, gigantomachiaActive, bloodDropIcon, composeBadges, zeroFireLeft
 } from "./alsa-data.js";
 import { AlsaConfigApp } from "./alsa-config-app.js";
+import { isFontAwesome, iconMarkup } from "./damage-types.js";
+
+/** The icon of the attack's own damage line: the element's damage-type icon (Font Awesome class or picture), else its icon. */
+/** Weapons whose damage lines use the common type icons (the list of damage types), like any other weapon, not Alsa's own (fang, drop, fist). */
+const PLAIN_ICON_WEAPONS = [/zann[ae]s+velenos/i];
+// The cat and hybrid claws (the weapons of the forms) are plain too: their damage lines follow the common types, or the icon chosen for them.
+const sameWeapon = (item, name) => String(item?.name ?? "").trim().toLowerCase() === String(name ?? "").trim().toLowerCase();
+/** The damage icon set in the config for the claws of the cat or the hybrid form, for that weapon whatever form is on (it wins over the type icons). */
+const formEntry = item => {
+  if (!item?.actor || item.actor.id !== genesisActor()?.id) return null;
+  const key = sameWeapon(item, alsaSetting("styleCatWeapon")) ? "Cat" : sameWeapon(item, alsaSetting("styleHybridWeapon")) ? "Hybrid" : null;
+  const icon = key && String(alsaSetting(`style${key}DamageIcon`) ?? "").trim();
+  return icon ? { damageIcon: icon, damageIconColor: alsaSetting(`style${key}DamageIconColor`) } : null;
+};
+const usesPlainTypeIcons = item => PLAIN_ICON_WEAPONS.some(pattern => pattern.test(item?.name ?? ""))
+  || sameWeapon(item, alsaSetting("styleCatWeapon")) || sameWeapon(item, alsaSetting("styleHybridWeapon"));
+
+/**
+ * The icon of the attack's own damage line, and its colour: the damage icon chosen on the Genesis element, else on the
+ * Gigantomachia option, else on the attack style (the first of them that has one), else the element's own picture.
+ */
+const lineSource = (...entries) => entries.find(entry => entry?.damageIcon?.trim());
+const lineIcon = (element, ...others) => lineSource(element, ...others)?.damageIcon.trim() || element?.icon;
+/** The damage type whose every line takes the attack style's own damage icon (none when the style has no icon). */
+const styleType = (style, action) => lineSource(style) ? String(action?.damagetype ?? "").trim().toLowerCase() || null : null;
+const lineColor = (element, ...others) => lineSource(element, ...others)?.damageIconColor || "";
 
 // Attack flavour in the attack dialog (the one asking for boons and modifiers). Up to three rows can appear:
 //  - the attack style (Pugno, Calcio, Testata...) on the Genesis actor's unarmed weapon in human form, and on its
@@ -165,7 +191,7 @@ export function alsaFlavor(item, slot = null) {
   // The description and icon the card would show (as in flavorView): the style's stand in for the weapon's, the layers' follow.
   const base = hasText(style?.description) ? style.description : item.system?.description;
   const description = [base, ...layers.map(layer => layer.description)].filter(hasText).join("");
-  return { name, damageType, description, icon: baseIcon(item, style) };
+  return { name, damageType, description, icon: baseIcon(item, style), lineIcon: lineIcon(element, option, formEntry(item) ?? style) ?? option?.icon ?? (style ? baseIcon(item, style) : null), lineColor: lineColor(element, option, formEntry(item) ?? style), elementIcon: element?.icon ?? null };
 }
 
 /** Drops the choices kept under these keys (ids of weapons, or alsaKey of a pair's hands). */
@@ -203,6 +229,10 @@ Hooks.once("ready", () => {
       : fireOn ? genesisElements().find(candidate => candidate.id === "fire") ?? null : null;
     const style = mine?.style ? attackStyles(mine.profile).find(candidate => candidate.id === mine.style) : null;
     const giganto = mine?.giganto ? gigantomachiaOptions().find(candidate => candidate.id === mine.giganto) : null;
+    // The icon set for the claws of a form is the weapon's, so it stands in for the style's in every damage icon below.
+    const lineStyle = formEntry(item) ?? style;
+    // With no damage icon chosen, the attack's line takes the picture assigned to the attack (the style's, else the weapon's).
+    const ownIcon = style ? baseIcon(item, style) : null;
 
     // The next time the dialog opens, the same element, Gigantomachia option and style are already selected.
     if (mine) {
@@ -219,7 +249,7 @@ Hooks.once("ready", () => {
     // generic sword; the attack's own line takes the element's icon instead when there is an element.
     const action = item.system?.action;
     const typeIcons = new Map();
-    if (this.id === genesisActor()?.id) {
+    if (this.id === genesisActor()?.id && !usesPlainTypeIcons(item)) {
       for (const type of new Set([action?.damagetype, ...(action?.damagetypes ?? []).map(entry => entry.damagetype)])) {
         const found = type ? await damageTypeIcon(type) : null;
         if (found) typeIcons.set(String(type).trim().toLowerCase(), found);
@@ -232,7 +262,7 @@ Hooks.once("ready", () => {
       // The option's own icon, with the element's small in a corner if there is an element.
       const icon = element ? await composeBadges(giganto.icon, [null, element.icon]) : giganto.icon;
       const view = gigantoView(item, giganto, element, icon);
-      cardElement = { icon: element?.icon ?? typeIcon, typeIcons, name: view.name, mode: giganto.id, blood: bloodDropIcon(), at: Date.now() };
+      cardElement = { color: lineColor(element, giganto, lineStyle), icon: lineIcon(element, giganto, lineStyle) ?? giganto.icon ?? ownIcon ?? typeIcon, typeIcons, name: view.name, mode: giganto.id, blood: bloodDropIcon(), at: Date.now() };
       return itemAttack.call(this, view, ...args);
     }
     if (giganto) {
@@ -240,19 +270,19 @@ Hooks.once("ready", () => {
       const start = baseIcon(item, style);
       const icon = element ? await composeBadges(giganto.icon, [start, element.icon]) : await composeIcon(start, giganto.icon);
       const view = flavorView(item, style, [giganto, element], icon);
-      cardElement = { icon: element?.icon ?? giganto.icon, typeIcons, name: view.name, at: Date.now() };
+      cardElement = { color: lineColor(element, giganto, lineStyle), icon: lineIcon(element, giganto, lineStyle) ?? giganto.icon, typeIcons, name: view.name, at: Date.now() };
       return itemAttack.call(this, view, ...args);
     }
 
     if (!element && !styleChanges(item, style)) {
-      if (typeIcons.size) cardElement = { icon: typeIcon, typeIcons, name: item.name, at: Date.now() };
+      if (typeIcons.size || lineSource(lineStyle) || ownIcon) cardElement = { color: lineColor(null, lineStyle), icon: lineIcon(null, lineStyle) ?? ownIcon ?? typeIcon, styleType: styleType(lineStyle, action), typeIcons, name: item.name, at: Date.now() };
       return itemAttack.call(this, item, ...args);
     }
     // The attack icon: the style's (or the weapon's), with the element's composed on it as set in the config window.
     const start = baseIcon(item, style);
     const icon = element ? await composeIcon(start, element.icon) : start;
     const view = flavorView(item, style, [element], icon);
-    if (element || typeIcons.size) cardElement = { icon: element?.icon ?? typeIcon, typeIcons, name: view.name, at: Date.now() };
+    if (element || typeIcons.size || lineSource(lineStyle) || ownIcon) cardElement = { color: lineColor(element, lineStyle), icon: lineIcon(element, lineStyle) ?? ownIcon ?? typeIcon, styleType: element ? null : styleType(lineStyle, action), typeIcons, name: view.name, at: Date.now() };
     return itemAttack.call(this, view, ...args);
   };
 });
@@ -494,9 +524,11 @@ Hooks.on("preCreateChatMessage", message => {
     const image = line.querySelector("img");
     if (!image?.getAttribute("src")?.includes(GENERIC_DAMAGE_ICON)) return;
     const type = String(line.dataset.damagetype ?? "").trim().toLowerCase();
-    const icon = index === 0 && cardElement.icon ? cardElement.icon : cardElement.typeIcons.get(type);
+    const first = index === 0 && cardElement.icon;
+    const ofStyle = !first && cardElement.styleType && type === cardElement.styleType && cardElement.icon;
+    const icon = first || ofStyle ? cardElement.icon : cardElement.typeIcons.get(type);
     if (!icon) return;
-    image.setAttribute("src", icon);
+    image.replaceWith(lineIconNode(icon, first || ofStyle ? cardElement.color : ""));
     changed = true;
   });
   if (cardElement.mode) changed = gigantoLines(page.content, cardElement) || changed;
@@ -530,7 +562,8 @@ function gigantoLines(page, context) {
     if (half !== undefined) header.dataset.csHalf = String(half);
     const text = [...header.querySelectorAll("div")].at(-1);
     if (text) text.textContent = `${label} ${word} (${formula})`;
-    if (icon) header.querySelector("img")?.setAttribute("src", icon);
+    const picture = header.querySelector(":scope > img, :scope > .cs-dt-chat");
+    if (icon && picture) picture.replaceWith(lineIconNode(icon));
   };
   const copy = options => {
     const line = first.cloneNode(true);
@@ -585,3 +618,45 @@ Hooks.on("preCreateChatMessage", message => {
   header.insertAdjacentHTML("afterend", `<div class="cs-half">Danno dimezzato corrisponde a: <b>${half}</b>${bonus ? ` (metà per difetto + ${bonus})` : ""}</div>`);
   message.updateSource({ content: page.innerHTML });
 });
+
+const GENERIC_LINE_ICON = "systems/demonlord/assets/ui/items/damage.webp";
+
+/**
+ * The icon of a damage line, in the same slot the type icons of the chat use (span.cs-dt-chat, which the card's CSS
+ * aligns), marked so the chat decoration keeps it. A picture path or a Font Awesome class.
+ */
+function lineIconNode(icon, color = "") {
+  const node = document.createElement("span");
+  node.className = "cs-dt-chat";
+  node.dataset.csKeep = "1";
+  node.innerHTML = iconMarkup(icon, color);
+  return node;
+}
+
+function genericLineImage() {
+  return Object.assign(document.createElement("img"), { src: GENERIC_LINE_ICON, alt: "" });
+}
+
+/**
+ * Puts `icon` (a picture path or a Font Awesome class) on a damage line's picture, or, with none, gives back the system's
+ * generic one so the chat decoration can pick the type's list icon. A picture put here is marked to be kept.
+ */
+export function setLineIcon(line, icon, color = "") {
+  const header = line.children[0];
+  const old = header?.querySelector(":scope > img, :scope > .cs-dt-chat");
+  if (!old) return;
+  old.replaceWith(icon ? lineIconNode(icon, color) : genericLineImage());
+}
+
+/** The damage line icon an off hand's line should have: its Alsa element's, else its damage type's (the actor's flavour only). */
+export async function offLineIcon(actor, flavor, type, item = null) {
+  if (flavor?.lineIcon) return flavor.lineIcon;
+  if (actor?.id !== genesisActor()?.id || !type || usesPlainTypeIcons(item)) return null;
+  return damageTypeIcon(type);
+}
+
+/** The attack icon an off hand's column shows (it doesn't roll at one target): the style's or weapon's, with the element's composed on it as on a real card. */
+export async function offAttackIcon(flavor, fallback) {
+  const start = flavor?.icon || fallback;
+  return flavor?.elementIcon ? composeIcon(start, flavor.elementIcon) : start;
+}

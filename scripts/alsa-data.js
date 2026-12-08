@@ -92,6 +92,7 @@ export const STYLE_DEFAULTS = [
   {
     id: "punch", label: "Pugno", name: "Pugno",
     icon: "systems/demonlord/assets/icons/weapons/fist.webp",
+    damageIcon: "systems/demonlord/assets/icons/olditems/punch.webp",
     description: "<p>Alsa sferra un pugno.</p>"
   },
   {
@@ -143,12 +144,21 @@ const PROFILE_ORDER = {
 // description is the style's, like the other styles').
 const PROFILE_PLAIN = { cat: { claws: { name: "", icon: "" } }, hybrid: { claws: { name: "", icon: "" } } };
 
+/** The settings holding the damage icon (and colour) of the claws in the cat and the hybrid form. */
+export const FORM_ICON_KEYS = {
+  cat: { icon: "styleCatDamageIcon", color: "styleCatDamageIconColor" },
+  hybrid: { icon: "styleHybridDamageIcon", color: "styleHybridDamageIconColor" }
+};
+
 /** The styles of a profile, in its order, with the table's changes on top of the defaults. */
 export function attackStyles(profile = "human") {
   const saved = savedEntries("styles");
   return PROFILE_ORDER[profile ?? "human"].map(id => {
     const base = STYLE_DEFAULTS.find(entry => entry.id === id);
-    return { ...base, ...(saved[id] ?? {}), ...(PROFILE_PLAIN[profile]?.[id] ?? {}) };
+    const form = FORM_ICON_KEYS[profile];
+    // The claws of a form have a damage icon of their own (the weapon's, not the shared style's).
+    const own = form && id === "claws" && alsaSetting(form.icon) ? { damageIcon: alsaSetting(form.icon), damageIconColor: alsaSetting(form.color) } : {};
+    return { ...base, ...(saved[id] ?? {}), ...own, ...(PROFILE_PLAIN[profile]?.[id] ?? {}) };
   });
 }
 
@@ -194,6 +204,10 @@ const LEGACY_SETTINGS = {
   // Added later: no older world setting to fall back on.
   styleHybridWeapon: [null, "Artigli (Ibrido)"],
   styleHybridEffect: [null, "Forma Ibrida"],
+  styleCatDamageIcon: [null, ""],
+  styleCatDamageIconColor: [null, ""],
+  styleHybridDamageIcon: [null, ""],
+  styleHybridDamageIconColor: [null, ""],
   gigantoEffect: [null, "Gigantomachia"],
   // The union move that sets the fire strikes (see armZeroFire), and how many strikes it gives.
   zeroMove: [null, "Danza della Caccia"],
@@ -402,10 +416,7 @@ export function composeIcon(weaponSrc, elementSrc, mode = genesisIconMode()) {
  * sword. "derived" and "drawn" ones are made by a function (a derived one may return nothing, and the generic icon then stays).
  */
 const DAMAGE_TYPE_ICONS = [
-  { match: /contundent/i, icon: "systems/demonlord/assets/icons/olditems/punch.webp", cutout: true },
-  { match: /perforant/i, icon: "systems/demonlord/assets/icons/olditems/fangs.webp", cutout: true },
-  // Veleno, Veleno Concentrato: a drop.
-  { match: /velen/i, drawn: drawDrop },
+  { match: /perforant|morso/i, icon: "systems/demonlord/assets/icons/olditems/fangs.webp", cutout: true },
   // Taglio, Tagliente, Tagliante: the marks of the blow from the system's own icon, without its sword.
   { match: /tagli/i, derived: slashCuts }
 ];
