@@ -189,6 +189,10 @@ export function styleProfile(actor, item) {
   return null;
 }
 
+/** Whether the Genesis actor is in hybrid form now (the effect of that form is on). */
+export const hybridFormOn = actor => Boolean(actor && actor.id === genesisActor()?.id
+  && effectOn(actor, splitNames(alsaSetting("styleHybridEffect") || "Forma Ibrida")));
+
 /**
  * What the table changed, kept in a flag on the Genesis actor itself so that whoever controls that PG can edit it
  * (the world settings are the GM's alone). Only the choice of the actor stays a world setting. Values saved in the
@@ -458,7 +462,7 @@ let slashCutsIcon = null;
  * (the sword and its parts) are left out. The two marks are then moved toward each other, until they merge into one shape,
  * and the result is cropped and scaled to fill the icon.
  */
-function slashCuts() {
+export function slashCuts() {
   slashCutsIcon ??= (async () => {
     const size = 512;
     const image = await loadImage(SYSTEM_DAMAGE_ICON);

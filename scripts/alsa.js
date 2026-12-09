@@ -17,8 +17,8 @@ const formEntry = item => {
   const icon = key && String(alsaSetting(`style${key}DamageIcon`) ?? "").trim();
   return icon ? { damageIcon: icon, damageIconColor: alsaSetting(`style${key}DamageIconColor`) } : null;
 };
-const usesPlainTypeIcons = item => PLAIN_ICON_WEAPONS.some(pattern => pattern.test(item?.name ?? ""))
-  || sameWeapon(item, alsaSetting("styleCatWeapon")) || sameWeapon(item, alsaSetting("styleHybridWeapon"));
+// The claws are not in this list: their damage lines keep Alsa's type icons (Tagliente: the marks of the blow), unless an icon is chosen for them (formEntry).
+const usesPlainTypeIcons = item => PLAIN_ICON_WEAPONS.some(pattern => pattern.test(item?.name ?? ""));
 
 /**
  * The icon of the attack's own damage line, and its colour: the damage icon chosen on the Genesis element, else on the

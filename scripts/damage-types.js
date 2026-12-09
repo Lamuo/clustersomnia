@@ -72,6 +72,15 @@ const esc = text => Handlebars.Utils.escapeExpression(text);
 export const FANGS = "systems/demonlord/assets/icons/olditems/fangs.webp";
 /** The fist picture Alsa's blunt damage uses in chat: offered with the other impact icons, as a plain picture. */
 export const PUNCH = "systems/demonlord/assets/icons/olditems/punch.webp";
+/**
+ * The marks of a slash (the system's damage icon without its sword): a stand-in value for the blade family, drawn as a
+ * mask of the image alsa-data derives at runtime (set as the CSS variable --cs-slash-mask once ready), so it takes colours.
+ */
+export const SLASH = "clustersomnia:slash-marks";
+Hooks.once("ready", async () => {
+  const url = await slashCuts();
+  if (url) document.documentElement.style.setProperty("--cs-slash-mask", `url('${url}')`);
+});
 const glyphOf = icon => /(?:^|\s)fa-([a-z0-9-]+)\s*$/.exec(icon ?? "")?.[1] ?? "";
 
 /**
@@ -84,6 +93,7 @@ export function iconMarkup(icon, color = "") {
   const tint = /^#[0-9a-f]{3,8}$/i.test(color ?? "");
   // The fangs are white on black: always drawn as a luminance mask over a box of the colour (the text colour with none), so
   // no black square shows behind them anywhere.
+  if (value === SLASH) return `<span class="cs-dt-mask cs-dt-slash" style="--cs-tint:${tint ? color : "currentColor"}"></span>`;
   if (value === FANGS || value === PUNCH) return `<span class="cs-dt-mask" style="--cs-mask:url('${esc(foundry.utils.getRoute(value))}');--cs-tint:${tint ? color : "currentColor"}"></span>`;
   if (!isFontAwesome(value)) return `<img src="${esc(value)}" alt="">`;
   if (!tint) return `<i class="${esc(value)}"></i>`;
@@ -247,11 +257,12 @@ export function buildIconPicker(entry, { onChange, onDone } = {}) {
     onChange?.(entry);
     const fangs = entry.icon === FANGS;
     const punch = entry.icon === PUNCH;
+    const slash = entry.icon === SLASH;
     // The fangs stand in the beast family (as the tooth): its variants and every colour are offered for them too.
-    const glyph = fangs ? "tooth" : punch ? "hand-fist" : glyphOf(entry.icon);
-    for (const element of grid.children) element.classList.toggle("is-on", element.dataset.glyph === glyph && !fangs && !punch);
+    const glyph = fangs ? "tooth" : punch ? "hand-fist" : slash ? "sword" : glyphOf(entry.icon);
+    for (const element of grid.children) element.classList.toggle("is-on", element.dataset.glyph === glyph && !fangs && !punch && !slash);
     tray.replaceChildren();
-    if (!glyph || !(fangs || punch || isFontAwesome(entry.icon))) return;
+    if (!glyph || !(fangs || punch || slash || isFontAwesome(entry.icon))) return;
     const style = "fa-solid";
     const setGlyph = name => { entry.icon = `${style} fa-${name}`; paint(); };
     const similar = similarTo(glyph).filter(name => !(fangs && name === glyph) && !(punch && name === glyph));
@@ -263,10 +274,14 @@ export function buildIconPicker(entry, { onChange, onDone } = {}) {
     if (similarTo(glyph).includes("hand-fist") || glyph === "hand-fist") {
       family.unshift(cell("cs-dt-cell" + (punch ? " is-on" : ""), PUNCH, entry.color, "punch", () => { entry.icon = PUNCH; paint(); }));
     }
+    if (similarTo(glyph).includes("sword") || glyph === "sword") {
+      family.unshift(cell("cs-dt-cell" + (slash ? " is-on" : ""), SLASH, entry.color, "slash", () => { entry.icon = SLASH; paint(); }));
+    }
+    if (slash) family.unshift(cell("cs-dt-cell", "fa-solid fa-sword", entry.color, "sword", () => setGlyph("sword")));
     if (punch) family.unshift(cell("cs-dt-cell", "fa-solid fa-hand-fist", entry.color, "hand-fist", () => setGlyph("hand-fist")));
     if (fangs) family.unshift(...["tooth"].map(name => cell("cs-dt-cell", `fa-solid fa-${name}`, entry.color, name, () => setGlyph(name))));
     if (family.length) tray.append(section(t("Similar"), ...family));
-    const shown = fangs ? FANGS : punch ? PUNCH : `fa-solid fa-${glyph}`;
+    const shown = fangs ? FANGS : punch ? PUNCH : slash ? SLASH : `fa-solid fa-${glyph}`;
     const none = cell("cs-dt-cell cs-dt-swatch", shown, "", t("NoColor"), () => { delete entry.color; paint(); });
     none.classList.toggle("is-on", !entry.color);
     tray.append(section(t("Colors"), none, ...PALETTE.map(color => {
@@ -279,6 +294,9 @@ export function buildIconPicker(entry, { onChange, onDone } = {}) {
   const punchCell = cell("cs-dt-cell", PUNCH, entry.color, "punch", () => { entry.icon = PUNCH; paint(); });
   punchCell.dataset.glyph = "";
   grid.append(punchCell);
+  const slashCell = cell("cs-dt-cell", SLASH, entry.color, "slash", () => { entry.icon = SLASH; paint(); });
+  slashCell.dataset.glyph = "";
+  grid.append(slashCell);
   for (const glyph of GLYPHS) {
     const element = cell("cs-dt-cell", `fa-solid fa-${glyph}`, entry.color, glyph, () => { entry.icon = `fa-solid fa-${glyph}`; paint(); });
     element.dataset.glyph = glyph;
@@ -402,7 +420,7 @@ export class DamageTypesApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onCancel() { this.close(); }
 }
 
-import { genesisActor, genesisElements } from "./alsa-data.js";
+import { genesisActor, genesisElements, slashCuts } from "./alsa-data.js";
 
 // ---- The icon in chat ----
 // The system's damage lines carry the type in `data-damagetype` and a fixed damage picture; the module's pair cards

@@ -1724,6 +1724,11 @@
   -webkit-mask: var(--cs-mask) center / contain no-repeat; mask: var(--cs-mask) center / contain no-repeat;
   -webkit-mask-mode: luminance; mask-mode: luminance;
 }
+/* The slash marks are black on transparency: an alpha mask, from the image the module draws on ready. */
+.cs-dt-mask.cs-dt-slash {
+  -webkit-mask: var(--cs-slash-mask) center / contain no-repeat; mask: var(--cs-slash-mask) center / contain no-repeat;
+  -webkit-mask-mode: alpha; mask-mode: alpha;
+}
 .cs-dt-icon .cs-dt-mask { width: 18px; height: 18px; }
 .cs-dt-iconbtn .cs-dt-mask { width: 22px; height: 22px; }
 .cs-dt-variants .cs-dt-mask { width: 22px; height: 22px; }
