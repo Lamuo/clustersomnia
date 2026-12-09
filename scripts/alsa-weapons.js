@@ -1,8 +1,9 @@
 import { MODULE_ID, genesisActor, styleProfile, alsaSetting } from "./alsa-data.js";
+import { isFormArmor, isCurrentFormArmor } from "./alsa-armor.js";
 
 // On the Genesis actor's sheet, the weapons list shows only the unarmed attack of the form she is in: the punch in
 // human form, the cat claws in cat form, the hybrid claws in hybrid form. The other two are hidden, not removed (the
-// items stay on the actor). A small eye button in the header of the weapons list turns this on and off; the choice
+// items stay on the actor), and so are the two armors of the forms (soft leather, hard leather: see alsa-armor.js). A small eye button in the header of the weapons list turns this on and off; the choice
 // is kept in a flag on the actor. The other weapons are always shown.
 
 const FLAG = "alsaFormWeapons";
@@ -40,8 +41,8 @@ Hooks.on("renderActorSheet", (sheet, html) => {
     button.setAttribute("role", "switch");
     button.setAttribute("aria-checked", String(on));
     button.title = on
-      ? "Mostra solo l'attacco a mani nude della forma attuale (clic: mostra tutti)"
-      : "Mostra tutti gli attacchi a mani nude (clic: solo quello della forma attuale)";
+      ? "Mostra solo l'attacco a mani nude e l'armatura della forma attuale (clic: mostra tutti)"
+      : "Mostra tutti gli attacchi a mani nude e le armature (clic: solo quelli della forma attuale)";
     button.innerHTML = `<i class="fas ${on ? "fa-eye-slash" : "fa-eye"}"></i>`;
     button.addEventListener("click", event => {
       event.preventDefault();
@@ -54,6 +55,11 @@ Hooks.on("renderActorSheet", (sheet, html) => {
   const names = formWeaponNames();
   for (const row of tab.querySelectorAll(".dl-item-row[data-item-id]")) {
     const item = actor.items.get(row.dataset.itemId);
+    if (isFormArmor(item)) {
+      // The armor of the form she is in now stays, the other is hidden.
+      if (!isCurrentFormArmor(actor, item)) row.style.display = "none";
+      continue;
+    }
     if (item?.type !== "weapon" || !names.includes(item.name.trim().toLowerCase())) continue;
     // Shown only if this weapon is the one of the form she is in now.
     if (!styleProfile(actor, item)) row.style.display = "none";

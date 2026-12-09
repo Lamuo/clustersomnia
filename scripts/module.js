@@ -30,6 +30,7 @@ import "./temp-hp.js";
 import "./token-bar.js";
 import "./alsa.js";
 import "./alsa-weapons.js";
+import "./alsa-armor.js";
 import "./actor-custom-app.js";
 import "./attribute-pick.js";
 import "./token-specializations.js";
