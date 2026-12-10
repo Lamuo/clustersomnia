@@ -1733,3 +1733,320 @@
 .cs-dt-iconbtn .cs-dt-mask { width: 22px; height: 22px; }
 .cs-dt-variants .cs-dt-mask { width: 22px; height: 22px; }
 .cs-dt-variants .cs-dt-cell img { width: 22px; height: 22px; object-fit: contain; }
+
+/* Zone settings window (zone-config-app.js) */
+.cs-zone-config {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.cs-zone-config h3 {
+  margin: 6px 0 0;
+  border-bottom: 1px solid var(--color-border-light-tertiary, #8884);
+}
+
+.cs-zone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-zone-row span {
+  flex: 1 1 auto;
+}
+
+.cs-zone-row input {
+  flex: 0 0 110px;
+  width: 110px !important;
+}
+
+.cs-zone-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-zone-remove { flex: 0 0 auto; cursor: pointer; padding: 0 4px; opacity: 0.7; }
+.cs-zone-remove:hover { opacity: 1; }
+
+.cs-zone-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-zone-empty,
+.cs-zone-hint {
+  margin: 0;
+  opacity: 0.65;
+  font-size: 0.9em;
+}
+
+.cs-zone-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cs-zone-footer button { flex: 1; }
+
+/* Aura library and the auras of a zone (aura-library-app.js, zone-config-app.js) */
+.cs-aura-library-app,
+.cs-zone-config-app,
+.cs-area-app {
+  --cs-ember: #f2c46b;
+  --cs-violet: #a78bfa;
+  --cs-ally: #4ade80;
+  --cs-enemy: #f87171;
+  --cs-any: #64748b;
+  --cs-edge: rgba(255, 255, 255, 0.13);
+}
+
+/* what an effect says: the signed number takes the colour, the words stay quiet */
+.cs-fx b { font-variant-numeric: tabular-nums; margin-right: 2px; }
+.cs-fx.up b { color: var(--cs-ember); }
+.cs-fx.down b { color: var(--cs-violet); }
+.cs-fx.none { opacity: 0.55; }
+
+/* library window */
+.cs-aura-library-app .window-content {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0;
+  overflow: hidden;
+}
+
+.cs-lib-side {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--cs-edge);
+}
+
+.cs-lib-side-head { padding: 8px; border-bottom: 1px solid var(--cs-edge); }
+.cs-lib-side-head button { width: 100%; }
+
+.cs-lib-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+
+.cs-lib-item {
+  --edge: var(--cs-any);
+  display: flex;
+  gap: 10px;
+  padding: 9px 10px 9px 10px;
+  cursor: pointer;
+  border-left: 4px solid var(--edge);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.cs-lib-item[data-who="ally"] { --edge: var(--cs-ally); }
+.cs-lib-item[data-who="enemy"] { --edge: var(--cs-enemy); }
+.cs-lib-item:hover { background: rgba(255, 255, 255, 0.04); }
+.cs-lib-item.selected { background: rgba(255, 255, 255, 0.09); }
+.cs-lib-item img { flex: 0 0 36px; width: 36px; height: 36px; object-fit: contain; border: 0; }
+.cs-lib-item-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-lib-item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-lib-item-fx { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 0.82em; }
+
+.cs-lib-editor {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-lib-head { display: flex; align-items: center; gap: 10px; }
+.cs-lib-icon img {
+  display: block; width: 56px; height: 56px; object-fit: contain; padding: 4px;
+  border: 1px solid var(--cs-edge); border-radius: 6px; background: rgba(0, 0, 0, 0.25);
+}
+.cs-lib-icon:hover img { border-color: var(--cs-ember); }
+.cs-lib-name {
+  flex: 1; height: auto; padding: 4px 2px; font-size: 1.4em; font-weight: 600;
+  background: transparent; border: 0; border-bottom: 1px solid var(--cs-edge); border-radius: 0;
+}
+.cs-lib-name:focus { border-bottom-color: var(--cs-ember); box-shadow: none; outline: none; }
+.cs-lib-tool { padding: 6px; cursor: pointer; opacity: 0.65; }
+.cs-lib-tool:hover { opacity: 1; }
+
+.cs-lib-who { display: flex; align-items: center; gap: 12px; }
+.cs-lib-label { opacity: 0.7; }
+.cs-lib-seg { display: flex; border: 1px solid var(--cs-edge); border-radius: 6px; overflow: hidden; }
+.cs-lib-seg label { position: relative; cursor: pointer; margin: 0; }
+.cs-lib-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.cs-lib-seg span { display: block; padding: 5px 14px; border-right: 1px solid var(--cs-edge); }
+.cs-lib-seg label:last-child span { border-right: 0; }
+.cs-lib-seg input:checked + span { color: #fff; background: rgba(100, 116, 139, 0.45); }
+.cs-lib-seg label[data-who="ally"] input:checked + span { background: rgba(74, 222, 128, 0.3); }
+.cs-lib-seg label[data-who="enemy"] input:checked + span { background: rgba(248, 113, 113, 0.3); }
+.cs-lib-seg input:focus-visible + span { outline: 2px solid var(--cs-ember); outline-offset: -2px; }
+
+.cs-lib-h { margin: 4px 0 0; font-size: 1.05em; border-bottom: 1px solid var(--cs-edge); }
+.cs-lib-fxlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cs-lib-fx { display: grid; grid-template-columns: minmax(0, 1fr) 84px auto; gap: 6px; align-items: center; }
+.cs-lib-fx:has(input[name="customKey"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px auto; }
+.cs-lib-value { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cs-aura-library-app .cs-lib-value.up { color: var(--cs-ember); }
+.cs-aura-library-app .cs-lib-value.down { color: var(--cs-violet); }
+.cs-lib-add { align-self: flex-start; }
+.cs-lib-hint, .cs-lib-empty { margin: 0; opacity: 0.6; font-size: 0.9em; }
+
+.cs-lib-blank {
+  margin: auto; max-width: 340px; display: flex; flex-direction: column; align-items: center;
+  gap: 8px; text-align: center;
+}
+.cs-lib-blank p { margin: 0; }
+.cs-lib-blank-title { font-size: 1.2em; font-weight: 600; }
+
+.cs-lib-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--cs-edge);
+}
+.cs-lib-footer button { flex: 0 0 120px; }
+
+/* the auras of one zone */
+.cs-zone-h { display: flex; align-items: center; justify-content: space-between; }
+.cs-zone-gear { cursor: pointer; padding: 0 4px; opacity: 0.7; }
+.cs-zone-gear:hover { opacity: 1; }
+
+.cs-zone-aura {
+  --edge: var(--cs-any);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+  border-left: 4px solid var(--edge);
+  background: rgba(255, 255, 255, 0.04);
+}
+.cs-zone-aura[data-who="ally"] { --edge: var(--cs-ally); }
+.cs-zone-aura[data-who="enemy"] { --edge: var(--cs-enemy); }
+.cs-zone-aura.missing { opacity: 0.55; }
+.cs-zone-aura img { flex: 0 0 32px; width: 32px; height: 32px; object-fit: contain; border: 0; }
+.cs-zone-aura-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-zone-aura-name { font-weight: 600; }
+.cs-zone-aura-fx { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 0.85em; }
+.cs-zone-aura-who { opacity: 0.6; }
+
+.cs-zone-add { display: flex; gap: 8px; }
+.cs-zone-add select { flex: 1; min-width: 0; }
+
+/* Look of a zone / an aura: a picture under the tokens and an animation over them (look-fields.hbs) */
+.cs-look { display: flex; flex-direction: column; gap: 10px; }
+.cs-look-layer { display: flex; flex-direction: column; gap: 5px; padding: 8px; border: 1px solid var(--cs-edge, rgba(255, 255, 255, 0.13)); border-radius: 6px; }
+.cs-look-top { display: flex; gap: 10px; align-items: center; }
+.cs-look-thumb {
+  flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; overflow: hidden; border-radius: 5px;
+  border: 1px solid var(--cs-edge, rgba(255, 255, 255, 0.13)); cursor: pointer;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.08) 0% 25%, rgba(0, 0, 0, 0.25) 0% 50%) 50% / 12px 12px;
+}
+.cs-look-thumb.empty { opacity: 0.6; font-size: 1.3em; }
+.cs-look-thumb img, .cs-look-thumb video { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.cs-look-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cs-look-name { font-weight: 600; }
+.cs-look-file { display: flex; align-items: center; gap: 4px; }
+.cs-look-file input { flex: 1; min-width: 0; }
+.cs-look-clear { cursor: pointer; padding: 0 4px; opacity: 0.7; }
+.cs-look-clear:hover { opacity: 1; }
+.cs-look-opts { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.cs-look-alpha, .cs-look-blend { display: flex; align-items: center; gap: 6px; margin: 0; }
+.cs-look-alpha input { width: 130px; }
+.cs-look-percent { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.cs-look-hint { margin: 0; opacity: 0.6; font-size: 0.85em; }
+
+/* Ground, darkness and the drawing of a zone (zone-config-app.js) */
+.cs-terrain { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-terrain-opt {
+  --c: #64748b;
+  position: relative; display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 4px 11px 4px 8px; cursor: pointer;
+  border: 1px solid var(--cs-edge); border-radius: 999px; transition: background 0.12s, border-color 0.12s;
+}
+.cs-terrain-opt:hover { background: rgba(255, 255, 255, 0.06); }
+.cs-terrain-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.cs-terrain-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset; }
+.cs-terrain-dot.none { background: transparent; border: 1px dashed rgba(255, 255, 255, 0.45); box-shadow: none; }
+.cs-terrain-opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); color: #fff; }
+.cs-terrain-opt input:focus-visible ~ span { outline: 2px solid var(--cs-ember); outline-offset: 3px; border-radius: 3px; }
+
+.cs-zone-check { display: flex; align-items: center; gap: 8px; margin: 0; }
+.cs-zone-check em { opacity: 0.6; font-size: 0.9em; }
+.cs-dark-row { align-items: center; }
+.cs-dark label[data-level="1"] input:checked + span { background: rgba(148, 163, 184, 0.3); }
+.cs-dark label[data-level="2"] input:checked + span { background: rgba(100, 116, 139, 0.55); }
+.cs-dark label[data-level="3"] input:checked + span { background: rgba(15, 23, 42, 0.95); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset; }
+
+.cs-paint { display: grid; gap: 8px; margin-bottom: 8px; }
+.cs-paint-color, .cs-paint-fill, .cs-paint-line { display: flex; align-items: center; gap: 10px; margin: 0; }
+.cs-paint-color > span, .cs-paint-fill > span { min-width: 6.5em; }
+.cs-paint input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid var(--cs-edge); border-radius: 5px; background: none; cursor: pointer; }
+.cs-paint-auto { cursor: pointer; text-decoration: underline; opacity: 0.8; }
+.cs-paint-color em { opacity: 0.55; }
+.cs-paint input[type="range"] { flex: 0 1 150px; }
+.cs-paint b { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.cs-paint-line .cs-zone-check { min-width: 9.5em; }
+
+/* Area effect (zone-area-app.js) */
+.cs-area { display: flex; flex-direction: column; gap: 10px; }
+.cs-area-shapes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-area-shape { position: relative; margin: 0; cursor: pointer; }
+.cs-area-shape input { position: absolute; opacity: 0; pointer-events: none; }
+.cs-area-shape span { display: block; padding: 5px 12px; border: 1px solid var(--cs-edge); border-radius: 6px; }
+.cs-area-shape:hover span { background: rgba(255, 255, 255, 0.06); }
+.cs-area-shape.on span { color: #fff; border-color: var(--cs-ember); background: rgba(242, 196, 107, 0.16); }
+.cs-area-shape input:focus-visible + span { outline: 2px solid var(--cs-ember); outline-offset: 2px; }
+.cs-area-read { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border: 1px solid var(--cs-edge); border-radius: 8px; }
+.cs-area-number { font: 700 46px/1 "Modesto Condensed", "Signika", sans-serif; color: var(--cs-ember); min-width: 1.2em; text-align: center; }
+.cs-area-read.over .cs-area-number { color: #fff; }
+.cs-area-read > div { display: flex; flex-direction: column; }
+.cs-area-sub { opacity: 0.65; font-size: 0.9em; }
+.cs-area-tokens { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.cs-area-token { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid var(--cs-any); transition: opacity 0.15s, box-shadow 0.15s; }
+.cs-area-token.ally { border-color: var(--cs-ally); }
+.cs-area-token.enemy { border-color: var(--cs-enemy); }
+.cs-area-token img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.cs-area-token.hit { box-shadow: 0 0 0 3px var(--cs-ember); }
+.cs-area-token.spared { opacity: 0.35; filter: grayscale(0.7); }
+
+/* Chat cards: free attacks and area effects */
+.cs-free-card { border-left: 4px solid #f2c46b; padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 6px; }
+.cs-free-card header { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.cs-free-zone { display: flex; flex-direction: column; gap: 4px; }
+.cs-free-zone h4 { margin: 0; font-size: 1em; border: 0; }
+.cs-free-line { display: flex; align-items: center; gap: 10px; }
+.cs-free-roll { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.2em; }
+.cs-free-roll b { font: 700 30px/1 "Modesto Condensed", "Signika", sans-serif; }
+.cs-free-roll i { font-size: 0.7em; opacity: 0.65; font-style: normal; }
+.cs-free-count { font-weight: 600; }
+.cs-free-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.cs-free-who li { display: flex; align-items: center; gap: 5px; }
+.cs-free-who img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 0; }
+.cs-free-who.spared { opacity: 0.55; }
+.cs-free-from, .cs-free-card footer { margin: 0; font-size: 0.85em; opacity: 0.7; }
+
+/* Zone window tabs: only the underline marks the tab, never a box (Foundry draws one on button:focus / :hover) */
+.cs-zone-config .cs-zone-tabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.cs-zone-config .cs-zone-tabs button,
+.cs-zone-config .cs-zone-tabs button:hover,
+.cs-zone-config .cs-zone-tabs button:focus,
+.cs-zone-config .cs-zone-tabs button:active { flex: 1; width: auto; height: auto; margin: 0; padding: 7px 6px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; outline: none; box-shadow: none; color: inherit; opacity: .6; font: inherit; line-height: 1.2; cursor: pointer; }
+.cs-zone-config .cs-zone-tabs button:hover { opacity: .95; background: rgba(255,255,255,.06); }
+.cs-zone-config .cs-zone-tabs button.active { opacity: 1; border-bottom-color: var(--cs-accent, #facc15); font-weight: 600; background: none; }
+.cs-zone-config .cs-zone-tabs button:focus-visible { background: rgba(255,255,255,.1); }
+.cs-zone-tab[hidden] { display: none; }
+.cs-zone-tab[data-tab="ground"] > .cs-zone-h:first-child,
+.cs-zone-tab[data-tab="look"] > .cs-zone-h:first-child { display: none; }

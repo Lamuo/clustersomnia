@@ -1,0 +1,69 @@
+<div class="cs-area">
+  {{#if zones.length}}
+  <label class="cs-zone-row">
+    <span>{{localize "CLUSTERSOMNIA.Zones.AreaZone"}}</span>
+    <select name="region">
+      {{#each zones}}<option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>{{/each}}
+    </select>
+  </label>
+
+  <div class="cs-area-shapes" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.Zones.AreaShape'}}">
+    {{#each shapes}}
+    <label class="cs-area-shape{{#if this.checked}} on{{/if}}">
+      <input type="radio" name="shape" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+      <span>{{localize this.label}}</span>
+    </label>
+    {{/each}}
+  </div>
+
+  {{#if sized}}
+  <label class="cs-zone-row">
+    <span>{{localize sizeLabel}}</span>
+    <input type="number" name="size" min="1" value="{{size}}">
+  </label>
+  {{/if}}
+
+  {{#if hasReference}}
+  <div class="cs-zone-row">
+    <span>{{localize "CLUSTERSOMNIA.Zones.AreaWho"}}</span>
+    <div class="cs-lib-seg" role="radiogroup">
+      {{#each whos}}
+      <label><input type="radio" name="who" value="{{this.id}}" {{#if this.checked}}checked{{/if}}><span>{{localize this.label}}</span></label>
+      {{/each}}
+    </div>
+  </div>
+  <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.AreaWhoHint"}}</p>
+  {{/if}}
+
+  <div class="cs-area-read{{#if over}} over{{/if}}">
+    <b class="cs-area-number">{{maxNumber}}</b>
+    <div>
+      <span>{{maxText}}</span>
+      <span class="cs-area-sub">{{inZone}}</span>
+    </div>
+  </div>
+
+  {{#if tokens.length}}
+  <ul class="cs-area-tokens">
+    {{#each tokens}}
+    <li class="cs-area-token {{this.side}}{{#if this.hit}} hit{{/if}}{{#if this.spared}} spared{{/if}}" data-tooltip="{{this.name}}">
+      <img src="{{this.img}}" alt="{{this.name}}">
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.AreaEmpty"}}</p>
+  {{/if}}
+
+  <label class="cs-zone-check">
+    <input type="checkbox" name="chat" {{#if chat}}checked{{/if}}>
+    <span>{{localize "CLUSTERSOMNIA.Zones.AreaChat"}}</span>
+  </label>
+
+  <footer class="cs-zone-footer">
+    <button type="button" data-action="run" {{#if empty}}disabled{{/if}}><i class="fas fa-dice"></i> {{localize "CLUSTERSOMNIA.Zones.AreaRun"}}</button>
+  </footer>
+  {{else}}
+  <p class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.AreaNoZones"}}</p>
+  {{/if}}
+</div>

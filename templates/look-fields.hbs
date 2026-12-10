@@ -1,0 +1,36 @@
+<div class="cs-look">
+  {{#each lookLayers}}
+  <div class="cs-look-layer" data-layer="{{this.id}}">
+    <div class="cs-look-top">
+      <a class="cs-look-thumb{{#unless this.src}} empty{{/unless}}" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LookPick'}}">
+        {{#if this.src}}
+          {{#if this.isVideo}}<video src="{{this.src}}" muted loop autoplay playsinline></video>{{else}}<img src="{{this.src}}" alt="">{{/if}}
+        {{else}}<i class="fas fa-image"></i>{{/if}}
+      </a>
+      <div class="cs-look-main">
+        <span class="cs-look-name">{{localize this.label}}</span>
+        <div class="cs-look-file">
+          <input type="text" data-field="src" value="{{this.src}}" placeholder="{{localize 'CLUSTERSOMNIA.Zones.LookNone'}}" spellcheck="false">
+          {{#if this.src}}<a class="cs-look-clear" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LookClear'}}"><i class="fas fa-xmark"></i></a>{{/if}}
+        </div>
+      </div>
+    </div>
+    <div class="cs-look-opts">
+      <label class="cs-look-alpha">
+        <span>{{localize "CLUSTERSOMNIA.Zones.LookOpacity"}}</span>
+        <input type="range" min="0" max="100" step="5" data-field="alpha" value="{{this.percent}}">
+        <b class="cs-look-percent">{{this.percent}}%</b>
+      </label>
+      {{#if this.hasBlend}}
+      <label class="cs-look-blend">
+        <span>{{localize "CLUSTERSOMNIA.Zones.LookBlend"}}</span>
+        <select data-field="blend">
+          {{#each this.blends}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{localize this.label}}</option>{{/each}}
+        </select>
+      </label>
+      {{/if}}
+    </div>
+    <p class="cs-look-hint">{{localize this.hint}}</p>
+  </div>
+  {{/each}}
+</div>

@@ -1,0 +1,128 @@
+<div class="cs-zone-config">
+  <nav class="cs-zone-tabs" role="tablist">
+    {{#each tabList}}
+    <button type="button" role="tab" data-action="zoneTab" data-tab="{{this.id}}" class="{{#if this.active}}active{{/if}}" aria-selected="{{this.active}}">{{localize this.label}}</button>
+    {{/each}}
+  </nav>
+
+  <section class="cs-zone-tab" data-tab="general"{{#unless tabs.general}} hidden{{/unless}}>
+  <label class="cs-zone-row">
+    <span>{{localize "CLUSTERSOMNIA.Zones.Limit"}}</span>
+    <input type="number" name="limit" min="1" value="{{limit}}" placeholder="{{localize 'CLUSTERSOMNIA.Zones.NoLimit'}}">
+  </label>
+
+  <h3 class="cs-zone-h"><span>{{localize "CLUSTERSOMNIA.Zones.Links"}}</span></h3>
+  <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.LinksHint"}}</p>
+  <ul class="cs-zone-list">
+    {{#each others}}
+    <li>
+      <label class="cs-zone-link">
+        <input type="checkbox" name="link" value="{{this.id}}" {{#if this.checked}}checked{{/if}}>
+        <span>{{this.name}}</span>
+      </label>
+    </li>
+    {{else}}
+    <li class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.NoOtherZones"}}</li>
+    {{/each}}
+  </ul>
+
+  </section>
+
+  <section class="cs-zone-tab" data-tab="ground"{{#unless tabs.ground}} hidden{{/unless}}>
+  <h3 class="cs-zone-h"><span>{{localize "CLUSTERSOMNIA.Zones.Ground"}}</span></h3>
+  <div class="cs-terrain" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.Zones.Terrain'}}">
+    {{#each terrains}}
+    <label class="cs-terrain-opt{{#if this.selected}} on{{/if}}"{{#if this.color}} style="--c: {{this.color}}"{{/if}}>
+      <input type="radio" name="terrain" value="{{this.id}}" {{#if this.selected}}checked{{/if}}>
+      <i class="cs-terrain-dot{{#unless this.color}} none{{/unless}}"></i>
+      <span>{{localize this.label}}</span>
+    </label>
+    {{/each}}
+  </div>
+  <p class="cs-zone-hint">{{localize terrainHint}}</p>
+  <label class="cs-zone-check">
+    <input type="checkbox" name="difficult" {{#if difficult}}checked{{/if}} {{#if difficultLocked}}disabled{{/if}}>
+    <span>{{localize "CLUSTERSOMNIA.Zones.Difficult"}}</span>
+    {{#if difficultLocked}}<em>{{localize "CLUSTERSOMNIA.Zones.DifficultWater"}}</em>{{/if}}
+  </label>
+
+  <div class="cs-zone-row cs-dark-row">
+    <span>{{localize "CLUSTERSOMNIA.Zones.Obscure"}}</span>
+    <div class="cs-lib-seg cs-dark" role="radiogroup">
+      {{#each obscureLevels}}
+      <label data-level="{{this.level}}"><input type="radio" name="obscure" value="{{this.level}}" {{#if this.checked}}checked{{/if}}><span>{{localize this.label}}</span></label>
+      {{/each}}
+    </div>
+  </div>
+  <p class="cs-zone-hint">{{localize obscureHint}}</p>
+
+  </section>
+
+  <section class="cs-zone-tab" data-tab="auras"{{#unless tabs.auras}} hidden{{/unless}}>
+  <h3 class="cs-zone-h">
+    <span>{{localize "CLUSTERSOMNIA.Zones.Auras"}}</span>
+    <a class="cs-zone-gear" data-action="openLibrary" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LibraryOpen'}}"><i class="fas fa-gear"></i></a>
+  </h3>
+  <ul class="cs-zone-list">
+    {{#each auras}}
+    <li class="cs-zone-aura{{#if this.missing}} missing{{/if}}" data-id="{{this.id}}" data-who="{{this.who}}">
+      <img src="{{this.img}}" alt="">
+      <div class="cs-zone-aura-text">
+        <span class="cs-zone-aura-name">{{this.name}}</span>
+        <span class="cs-zone-aura-fx">
+          <span class="cs-zone-aura-who">{{localize (concat "CLUSTERSOMNIA.Zones.Who_" this.who)}}</span>
+          {{#each this.effects}}<span class="cs-fx {{this.tone}}"><b>{{this.value}}</b> {{this.label}}</span>{{/each}}
+        </span>
+      </div>
+      <a class="cs-zone-remove" data-action="removeAura" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.RemoveAura'}}"><i class="fas fa-xmark"></i></a>
+    </li>
+    {{else}}
+    <li class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.NoAurasInZone"}}</li>
+    {{/each}}
+  </ul>
+  {{#if available.length}}
+  <div class="cs-zone-add">
+    <select name="addPreset">
+      {{#each available}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
+    </select>
+    <button type="button" data-action="addAura"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.AddAura"}}</button>
+  </div>
+  {{else if hasLibrary}}
+  <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.AllAurasUsed"}}</p>
+  {{else}}
+  <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.LibraryEmptyForZone"}}</p>
+  {{/if}}
+
+  </section>
+
+  <section class="cs-zone-tab" data-tab="look"{{#unless tabs.look}} hidden{{/unless}}>
+  <h3 class="cs-zone-h"><span>{{localize "CLUSTERSOMNIA.Zones.Look"}}</span></h3>
+  <div class="cs-paint">
+    <label class="cs-paint-color">
+      <span>{{localize "CLUSTERSOMNIA.Zones.PaintColor"}}</span>
+      <input type="color" data-paint="color" value="{{paint.color}}">
+      {{#unless paint.isAuto}}<a class="cs-paint-auto" data-paint="auto" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.PaintAutoHint'}}">{{localize "CLUSTERSOMNIA.Zones.PaintAuto"}}</a>{{else}}<em>{{localize "CLUSTERSOMNIA.Zones.PaintAuto"}}</em>{{/unless}}
+    </label>
+    <label class="cs-paint-fill">
+      <span>{{localize "CLUSTERSOMNIA.Zones.PaintFill"}}</span>
+      <input type="range" min="0" max="80" step="2" data-paint="fill" value="{{paint.fillPercent}}">
+      <b data-paint="fillOut">{{paint.fillPercent}}%</b>
+    </label>
+    <div class="cs-paint-line">
+      <label class="cs-zone-check">
+        <input type="checkbox" data-paint="line" {{#if paint.line}}checked{{/if}}>
+        <span>{{localize "CLUSTERSOMNIA.Zones.PaintLine"}}</span>
+      </label>
+      <input type="range" min="1" max="16" step="1" data-paint="width" value="{{paint.width}}" aria-label="{{localize 'CLUSTERSOMNIA.Zones.PaintWidth'}}">
+      <b data-paint="widthOut">{{paint.width}}px</b>
+    </div>
+  </div>
+  {{> "modules/clustersomnia/templates/look-fields.hbs"}}
+
+  </section>
+
+  <footer class="cs-zone-footer">
+    <button type="button" data-action="save">{{localize "CLUSTERSOMNIA.Save"}}</button>
+    <button type="button" data-action="cancel">{{localize "CLUSTERSOMNIA.Cancel"}}</button>
+  </footer>
+</div>

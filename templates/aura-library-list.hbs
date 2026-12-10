@@ -1,0 +1,19 @@
+<aside class="cs-lib-side">
+  <div class="cs-lib-side-head">
+    <button type="button" data-action="newPreset"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.NewAura"}}</button>
+  </div>
+  <ul class="cs-lib-list">
+    {{#each presets}}
+    <li class="cs-lib-item{{#if this.selected}} selected{{/if}}" data-id="{{this.id}}" data-who="{{this.who}}" data-action="selectPreset">
+      <img src="{{this.img}}" alt="">
+      <div class="cs-lib-item-text">
+        <span class="cs-lib-item-name">{{this.name}}</span>
+        <span class="cs-lib-item-fx">
+          {{#each this.summary.shown}}<span class="cs-fx {{this.tone}}"><b>{{this.value}}</b> {{this.label}}</span>{{else}}<span class="cs-fx none">{{localize "CLUSTERSOMNIA.Zones.NoEffects"}}</span>{{/each}}
+          {{#if this.summary.more}}<span class="cs-fx none">+{{this.summary.more}}</span>{{/if}}
+        </span>
+      </div>
+    </li>
+    {{/each}}
+  </ul>
+</aside>

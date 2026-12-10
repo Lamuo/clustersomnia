@@ -1,0 +1,51 @@
+<section class="cs-lib-editor">
+  {{#if current}}
+  <header class="cs-lib-head">
+    <a class="cs-lib-icon" data-action="pickIcon" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.ChangeIcon'}}"><img src="{{current.img}}" alt=""></a>
+    <input type="text" name="auraName" class="cs-lib-name" value="{{current.name}}" placeholder="{{localize 'CLUSTERSOMNIA.Zones.AuraNamePlaceholder'}}">
+    <a class="cs-lib-tool" data-action="duplicatePreset" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.Duplicate'}}"><i class="fas fa-clone"></i></a>
+    <a class="cs-lib-tool" data-action="deletePreset" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.Delete'}}"><i class="fas fa-trash"></i></a>
+  </header>
+
+  <div class="cs-lib-who">
+    <span class="cs-lib-label">{{localize "CLUSTERSOMNIA.Zones.AuraWho"}}</span>
+    <div class="cs-lib-seg" role="radiogroup">
+      {{#each current.whos}}
+      <label data-who="{{this.value}}"><input type="radio" name="who" value="{{this.value}}" {{#if this.checked}}checked{{/if}}><span>{{localize this.label}}</span></label>
+      {{/each}}
+    </div>
+  </div>
+
+  <h3 class="cs-lib-h">{{localize "CLUSTERSOMNIA.Zones.AuraEffects"}}</h3>
+  <ul class="cs-lib-fxlist">
+    {{#each current.effects}}
+    <li class="cs-lib-fx" data-index="{{@index}}">
+      <select name="fx">
+        {{#each this.groups}}
+        <optgroup label="{{localize this.label}}">
+          {{#each this.options}}<option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{localize this.label}}</option>{{/each}}
+        </optgroup>
+        {{/each}}
+        <option value="custom" {{#if this.isCustom}}selected{{/if}}>{{localize "CLUSTERSOMNIA.Zones.Fx_custom"}}</option>
+      </select>
+      {{#if this.isCustom}}<input type="text" name="customKey" value="{{this.key}}" placeholder="system.bonuses…" spellcheck="false">{{/if}}
+      <input type="text" name="value" class="cs-lib-value {{this.tone}}" value="{{this.value}}" spellcheck="false">
+      <a class="cs-lib-tool" data-action="removeEffect" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.RemoveEffect'}}"><i class="fas fa-xmark"></i></a>
+    </li>
+    {{else}}
+    <li class="cs-lib-empty">{{localize "CLUSTERSOMNIA.Zones.NoEffects"}}</li>
+    {{/each}}
+  </ul>
+  <button type="button" class="cs-lib-add" data-action="addEffect"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.AddEffect"}}</button>
+  <p class="cs-lib-hint">{{localize "CLUSTERSOMNIA.Zones.EffectHint"}}</p>
+
+  <h3 class="cs-lib-h">{{localize "CLUSTERSOMNIA.Zones.AuraLook"}}</h3>
+  {{> "modules/clustersomnia/templates/look-fields.hbs"}}
+  {{else}}
+  <div class="cs-lib-blank">
+    <p class="cs-lib-blank-title">{{localize "CLUSTERSOMNIA.Zones.LibraryEmpty"}}</p>
+    <p>{{localize "CLUSTERSOMNIA.Zones.LibraryEmptyHint"}}</p>
+    <button type="button" data-action="newPreset"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.NewAura"}}</button>
+  </div>
+  {{/if}}
+</section>
