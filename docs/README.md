@@ -25,6 +25,7 @@ Una cartella per area, ognuna con un `README.md` che fa da indice dell'area. Le 
 | `windows/` | Finestre flottanti (quickref, manuale, inventario di gruppo), popout in una finestra del browser, popout delle schede, pulsanti nei controlli di scena | [README](windows/README.md) |
 | `genesis/` | Genesis, Gigantomachia e stili del Pugno di Alsa; la console GM `gm(...)` | [README](genesis/README.md), [gm-console.md](genesis/gm-console.md) |
 | `weapon-pairs/` | Le coppie di armi (attacco con due armi): creazione, configurazione nella scheda dell'oggetto, finestra di tiro, le due card in chat (tiro e danno, una colonna per mano) e gli strumenti delle card di danno (chip dei vantaggi, origine del danno, aggiungi danno) | [README](weapon-pairs/README.md) |
+| `zones/` | Le Regions come zone di combattimento: alleato/nemico nel Combat Tracker, affiancamento e accerchiamento automatici, libreria di aure riusabili per zona, limite di persone, collegamenti tra zone, anteprima dei movimenti mentre si trascina un token | [README](zones/README.md) |
 | `rules/` | I ritocchi al sistema Demon Lord: danno dell'arma per taglia, protezione degli effetti di salute, magie preparate, gruppi comprimibili, schede degli effetti per fonte, pulsanti nel dialogo di tiro, traduzioni | [README](rules/README.md) |
 | `compendia/` | Compendi, `src/packs` e `tools/packs.mjs`, permessi dei pack, filtri, relay per i Trusted (cartelle, voci, impostazioni), canale socket | [README](compendia/README.md) |
 
