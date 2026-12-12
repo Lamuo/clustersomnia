@@ -261,7 +261,7 @@ export function zoneEffects(region, zone = zoneOf(region)) {
   if (zone.obscure > 0) {
     out.push({
       kind: `obscure:${region.id}:${zone.obscure}`,
-      name: `${region.name}: ${label(`Obscure_${zone.obscure}`)}`,
+      name: `${region.name}: ${label("Obscure")} ${label(`Obscure_${zone.obscure}`).toLowerCase()}`,
       img: "icons/svg/blind.svg",
       changes: zone.obscure === 3 ? [] : SIGHT.map(key => change(key, -zone.obscure)),
       statuses: zone.obscure === 3 ? ["blinded"] : []

@@ -2,11 +2,25 @@
 // (Two weapons)...) but never adds them up. This puts a small chip with the balance on that heading's own line; the
 // card's text and layout are untouched. Cards without such a list are left alone.
 
-const ENTRY = /^\s*•\s*\+?\s*(-?\d+)/;
+const ENTRY = /^\s*•\s*\+?\s*([-−–]?\d+)/;
 const signed = n => (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n);
 
 Hooks.on("renderChatMessage", (_message, html) => {
   const root = html[0] ?? html;
+  // A bane is written "+-2" or "+ -1d6": show it as a plain "-2" / "-1d6".
+  // The true minus sign (U+2212) is as wide as "+", so the numbers of boons and banes line up.
+  const tidy = text => text.replace(/\+\s*[-−]/g, "−");
+  for (const el of root.querySelectorAll(".dice-formula")) {
+    if (el.children.length === 0 && /\+\s*[-−]/.test(el.textContent)) el.textContent = tidy(el.textContent);
+  }
+  for (const body of root.querySelectorAll(".description .body")) {
+    for (const node of body.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE && /•\s*\+?\s*[-−–]/.test(node.textContent)) {
+        // The en dash is as wide as "+" in the chat font (the true minus is 0.65px wider and pushes the digit off).
+        node.textContent = node.textContent.replace(/•(\s*)\+?\s*[-−–]/g, "•$1–");
+      }
+    }
+  }
   for (const body of root.querySelectorAll(".description .body")) {
     if (body.querySelector(".cs-boba-chip")) continue;
     let boons = 0, banes = 0, heading = null;
@@ -14,7 +28,7 @@ Hooks.on("renderChatMessage", (_message, html) => {
       if (node.nodeType !== Node.TEXT_NODE) continue;
       const match = node.textContent.match(ENTRY);
       if (match) {
-        const n = Number(match[1]);
+        const n = Number(match[1].replace(/[−–]/, "-"));
         if (n > 0) boons += n; else banes -= n;
       } else if (!heading && node.textContent.trim()) heading = node;
     }
