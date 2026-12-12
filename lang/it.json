@@ -1,4 +1,5 @@
 {
+  "DL.DialogInput": "Aggiunto a mano",
   "DL.WealthCoinsCP": "Rame",
   "DL.WealthCoinsGC": "Oro",
   "DL.WealthCoinsSS": "Argento",
@@ -263,8 +264,7 @@
   "CLUSTERSOMNIA.Zones.GmOverride": "Spostato comunque (GM).",
   "CLUSTERSOMNIA.Zones.SideAlly": "Alleato (clic per renderlo nemico)",
   "CLUSTERSOMNIA.Zones.SideEnemy": "Nemico (clic per renderlo alleato)",
-  "CLUSTERSOMNIA.Zones.FlankName": "Affiancamento",
-  "CLUSTERSOMNIA.Zones.SurroundName": "Accerchiamento",
+  "CLUSTERSOMNIA.Zones.FlankName": "Affiancamento",  "CLUSTERSOMNIA.Zones.SurroundName": "Accerchiamento",
   "CLUSTERSOMNIA.Zones.SurroundOn": "Accerchia il nemico puntato",
   "CLUSTERSOMNIA.Zones.SurroundOff": "Smetti di accerchiare",
   "CLUSTERSOMNIA.Zones.CantNoTarget": "Punta prima un nemico.",

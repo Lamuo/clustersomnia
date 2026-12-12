@@ -384,9 +384,42 @@ Hooks.once("ready", () => {
     const token = this.token ?? this.getActiveTokens()[0]?.document;
     const linked = token?.getFlag(MODULE_ID, SURROUND_FLAG);
     const target = game.user.targets.first();
-    if (linked && target?.document.id === linked && managed(this, "surround").length) {
-      args[0] = (Number(args[0]) || 0) + 1;
+    const surround = managed(this, "surround")[0];
+    const note = { user: Number(args[0]) || 0, surround: null };
+    if (linked && target?.document.id === linked && surround) {
+      args[0] = note.user + 1;
+      note.surround = surround.name;
     }
+    // The system posts the card after the call returns (not awaited), so the note stays until the card takes it.
+    attackNote = note;
+    clearTimeout(attackNoteTimer);
+    attackNoteTimer = setTimeout(() => { if (attackNote === note) attackNote = null; }, 5000);
     return original.call(this, item, ...args);
   };
+});
+
+// What the attack being rolled owes to the module, so its chat card can name it. The system lists only boons and
+// shows any boon given to the roll as "Dialog Input"; the surround boon goes in that way, so the card renames it.
+// The flank bonus (a plain modifier) is deliberately not listed.
+let attackNote = null;
+let attackNoteTimer = null;
+
+Hooks.on("preCreateChatMessage", message => {
+  const note = attackNote;
+  if (!note?.surround) return;
+  let html = message.content;
+  if (typeof html !== "string") return;
+  const escape = Handlebars.Utils.escapeExpression;
+  const row = (value, label) => `&nbsp;&nbsp;&nbsp;&nbsp;• ${value} <i>(${escape(label)})</i><br>`;
+
+  if (note.surround) {
+    const input = game.i18n.localize("DL.DialogInput");
+    const pattern = new RegExp(`(?:&nbsp;)*• [^<]*<i>\\(${input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)</i><br ?/?>`);
+    if (!pattern.test(html)) return;
+    // The user's own input stays as it was; the surround boon is its own line.
+    const own = note.user ? row(note.user > 0 ? `+${note.user}` : note.user, input) : "";
+    html = html.replace(pattern, () => own + row("+1", note.surround));
+  }
+  message.updateSource({ content: html });
+  attackNote = null;
 });
