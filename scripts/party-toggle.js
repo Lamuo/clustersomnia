@@ -56,6 +56,7 @@ Hooks.on("renderSceneControls", (app, html) => {
   if (!list) return;
 
   for (const toggle of TOGGLES) {
+    if (toggle.gm && !game.user.isGM) continue;
     const button = document.createElement("li");
     button.classList.add("scene-control", toggle.id);
     button.setAttribute("role", "button");

@@ -493,3 +493,145 @@
   outline: 1px dashed #e06a5a;
   outline-offset: -1px;
 }
+
+/* -------------------------------------------- */
+/*  Zone card and map tooltip                    */
+/*  (scripts/zone-summary.js)                    */
+/* -------------------------------------------- */
+
+/* The card: the zone's own colour is its one accent, a thick edge. */
+.zc {
+  --zc: #9ca3af;
+  min-width: 230px;
+  max-width: 330px;
+  padding: 8px 10px 9px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #f1ede6;
+  background: rgb(18 16 22 / 0.97);
+  border-left: 5px solid var(--zc);
+  border-radius: 0 6px 6px 0;
+  color-scheme: dark;
+}
+
+.zc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.zc-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.zc-seats {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #c9c3cf;
+}
+
+.zc-seats.full {
+  color: #fca5a5;
+}
+
+.zc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zc-row,
+.zc-aura {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 3px 0;
+}
+
+.zc-row > i {
+  flex: none;
+  width: 16px;
+  margin-top: 3px;
+  text-align: center;
+  color: #b9b2bf;
+}
+
+.zc-row.up > i { color: #86efac; }
+.zc-row.down > i { color: #fca5a5; }
+
+.zc-aura img {
+  flex: none;
+  margin-top: 1px;
+  border: none;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.zc-aura em {
+  font-style: normal;
+  font-size: 12px;
+  color: #b9b2bf;
+}
+
+.zc-fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  margin-top: 2px;
+}
+
+.zc-chip {
+  padding: 0 5px;
+  font-size: 12px;
+  border-radius: 3px;
+  background: #26222b;
+}
+
+.zc-chip.up b { color: #86efac; }
+.zc-chip.down b { color: #fca5a5; }
+
+.zc-none,
+.zc-links,
+.zc-side {
+  margin: 4px 0 0;
+}
+
+.zc-none {
+  color: #b9b2bf;
+}
+
+.zc-links {
+  color: #c9c3cf;
+}
+
+.zc-links i {
+  width: 16px;
+  margin-right: 2px;
+  text-align: center;
+}
+
+.zc-inside {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid #38333c;
+}
+
+.zc-inside .zc-side { margin: 2px 0 0; }
+.zc-side b { margin-right: 3px; }
+.zc-side.ally b { color: #7dd3fc; }
+.zc-side.enemy b { color: #fca5a5; }
+.zc-side small { color: #b9b2bf; }
+
+/* The tooltip on the map: it never takes the pointer. */
+#clustersomnia-zonetip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+}

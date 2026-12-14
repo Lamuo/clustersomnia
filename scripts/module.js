@@ -15,6 +15,8 @@ import "./party-toggle.js";
 import "./weapon-size-damage.js";
 import "./zones.js";
 import "./zone-overlay.js";
+import "./zone-summary.js";
+import "./zone-move.js";
 import "./zone-looks.js";
 import "./zone-free-attacks.js";
 import "./zone-area-app.js";

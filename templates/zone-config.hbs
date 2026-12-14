@@ -63,9 +63,12 @@
     <span>{{localize "CLUSTERSOMNIA.Zones.Auras"}}</span>
     <a class="cs-zone-gear" data-zact="library" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LibraryOpen'}}"><i class="fas fa-gear"></i></a>
   </h3>
-  <ul class="cs-zone-list">
-    {{#each auras}}
-    <li class="cs-zone-aura{{#if this.missing}} missing{{/if}}" data-id="{{this.id}}" data-who="{{this.who}}">
+  {{#if auraRows.length}}
+  {{#if showAuraSearch}}<input type="search" class="cs-zone-search" data-zsearch placeholder="{{localize 'CLUSTERSOMNIA.Zones.AuraSearch'}}">{{/if}}
+  <ul class="cs-zone-auras">
+    {{#each auraRows}}
+    <li class="cs-zone-aura{{#if this.on}} on{{/if}}{{#if this.missing}} missing{{/if}}" data-id="{{this.id}}" data-who="{{this.who}}" data-name="{{this.name}}"
+        data-zact="toggle" role="switch" aria-checked="{{this.on}}" tabindex="0">
       <img src="{{this.img}}" alt="">
       <div class="cs-zone-aura-text">
         <span class="cs-zone-aura-name">{{this.name}}</span>
@@ -74,24 +77,14 @@
           {{#each this.effects}}<span class="cs-fx {{this.tone}}"><b>{{this.value}}</b> {{this.label}}</span>{{/each}}
         </span>
       </div>
-      <a class="cs-zone-remove" data-zact="remove" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.RemoveAura'}}"><i class="fas fa-xmark"></i></a>
+      <span class="cs-zone-switch" aria-hidden="true"></span>
     </li>
-    {{else}}
-    <li class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.NoAurasInZone"}}</li>
     {{/each}}
   </ul>
-  {{#if available.length}}
-  <div class="cs-zone-add">
-    <select name="addPreset">
-      {{#each available}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
-    </select>
-    <button type="button" data-zact="add"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.AddAura"}}</button>
-  </div>
-  {{else if hasLibrary}}
-  <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.AllAurasUsed"}}</p>
   {{else}}
   <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.LibraryEmptyForZone"}}</p>
   {{/if}}
+  <button type="button" class="cs-zone-new" data-zact="library"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.CreateAura"}}</button>
 
   </section>
 

@@ -1948,8 +1948,43 @@
 .cs-zone-aura-fx { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 0.85em; }
 .cs-zone-aura-who { opacity: 0.6; }
 
-.cs-zone-add { display: flex; gap: 8px; }
-.cs-zone-add select { flex: 1; min-width: 0; }
+/* The auras of a zone: the whole library as switches, the ones in the zone lit with their own colour edge. */
+.cs-zone-auras { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cs-zone-embed .cs-zone-auras { margin: 6px 0 0; padding: 0; }
+.cs-zone-auras > li { margin: 0; }
+/* The cog sits on the title's line, a little smaller, and ends where the switches end. */
+.cs-zone-embed .cs-zone-gear { display: inline-flex; align-items: center; align-self: center; padding: 0 8px 3px 4px; font-size: 15px; line-height: 1; }
+.cs-zone-embed .cs-zone-aura { cursor: pointer; opacity: 0.62; border-left-color: color-mix(in srgb, var(--edge) 35%, transparent); transition: opacity 0.12s; }
+.cs-zone-embed .cs-zone-aura:hover { opacity: 0.9; }
+.cs-zone-embed .cs-zone-aura.on { opacity: 1; border-left-color: var(--edge); background: rgba(255, 255, 255, 0.09); }
+.cs-zone-embed .cs-zone-aura:focus-visible { outline: 2px solid var(--cs-any, #f1ede6); outline-offset: 1px; }
+.cs-zone-embed .cs-zone-aura[hidden] { display: none; }
+.cs-zone-switch {
+  position: relative;
+  flex: 0 0 34px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.12s;
+}
+.cs-zone-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f1ede6;
+  transition: transform 0.12s;
+}
+.cs-zone-aura.on .cs-zone-switch { background: var(--edge); }
+.cs-zone-aura.on .cs-zone-switch::after { transform: translateX(16px); }
+.cs-zone-search { width: 100%; margin-bottom: 6px; }
+.cs-zone-embed .cs-zone-new { width: auto; margin-top: 8px; padding: 0 14px; height: 32px; align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-zone-embed .cs-zone-aura, .cs-zone-switch, .cs-zone-switch::after { transition: none; }
+}
 
 /* Look of a zone / an aura: a picture under the tokens and an animation over them (look-fields.hbs) */
 .cs-look { display: flex; flex-direction: column; gap: 10px; }
@@ -2131,3 +2166,6 @@
 .cs-top-zone section.tab,
 .cs-top-zone footer.form-footer { display: none !important; }
 .cs-zone-embed .cs-zone-footer { position: sticky; bottom: 0; padding-top: 8px; background: var(--color-cool-5, rgba(20, 20, 24, 0.92)); }
+
+/* A symbol the font lacks (a star in a name) comes from a taller fallback font and stretches its line: it adds no height. */
+.cs-glyph { line-height: 0; }

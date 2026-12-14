@@ -44,6 +44,14 @@ class ZoneForm {
     if (this.root !== root) {
       this.root = root;
       root.addEventListener("click", event => this.#click(event));
+      // An aura row is a switch: Space and Enter flip it like a click.
+      root.addEventListener("keydown", event => {
+        const row = event.target.closest?.(".cs-zone-aura[data-zact]");
+        if (row && (event.key === " " || event.key === "Enter")) {
+          event.preventDefault();
+          this.#onToggleAura(row);
+        }
+      });
     }
     await this.render();
   }
@@ -68,12 +76,17 @@ class ZoneForm {
     }));
     const library = libraryOf();
     const byId = new Map(library.map(preset => [preset.id, preset]));
-    const auras = this.draft.auras.map(id => {
-      const preset = byId.get(id);
-      return preset
-        ? { id, name: preset.name, img: preset.img, who: preset.who, effects: preset.effects.map(describeEffect), missing: false }
-        : { id, name: t("MissingAura"), img: DEFAULT_ICON, who: "all", effects: [], missing: true };
+    // The whole library, in its own order (so rows never jump under the pointer), each one on or off for this zone;
+    // an aura the library no longer has but the zone still lists stays as a row that can be switched off.
+    const rowOf = preset => ({
+      id: preset.id, name: preset.name, img: preset.img, who: preset.who,
+      effects: preset.effects.map(describeEffect), on: this.draft.auras.includes(preset.id), missing: false
     });
+    const auraRows = [
+      ...library.map(rowOf),
+      ...this.draft.auras.filter(id => !byId.has(id)).map(id => (
+        { id, name: t("MissingAura"), img: DEFAULT_ICON, who: "all", effects: [], on: true, missing: true }))
+    ];
     const colors = zoneColors(this.region, this.draft);
     const css = value => `#${value.toString(16).padStart(6, "0")}`;
     const terrainId = this.draft.terrain;
@@ -100,9 +113,8 @@ class ZoneForm {
         line: this.draft.paint.line,
         width: this.draft.paint.width
       },
-      auras,
-      available: library.filter(preset => !this.draft.auras.includes(preset.id)).map(preset => ({ id: preset.id, name: preset.name })),
-      hasLibrary: library.length > 0,
+      auraRows,
+      showAuraSearch: auraRows.length > 8,
       lookLayers: lookLayers(this.draft.look),
       others
     };
@@ -122,6 +134,12 @@ class ZoneForm {
         this.render();
       });
     }
+
+    const search = root.querySelector("[data-zsearch]");
+    search?.addEventListener("input", () => {
+      const text = search.value.trim().toLowerCase();
+      for (const row of root.querySelectorAll(".cs-zone-aura")) row.hidden = !!text && !row.dataset.name.toLowerCase().includes(text);
+    });
 
     const paint = this.draft.paint;
     const color = root.querySelector('[data-paint="color"]');
@@ -161,8 +179,7 @@ class ZoneForm {
     if (!target || !this.root.contains(target)) return;
     switch (target.dataset.zact) {
       case "tab": return this.#onTab(target);
-      case "add": return this.#onAddAura();
-      case "remove": return this.#onRemoveAura(target);
+      case "toggle": return this.#onToggleAura(target);
       case "library": return AuraLibraryApp.open();
       case "save": return this.#onSave();
       case "cancel": return this.#onCancel();
@@ -179,18 +196,13 @@ class ZoneForm {
     for (const panel of this.root.querySelectorAll(".cs-zone-tab")) panel.hidden = panel.dataset.tab !== this.tab;
   }
 
-  #onAddAura() {
-    this.#collect();
-    const id = this.root.querySelector('[name="addPreset"]')?.value;
-    if (id && !this.draft.auras.includes(id)) this.draft.auras.push(id);
-    this.render();
-  }
-
-  #onRemoveAura(target) {
-    this.#collect();
-    const id = target.closest("[data-id]")?.dataset.id;
-    this.draft.auras = this.draft.auras.filter(aura => aura !== id);
-    this.render();
+  /** An aura row is a switch: it flips in place (no redraw, so the list and the pointer stay where they are). */
+  #onToggleAura(row) {
+    const id = row.dataset.id;
+    const on = !this.draft.auras.includes(id);
+    this.draft.auras = on ? [...this.draft.auras, id] : this.draft.auras.filter(aura => aura !== id);
+    row.classList.toggle("on", on);
+    row.setAttribute("aria-checked", String(on));
   }
 
   async #onSave() {
