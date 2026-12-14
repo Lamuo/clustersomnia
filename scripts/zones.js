@@ -151,11 +151,74 @@ function surroundCheck(members, member, target) {
 /*  Reconciling the owned effects                */
 /* -------------------------------------------- */
 
+/** Wraps symbols outside the text font (stars, arrows) so their fallback font cannot make the line taller. */
+const calmGlyphs = html => html.replace(/[←-⯿\u{1f300}-\u{1faff}]+/gu, '<span class="cs-glyph">$&</span>');
+
+// The same on the actor sheet's lists, where a name like "Accerchiamento: Black ★ Star" made its row taller.
+Hooks.on("renderActorSheet", (_sheet, html) => {
+  const root = html[0] ?? html;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hits = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (/[←-⯿]/.test(node.textContent) && !node.parentElement.closest("input, textarea, select, .cs-glyph")) hits.push(node);
+  }
+  for (const node of hits) {
+    const span = document.createElement("span");
+    span.innerHTML = calmGlyphs(Handlebars.Utils.escapeExpression(node.textContent));
+    node.replaceWith(...span.childNodes);
+  }
+});
+
 const isActiveGM = () => game.users.activeGM?.isSelf === true;
 
 const managed = (actor, kind) => actor.effects.filter(effect => effect.getFlag(MODULE_ID, AUTO_FLAG) === kind);
 
 const signature = changes => JSON.stringify(changes.map(c => [c.key, c.mode, String(c.value)]));
+
+/**
+ * Flanking and surrounding live in the talents themselves (their own transferred effects, which the sheet lists with the
+ * other talent effects and cannot delete): the module only switches them on and off. The talent's effects are adopted by
+ * the flag `auto` (+ `step` for flanking); missing ones are created on the talent.
+ * `state`: flank = how many allies (0-FLANK_MAX), surround = the target's name or null.
+ */
+async function settleTalentEffects(talent, kind, state) {
+  if (!talent) return;
+  const base = { sourceType: "talent", specialDuration: "None", notDeletable: true };
+  const flagsOf = extra => ({ ...base, [MODULE_ID]: { [AUTO_FLAG]: kind, ...extra } });
+  const mine = talent.effects.filter(effect => effect.getFlag(MODULE_ID, AUTO_FLAG) === kind);
+  const creates = [];
+  const updates = [];
+
+  if (kind === "flank") {
+    for (let step = 1; step <= FLANK_MAX; step++) {
+      const effect = mine.find(e => e.getFlag(MODULE_ID, "step") === step)
+        ?? talent.effects.find(e => !e.getFlag(MODULE_ID, AUTO_FLAG)
+          && e.changes.some(c => c.key === FLANK_KEY && String(c.value) === String(step)));
+      const disabled = step !== state;
+      if (!effect) {
+        creates.push({
+          name: `${t("FlankName")} +${step}`, img: talent.img, transfer: true, disabled, flags: flagsOf({ step }),
+          changes: [{ key: FLANK_KEY, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(step) }]
+        });
+      } else if (effect.disabled !== disabled || effect.getFlag(MODULE_ID, AUTO_FLAG) !== kind) {
+        updates.push({ _id: effect.id, disabled, [`flags.${MODULE_ID}`]: { [AUTO_FLAG]: kind, step } });
+      }
+    }
+  } else {
+    // The boon is added to the roll against the linked enemy only, so the effect carries no change of its own.
+    const effect = mine[0] ?? talent.effects.find(e => e.transfer) ?? talent.effects.contents[0];
+    const name = state ? `${t("SurroundName")}: ${state}` : t("SurroundName");
+    const disabled = !state;
+    if (!effect) {
+      creates.push({ name, img: talent.img, transfer: true, disabled, flags: flagsOf({}), changes: [] });
+    } else if (effect.name !== name || effect.disabled !== disabled || effect.changes.length
+      || effect.getFlag(MODULE_ID, AUTO_FLAG) !== kind) {
+      updates.push({ _id: effect.id, name, disabled, changes: [], [`flags.${MODULE_ID}`]: { [AUTO_FLAG]: kind } });
+    }
+  }
+  if (creates.length) await talent.createEmbeddedDocuments("ActiveEffect", creates);
+  if (updates.length) await talent.updateEmbeddedDocuments("ActiveEffect", updates);
+}
 
 /**
  * Makes the actor hold exactly the module's effects in `wanted` (Map: kind -> {name, img, origin, changes}) and no other
@@ -212,36 +275,25 @@ async function reconcile() {
     const member = members.get(token.id);
     const wanted = new Map();
 
-    // Flanking
-    if (member && hasTalent(actor, FLANK_TALENT)) {
-      const count = Math.min(alliesSharing(members, member).length, FLANK_MAX);
-      if (count > 0) {
-        const talent = talentOf(actor, FLANK_TALENT);
-        wanted.set("flank", {
-          name: `${t("FlankName")} +${count}`,
-          img: talent?.img,
-          origin: talent?.uuid,
-          changes: [{ key: FLANK_KEY, mode: CONST.ACTIVE_EFFECT_MODES.ADD, value: String(count) }]
-        });
-      }
+    // Flanking: the talent's own +1 / +2 effect is switched on (see settleTalentEffects)
+    const flankTalent = talentOf(actor, FLANK_TALENT);
+    if (flankTalent) {
+      const count = member ? Math.min(alliesSharing(members, member).length, FLANK_MAX) : 0;
+      await settleTalentEffects(flankTalent, "flank", count);
     }
 
     // Surrounding: the link lives on the token; a broken one is removed (the GM is the only writer).
+    let surroundName = null;
     const targetId = token.getFlag(MODULE_ID, SURROUND_FLAG);
     if (targetId) {
       const target = members.get(targetId);
       if (member && target && !surroundCheck(members, member, target)) {
-        const talent = talentOf(actor, SURROUND_TALENT);
-        wanted.set("surround", {
-          name: `${t("SurroundName")}: ${target.token.name}`,
-          img: talent?.img,
-          origin: talent?.uuid,
-          changes: []
-        });
+        surroundName = target.token.name;
       } else {
         await token.unsetFlag(MODULE_ID, SURROUND_FLAG);
       }
     }
+    await settleTalentEffects(talentOf(actor, SURROUND_TALENT), "surround", surroundName);
 
     // The ground and the darkness of the zones it stands in: they touch everyone, whatever the side
     if (member) {
@@ -325,7 +377,7 @@ Hooks.once("ready", () => {
   // The talent used to carry two hand-switched effects with the same key: left on, they would add to the automatic one.
   if (!isActiveGM()) return;
   const doubled = game.actors.filter(actor => talentOf(actor, FLANK_TALENT)?.effects.some(effect =>
-    !effect.disabled && effect.changes.some(change => change.key === FLANK_KEY)));
+    !effect.disabled && !effect.getFlag(MODULE_ID, AUTO_FLAG) && effect.changes.some(change => change.key === FLANK_KEY)));
   if (doubled.length) {
     ui.notifications.warn(game.i18n.format("CLUSTERSOMNIA.Zones.DoubledFlank", { names: doubled.map(a => a.name).join(", ") }));
   }
@@ -336,9 +388,8 @@ Hooks.once("ready", () => {
 /* -------------------------------------------- */
 
 /** Sets (or clears, with no target) the surround link of a token toward the targeted token. */
-async function toggleSurround(token) {
+async function toggleSurround(token, target = game.user.targets.first()) {
   const current = token.document.getFlag(MODULE_ID, SURROUND_FLAG);
-  const target = game.user.targets.first();
 
   // No target, or the same one again: drop the link.
   if (current && (!target || target.document.id === current)) {
@@ -347,10 +398,40 @@ async function toggleSurround(token) {
     return;
   }
   const { members } = snapshot();
-  const reason = surroundCheck(members, members.get(token.document.id), target && members.get(target.document.id));
-  if (reason) return ui.notifications.warn(t(`Cant${reason}`));
+  const me = members.get(token.document.id);
+  const them = target && members.get(target.document.id);
+  // Say what is actually missing, with names: a bare "target an enemy" hid a missing fight or a wrong side.
+  const names = { name: token.name, target: target?.name ?? "" };
+  let reason;
+  if (!target) reason = "NoTarget";
+  else if (!members.size) reason = "NoFight";
+  else if (!me) reason = "SelfNotInFight";
+  else if (!them) reason = "TargetNotInFight";
+  else reason = surroundCheck(members, me, them);
+  if (reason) return ui.notifications.warn(game.i18n.format(`CLUSTERSOMNIA.Zones.Cant${reason}`, names));
   await token.document.setFlag(MODULE_ID, SURROUND_FLAG, target.document.id);
   requestReconcileEverywhere();
+}
+
+/**
+ * For macros and windows: makes `token` surround `target` (both Token placeables), or drops the link with no target.
+ * The surrounded enemy also becomes the user's target, because the boon only applies to attacks on it.
+ * Returns true when the link was set.
+ */
+export async function setSurround(token, target = null) {
+  if (!target) {
+    if (token.document.getFlag(MODULE_ID, SURROUND_FLAG)) await toggleSurround(token, null);
+    return false;
+  }
+  // Moving to another target is a set, so a link to the same one is not toggled off.
+  if (token.document.getFlag(MODULE_ID, SURROUND_FLAG) === target.document.id) {
+    target.setTarget(true, { releaseOthers: true });
+    return true;
+  }
+  await toggleSurround(token, target);
+  const ok = token.document.getFlag(MODULE_ID, SURROUND_FLAG) === target.document.id;
+  if (ok) target.setTarget(true, { releaseOthers: true });
+  return ok;
 }
 
 // The GM's client does the effect work; a player's change reaches it through the token update hook, so nothing to do.
@@ -364,8 +445,15 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   const button = document.createElement("div");
   button.classList.add("control-icon", "clustersomnia-surround-hud-button");
   if (active) button.classList.add("active");
-  button.dataset.tooltip = t(active ? "SurroundOff" : "SurroundOn");
-  button.innerHTML = `<i class="fas fa-bullseye"></i>`;
+  // Name who it acts on, mirroring toggleSurround: the link is dropped with no target or the same one, else it moves.
+  const linkedId = token.document.getFlag(MODULE_ID, SURROUND_FLAG);
+  const aimed = game.user.targets.first();
+  const dropping = active && (!aimed || aimed.document.id === linkedId);
+  const who = dropping ? canvas.scene.tokens.get(linkedId)?.name : aimed?.name;
+  button.dataset.tooltip = dropping
+    ? (who ? game.i18n.format("CLUSTERSOMNIA.Zones.SurroundOffNamed", { name: who }) : t("SurroundOff"))
+    : (who ? game.i18n.format("CLUSTERSOMNIA.Zones.SurroundOnNamed", { name: who }) : t("SurroundOn"));
+  button.innerHTML = `<i class="fas fa-arrows-to-circle"></i>`;
   button.addEventListener("click", async () => {
     await toggleSurround(token);
     hud.render();
@@ -384,7 +472,8 @@ Hooks.once("ready", () => {
     const token = this.token ?? this.getActiveTokens()[0]?.document;
     const linked = token?.getFlag(MODULE_ID, SURROUND_FLAG);
     const target = game.user.targets.first();
-    const surround = managed(this, "surround")[0];
+    const surround = talentOf(this, SURROUND_TALENT)?.effects
+      .find(e => !e.disabled && e.getFlag(MODULE_ID, AUTO_FLAG) === "surround");
     const note = { user: Number(args[0]) || 0, surround: null };
     if (linked && target?.document.id === linked && surround) {
       args[0] = note.user + 1;
@@ -410,7 +499,7 @@ Hooks.on("preCreateChatMessage", message => {
   let html = message.content;
   if (typeof html !== "string") return;
   const escape = Handlebars.Utils.escapeExpression;
-  const row = (value, label) => `&nbsp;&nbsp;&nbsp;&nbsp;• ${value} <i>(${escape(label)})</i><br>`;
+  const row = (value, label) => `&nbsp;&nbsp;&nbsp;&nbsp;• ${value} <i>(${calmGlyphs(escape(label))})</i><br>`;
 
   if (note.surround) {
     const input = game.i18n.localize("DL.DialogInput");

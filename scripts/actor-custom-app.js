@@ -261,5 +261,6 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   button.dataset.tooltip = game.i18n.localize("CLUSTERSOMNIA.Tracker");
   button.innerHTML = `<i class="fas fa-wand-magic-sparkles"></i>`;
   button.addEventListener("click", () => ActorCustomApp.open(actor));
-  (root.querySelector(".col.right") ?? root.querySelector(".col.left"))?.appendChild(button);
+  // Left column, under the cog: it keeps the two columns at five buttons each.
+  (root.querySelector(".col.left") ?? root.querySelector(".col.right"))?.appendChild(button);
 });
