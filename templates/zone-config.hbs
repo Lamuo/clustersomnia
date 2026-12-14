@@ -1,7 +1,7 @@
 <div class="cs-zone-config">
   <nav class="cs-zone-tabs" role="tablist">
     {{#each tabList}}
-    <button type="button" role="tab" data-action="zoneTab" data-tab="{{this.id}}" class="{{#if this.active}}active{{/if}}" aria-selected="{{this.active}}">{{localize this.label}}</button>
+    <button type="button" role="tab" data-zact="tab" data-tab="{{this.id}}" class="{{#if this.active}}active{{/if}}" aria-selected="{{this.active}}">{{localize this.label}}</button>
     {{/each}}
   </nav>
 
@@ -61,7 +61,7 @@
   <section class="cs-zone-tab" data-tab="auras"{{#unless tabs.auras}} hidden{{/unless}}>
   <h3 class="cs-zone-h">
     <span>{{localize "CLUSTERSOMNIA.Zones.Auras"}}</span>
-    <a class="cs-zone-gear" data-action="openLibrary" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LibraryOpen'}}"><i class="fas fa-gear"></i></a>
+    <a class="cs-zone-gear" data-zact="library" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.LibraryOpen'}}"><i class="fas fa-gear"></i></a>
   </h3>
   <ul class="cs-zone-list">
     {{#each auras}}
@@ -74,7 +74,7 @@
           {{#each this.effects}}<span class="cs-fx {{this.tone}}"><b>{{this.value}}</b> {{this.label}}</span>{{/each}}
         </span>
       </div>
-      <a class="cs-zone-remove" data-action="removeAura" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.RemoveAura'}}"><i class="fas fa-xmark"></i></a>
+      <a class="cs-zone-remove" data-zact="remove" data-tooltip="{{localize 'CLUSTERSOMNIA.Zones.RemoveAura'}}"><i class="fas fa-xmark"></i></a>
     </li>
     {{else}}
     <li class="cs-zone-empty">{{localize "CLUSTERSOMNIA.Zones.NoAurasInZone"}}</li>
@@ -85,7 +85,7 @@
     <select name="addPreset">
       {{#each available}}<option value="{{this.id}}">{{this.name}}</option>{{/each}}
     </select>
-    <button type="button" data-action="addAura"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.AddAura"}}</button>
+    <button type="button" data-zact="add"><i class="fas fa-plus"></i> {{localize "CLUSTERSOMNIA.Zones.AddAura"}}</button>
   </div>
   {{else if hasLibrary}}
   <p class="cs-zone-hint">{{localize "CLUSTERSOMNIA.Zones.AllAurasUsed"}}</p>
@@ -122,7 +122,7 @@
   </section>
 
   <footer class="cs-zone-footer">
-    <button type="button" data-action="save">{{localize "CLUSTERSOMNIA.Save"}}</button>
-    <button type="button" data-action="cancel">{{localize "CLUSTERSOMNIA.Cancel"}}</button>
+    <button type="button" data-zact="save">{{localize "CLUSTERSOMNIA.Save"}}</button>
+    <button type="button" data-zact="cancel">{{localize "CLUSTERSOMNIA.Cancel"}}</button>
   </footer>
 </div>
