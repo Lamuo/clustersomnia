@@ -18,6 +18,7 @@ import "./zone-overlay.js";
 import "./zone-looks.js";
 import "./zone-free-attacks.js";
 import "./zone-area-app.js";
+import "./item-area.js";
 import "./zone-config-app.js";
 import "./zone-drag.js";
 import "./damage-types.js";
@@ -41,6 +42,7 @@ import "./alsa-armor.js";
 import "./actor-custom-app.js";
 import "./attribute-pick.js";
 import "./token-specializations.js";
+import "./range-check.js";
 
 const FLAG_NAMESPACE = "clustersomnia";
 const LEGACY_FLAG_NAMESPACE = "my-tracker";

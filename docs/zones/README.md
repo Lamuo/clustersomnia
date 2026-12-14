@@ -31,7 +31,7 @@ I giocatori non scrivono effetti: cambiano solo il flag sul proprio token e il G
 
 ## Impostazioni di una zona
 
-Si aprono in quattro modi: il pulsante a scacchiera in ogni riga della **legenda Regioni** (accanto a quello nativo di configurazione), quello nella colonna **Regioni** della barra a sinistra (con una regione selezionata), quello nell'intestazione della finestra nativa della Regione, o da codice con `ZoneConfigApp.open(region)`. La finestra ha quattro schede (Generale: limite e collegamenti; Terreno e visibilità; Aure; Aspetto della zona). Tutti i pannelli restano nella pagina (nascosti), quindi un solo form salva tutto. L'azione delle schede si chiama `zoneTab`, perché `tab` è già un'azione di ApplicationV2. Codice: `scripts/zone-config-app.js`; dati in `scripts/zone-data.js`, flag `clustersomnia.zone` della regione: `{ limit, auras, links, look, terrain, difficult, obscure, paint }`.
+Non c'è una finestra a parte: le impostazioni stanno nella finestra nativa della Regione, che ha due schede in alto, **Regione** (le sue Identità, Forme e Comportamenti, invariate) e **Zona** (le quattro sotto-schede: Generale con limite e collegamenti; Terreno e visibilità; Aure; Aspetto della zona, con Salva e Annulla propri, senza chiudere la Regione). La finestra si apre larga 560 px. Si aprono già sulla scheda Zona dal pulsante a scacchiera in ogni riga della **legenda Regioni** (accanto a quello nativo di configurazione), da quello nella colonna **Regioni** della barra a sinistra (con una regione selezionata), o da codice con `openZoneSettings(region)`; se la finestra della Regione è già aperta, viene portata davanti e messa su quella scheda. Tutti i pannelli restano nella pagina (nascosti), quindi un solo form salva tutto. Il modulo è la classe `ZoneForm`; i suoi pulsanti usano `data-zact`, non `data-action`, perché nella finestra della Regione i `data-action` appartengono a Foundry, e i suoi campi puntano a un form inesistente (`form="cs-zone-detached"`) così il form della Regione non li invia come campi sconosciuti. Codice: `scripts/zone-config-app.js`; dati in `scripts/zone-data.js`, flag `clustersomnia.zone` della regione: `{ limit, auras, links, look, terrain, difficult, obscure, paint }`.
 
 ### Aure e libreria delle aure
 
@@ -138,20 +138,46 @@ Regolamento: uscire da una zona senza ritirarsi innesca attacchi gratuiti da **1
 
 Niente tiro se: il token non è nel combattimento, ha lo stato **Ritirarsi** (si può mettere dall'HUD del token per Ritirata o Disingaggio), nella zona lasciata non ci sono avversari in grado di agire, o l'impostazione del mondo "Attacchi gratuiti all'uscita dalle zone" è spenta. Non distingue un'uscita volontaria da uno spostamento forzato: in quel caso si cancella la carta. Codice: `scripts/zone-free-attacks.js`.
 
+### Distanza, aree e "Scegli bersagli" (armi, incantesimi, talenti)
+
+`scripts/item-area.js` aggiunge alla scheda di armi, incantesimi e talenti due blocchi di chip, come le opzioni di cura: **Distanza**, da sola (serve anche a una pistola o a un colpo singolo), e **Area** (forma, misura, impatto, aree, chi colpisce). Negli incantesimi la distanza sta sotto "Bersaglio" e l'area sotto il testo "Area"; nelle armi stanno prima di "Mani", nei talenti sotto "Usi". La sezione "Measured Template" del sistema è nascosta: forma e misura si scelgono nel blocco Area e finiscono negli stessi campi del sistema (`activatedEffect.target`), così i dati del compendio restano validi.
+
+| Riga | Flag | Valori | Significato |
+|---|---|---|---|
+| Forma | `activatedEffect.target.type` | Cubo, Sfera, Cilindro, Cono, Linea | la forma dell'area; il chip acceso si spegne con un clic; cerchio vale cilindro, emisfero sfera, quadrato cubo |
+| Misura (m) | `activatedEffect.target.value` | numero | raggio, lato o lunghezza secondo la forma |
+| Distanza | `rangeZones` | Corta (0), Media (fino a 1), Lunga (fino a 3), Estrema (senza limite, salvata come 99) | quanto lontano da chi usa può **originare** il colpo o l'area, in zone; **una sola scelta** (il chip acceso si spegne con un clic); vuoto = la sua zona |
+| Impatto | `areaReach` | come la distanza | quanto lontano dall'**origine** può arrivare l'area (Corta = la sola zona di origine); una sola scelta; vuoto = Corta |
+| Aree (zone) | `areaZones` | numero da 1 | fino a quante zone copre in una volta (l'origine conta come la prima, se è stata scelta); il sorteggio può partire con un numero qualsiasi di zone da una al massimo; campo numerico come la misura; vuoto = una |
+| Colpisce | `areaWho` | Tutti, Alleati, Nemici, Tutti + lanciatore | chi può essere colpito; predefinito Tutti, che lascia fuori chi usa l'oggetto (nessun flag); "Tutti + lanciatore" include anche lui |
+
+Una meteora Lunga, con impatto Medio e 3 aree, cade al massimo a 3 zone da chi la lancia e colpisce al massimo 3 zone, nessuna a più di 1 zona da dove è caduta. Un attacco a distanza ha solo la Distanza: parte da lontano e, senza area, nessuno viene sorteggiato.
+
+**Controllo di portata.** Quando si usa un'arma, un incantesimo o un talento che ha la Distanza impostata (e nessuna area) contro un bersaglio, il modulo conta le zone tra chi lo usa e il primo bersaglio. Se sono più della distanza (Corta 0, Media 1, Lunga 3), compare un avviso, per esempio "Nemico B1 è fuori portata: a 1 zona, Pistola ha distanza Corta (la zona stessa)"; se nessuna catena di collegamenti unisce le due zone, lo dice. Non blocca il tiro. Estrema non ha limite. Gli oggetti senza Distanza non sono controllati: per le armi da mischia basta impostare Corta (stessa zona).
+
+In chat la card mostra i blocchi "Area d'effetto", "Distanza", "Impatto" e "Aree colpite" (quelli impostati). **Scegli bersagli** (`scripts/pick-targets.js`) compare solo con un'area impostata (aree, impatto o chi colpisce) e prende il posto del pulsante "Piazza template"; con la sola distanza la card è solo informativa e il pulsante del sistema resta. La finestra:
+
+1. chi usa l'oggetto è il token della card (o il primo token del suo attore nella scena); le distanze in zone si contano sui collegamenti tra zone (`linkGraph`) a partire dalle zone in cui sta;
+2. la finestra mostra ciò che conta (cosa colpisce l'oggetto, quante creature, chi) e fa scegliere distanza, impatto e numero di aree tra le opzioni dell'oggetto; le zone si **cliccano sulla mappa** (con una distanza oltre la zona di chi lancia il primo clic è l'**origine**, segnata da una stella, che conta come prima zona dell'area; le altre devono stare entro l'impatto da essa; con Corta l'origine è la sua zona e non si sceglie) (`scripts/zone-picker.js`): quelle scegliibili si illuminano in ambra con un leggero pulsare, le scelte si riempiono e portano il numero d'ordine (clic per toglierle, o la X nella finestra), le altre si scuriscono e, passandoci sopra, un'etichetta dice in breve perché non vanno bene (fuori portata, nessun collegamento, già scelte tutte); mentre si sceglie il clic sinistro sulla mappa non seleziona né sposta token, e chiudere la finestra termina la scelta;
+3. **un solo sorteggio** sceglie chi è colpito tra tutte le creature delle zone scelte (i morti sono esclusi, e anche chi usa l'oggetto salvo "Tutti + lanciatore"; "Alleati" e "Nemici" restringono la rosa). Come si sceglie dipende dall'impostazione del mondo "Effetti ad area: come si scelgono i colpiti" (alleati e nemici sono quelli di chi usa l'oggetto; dentro un gruppo ogni creatura ha la stessa probabilità; se un gruppo finisce, il resto viene dall'altro): **Casuale** (predefinita) per ogni bersaglio tira prima se è alleato o nemico e poi chi; **Nemici in priorità** 2 nemici, poi alleato, nemico, alleato… (con 5 bersagli: N N A N A); **Metà nemici** metà dei bersagli per difetto sono nemici, gli altri tirano prima il gruppo e poi chi. Con 5 bersagli su 4 alleati e 4 nemici: Nemici in priorità dà sempre 3 nemici e 2 alleati, Metà nemici almeno 2 nemici;
+4. quanti ne colpisce lo dà la forma del template misurato dell'oggetto (`areaMax`, modalità attiva); senza template, tutti;
+5. i colpiti diventano i bersagli di chi ha cliccato e una card dice chi è stato colpito e chi risparmiato.
+
+Forma e misura vengono dal blocco Area (le 242 magie del compendio le hanno già compilate); la mappa non le usa. Cerchio conta come cilindro, emisfero come sfera, quadrato come cubo; la linea non ha larghezza nel template, quindi in classica vale 1 creatura (larghezza 1). Gli helper `rangeZonesOf`, `areaZonesOf`, `areaWhoOf` sono esportati per il futuro selettore delle zone candidate.
+
 ### Effetto ad area
 
 Il pulsante a forma di scoppio nella colonna **Regioni** della barra a sinistra (solo GM) apre `scripts/zone-area-app.js`. Regolamento: il numero di creature colpite in una zona dipende dalla forma.
 
-| Forma | Colpiti al massimo |
-|---|---|
-| Cono | lunghezza in metri − 1 (minimo 1) |
-| Cilindro | raggio in metri |
-| Linea | larghezza in metri − 1 (minimo 1) |
-| Sfera | raggio in metri |
-| Tutta la zona | tutti |
+L'impostazione del mondo **Effetti ad area: creature colpite** (`zoneAreaMode`) sceglie come si contano.
 
-Si sceglie la zona (di default quella del token selezionato), la forma e la misura. Con un token selezionato si può limitare a **solo avversari** o **solo alleati** di quel token (il token stesso resta fuori). Se i bersagli sono più del massimo, **"Sorteggia i bersagli"** ne estrae a caso quanti servono, li imposta come **bersagli del GM** e, se la casella è accesa, scrive in chat chi è stato colpito e chi risparmiato. I morti sono esclusi.
+| Forma | Classica (predefinita) | Calcolata |
+|---|---|---|
+| Sfera | raggio | raggio |
+| Cilindro | raggio (l'altezza non conta nelle zone) | raggio |
+| Cubo | il doppio del lato | il doppio del lato |
+| Cono | lunghezza − 1 | due terzi della lunghezza |
+| Linea | larghezza − 1 | un terzo della lunghezza |
+| Tutta la zona | tutti | tutti |
 
-Per sviluppatori: Foundry lega i callback di trascinamento quando disegna il token, quindi le funzioni `_onDragLeftMove` / `_onDragLeftDrop` / `_onDragLeftCancel` / `_onDragEnd` si avvolgono nell'hook `setup`, prima del disegno della scena (dopo non valgono per i token già sulla scena).
-
-> Il flag si scrive sempre per intero con `setFlag`, non con `==zone`: se lo spazio dei flag del modulo non esiste ancora, Foundry salva quella chiave alla lettera.
+La classica è il regolamento (con il cubo, che il regolamento ufficiale non prevede), minimo 1 e nessun tetto. La calcolata arrotonda sempre per difetto, ha minimo 1 e nessun tetto: è tarata sul rango delle magie ad area del compendio contro creature (potenza = creature × danno ed effetti, per gittata, durata, affidabilità e limiti) perché nessuna forma sia molto più forte delle altre. La misura della linea nella finestra è la larghezza in classica e la lunghezza in calcolata. Codice: `areaMax` in `scripts/zone-area-app.js`.

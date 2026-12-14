@@ -1,0 +1,71 @@
+<div class="cs-pick">
+  <header class="cs-pick-head">
+    <img src="{{itemImg}}" alt="">
+    <div>
+      <b>{{itemName}}</b>
+      {{#unless noCaster}}<span>{{casterName}} · {{shapeLine}} · {{who}}</span>{{/unless}}
+    </div>
+  </header>
+
+  {{#if noCaster}}
+  <p class="cs-zone-empty">{{localize "CLUSTERSOMNIA.PickTargets.NoCaster"}}</p>
+  {{else}}
+  <div class="cs-pick-opts">
+    {{#if showDistance}}
+    <div class="cs-pick-row">
+      <span>{{localize "CLUSTERSOMNIA.PickTargets.RowDistance"}}</span>
+      <div class="cs-ho-chips" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.ItemArea.Distance'}}">
+        {{#each distances}}<button type="button" class="cs-ho-chip" role="radio" aria-checked="{{this.on}}" data-action="distance" data-value="{{this.value}}" title="{{this.tip}}" {{#if ../fixedDistance}}disabled{{/if}}>{{this.label}}</button>{{/each}}
+      </div>
+    </div>
+    {{/if}}
+    {{#if showReach}}
+    <div class="cs-pick-row">
+      <span>{{localize "CLUSTERSOMNIA.PickTargets.RowReach"}}</span>
+      <div class="cs-ho-chips" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.ItemArea.Reach'}}">
+        {{#each reaches}}<button type="button" class="cs-ho-chip" role="radio" aria-checked="{{this.on}}" data-action="reach" data-value="{{this.value}}" title="{{this.tip}}" {{#if ../fixedReach}}disabled{{/if}}>{{this.label}}</button>{{/each}}
+      </div>
+    </div>
+    {{/if}}
+    <div class="cs-pick-row">
+      <span>{{localize "CLUSTERSOMNIA.PickTargets.RowAreas"}}</span>
+      <div class="cs-ho-chips" role="radiogroup" aria-label="{{localize 'CLUSTERSOMNIA.ItemArea.Area'}}">
+        {{#each counts}}<button type="button" class="cs-ho-chip" role="radio" aria-checked="{{this.on}}" data-action="count" data-value="{{this.value}}" {{#if ../fixedCount}}disabled{{/if}}>{{this.label}}</button>{{/each}}
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-pick-progress" aria-live="polite">
+    <span class="cs-pick-pips" aria-hidden="true">{{#each pips}}<i class="{{#if this.on}}on{{/if}}"></i>{{/each}}</span>
+    <b>{{progress}}</b>
+    <span class="cs-pick-hint">{{hint}}</span>
+  </div>
+
+  {{#if picked.length}}
+  <ul class="cs-pick-picked">
+    {{#each picked}}
+    <li><button type="button" data-action="drop" data-zone="{{this.id}}" data-tooltip="{{localize 'CLUSTERSOMNIA.PickTargets.ClickDrop'}}"><em>{{this.n}}</em><span>{{this.name}}</span><small>{{this.inside}}</small><i class="fa-solid fa-xmark"></i></button></li>
+    {{/each}}
+  </ul>
+  {{/if}}
+
+  <div class="cs-pick-result" title="{{maxText}}">
+    <span class="cs-pick-preview">{{preview}}</span>
+    {{#if tokens.length}}
+    <ul class="cs-area-tokens cs-pick-tokens">
+      {{#each tokens}}
+      <li class="cs-area-token {{this.side}}{{#if this.hit}} hit{{/if}}{{#if this.spared}} spared{{/if}}" data-tooltip="{{this.name}}">
+        <img src="{{this.img}}" alt="{{this.name}}">
+      </li>
+      {{/each}}
+    </ul>
+    {{else if empty}}
+    <span class="cs-pick-none">{{localize "CLUSTERSOMNIA.PickTargets.Empty"}}</span>
+    {{/if}}
+  </div>
+
+  <footer class="cs-zone-footer">
+    <button type="button" data-action="run" {{#unless ready}}disabled{{/unless}}><i class="fas fa-dice"></i> {{localize "CLUSTERSOMNIA.PickTargets.Run"}}</button>
+  </footer>
+  {{/if}}
+</div>

@@ -56,16 +56,22 @@ function section(token, region, roll, possible, chosen) {
   const from = count && possible.length > count
     ? `<p class="cs-free-from">${t("FreeFrom", { total: possible.length, names: escape(possible.map(other => other.name).join(", ")) })}</p>`
     : "";
+  const outcome = count === 1 ? t("FreeCount_one") : count ? t("FreeCount", { count }) : t("FreeNone");
   return `
-    <section class="cs-free-zone">
-      <h4>${t("FreeLeaves", { name: escape(token.name), zone: escape(region.name) })}</h4>
-      <div class="cs-free-line">
-        <span class="cs-free-roll"><b>${count}</b><i>1d3−1</i></span>
-        <span class="cs-free-count">${count === 1 ? t("FreeCount_one") : count ? t("FreeCount", { count }) : t("FreeNone")}</span>
+    <div class="result">
+      <div class="box">
+        <div class="valuetext">1d3−1</div>
+        <div class="boxborder"><div class="value">${count}</div></div>
       </div>
-      ${who ? `<ul class="cs-free-who">${who}</ul>` : ""}
-      ${from}
-    </section>`;
+    </div>
+    <div class="description">
+      <div class="header">${t("FreeLeaves", { name: escape(token.name), zone: escape(region.name) })}</div>
+      <div class="body">
+        <div>${outcome}</div>
+        ${who ? `<ul class="cs-free-who">${who}</ul>` : ""}
+        ${from}
+      </div>
+    </div>`;
 }
 
 Hooks.on("updateToken", async (doc, _change, options, userId) => {
@@ -95,10 +101,15 @@ Hooks.on("updateToken", async (doc, _change, options, userId) => {
     sound: CONFIG.sounds.dice,
     flags: { [MODULE_ID]: { freeAttacks: true } },
     content: `
-      <div class="cs-free-card">
-        <header><i class="fas fa-person-running"></i> ${t("FreeTitle")}</header>
+      <section class="character-details"><div class="demonlord cs-zone-chat" data-token-id="${doc.id}">
+        <header class="card-header">
+          <div class="token-img"><img class="profile-img" src="${portrait(doc)}" title="${escape(doc.name)}" height="40" width="40"></div>
+          <div class="attackbox">
+            <div class="header">${t("FreeTitle")}</div>
+            <div class="headertext">${escape(doc.name)}</div>
+          </div>
+        </header>
         ${sections.join("")}
-        <footer>${t("FreeNote")}</footer>
-      </div>`
+      </div></section>`
   });
 });

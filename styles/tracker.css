@@ -1698,8 +1698,8 @@
 /* ---- Healing buttons picked on the sheet (scripts/healing-options.js) ----
    A row of five switches, right-aligned like the other controls. On a narrow sheet the whole group drops under the label
    instead of squeezing: the row wraps, the chips never do. */
-.cs-ho-row { height: auto; min-height: 22px; flex-wrap: wrap; align-items: center; row-gap: 4px; }
-.cs-ho-row > b { font-weight: 400; opacity: 0.75; padding-left: 18px; }
+.cs-ho-row, .cs-ia-row { height: auto; min-height: 22px; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.cs-ho-row > b, .cs-ia-row > b { font-weight: 400; opacity: 0.75; padding-left: 18px; }
 .cs-ho-chips { display: flex; flex-wrap: nowrap; gap: 4px; margin-left: auto; min-width: 0; }
 .cs-ho-chip {
   flex: 0 0 auto; box-sizing: border-box; width: auto; min-width: 38px; height: 22px; margin: 0; padding: 0 8px;
@@ -1707,9 +1707,13 @@
   font: inherit; font-size: 12px; color: inherit; cursor: pointer;
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px;
 }
-.cs-ho-chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+/* The hover tint is only for chips that are off: on a lit one it would grey it out while the pointer is still on it. */
+.cs-ho-chip:hover:not(:disabled):not([aria-checked="true"]) { background: rgba(255, 255, 255, 0.14); }
+.cs-ho-chip[aria-checked="true"]:hover:not(:disabled) { filter: brightness(1.08); }
 .cs-ho-chip:focus-visible { outline: 2px solid #e8a93a; outline-offset: 1px; }
-.cs-ho-chip[aria-checked="true"] { background: #e8a93a; border-color: #e8a93a; color: #1b1308; font-weight: 700; }
+/* Also on hover: Foundry's own `.application button:hover` paints every button red and would win over a lit chip. */
+.cs-ho-chip[aria-checked="true"],
+.cs-ho-chip[aria-checked="true"]:hover:not(:disabled) { background: #e8a93a; border-color: #e8a93a; color: #1b1308; font-weight: 700; }
 .cs-ho-chip:disabled { cursor: default; opacity: 0.7; }
 .demonlord .cs-roll-healing { cursor: pointer; }
 
@@ -1797,7 +1801,8 @@
 
 /* Aura library and the auras of a zone (aura-library-app.js, zone-config-app.js) */
 .cs-aura-library-app,
-.cs-zone-config-app,
+.cs-zone-embed,
+.cs-pick-app,
 .cs-area-app {
   --cs-ember: #f2c46b;
   --cs-violet: #a78bfa;
@@ -2001,7 +2006,7 @@
 .cs-paint-line .cs-zone-check { min-width: 9.5em; }
 
 /* Area effect (zone-area-app.js) */
-.cs-area { display: flex; flex-direction: column; gap: 10px; }
+.cs-area, .cs-pick { display: flex; flex-direction: column; gap: 10px; }
 .cs-area-shapes { display: flex; flex-wrap: wrap; gap: 6px; }
 .cs-area-shape { position: relative; margin: 0; cursor: pointer; }
 .cs-area-shape input { position: absolute; opacity: 0; pointer-events: none; }
@@ -2023,20 +2028,11 @@
 .cs-area-token.spared { opacity: 0.35; filter: grayscale(0.7); }
 
 /* Chat cards: free attacks and area effects */
-.cs-free-card { border-left: 4px solid #f2c46b; padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 6px; }
-.cs-free-card header { font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.cs-free-zone { display: flex; flex-direction: column; gap: 4px; }
-.cs-free-zone h4 { margin: 0; font-size: 1em; border: 0; }
-.cs-free-line { display: flex; align-items: center; gap: 10px; }
-.cs-free-roll { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.2em; }
-.cs-free-roll b { font: 700 30px/1 "Modesto Condensed", "Signika", sans-serif; }
-.cs-free-roll i { font-size: 0.7em; opacity: 0.65; font-style: normal; }
-.cs-free-count { font-weight: 600; }
-.cs-free-who { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.cs-free-who li { display: flex; align-items: center; gap: 5px; }
-.cs-free-who img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 0; }
-.cs-free-who.spared { opacity: 0.55; }
-.cs-free-from, .cs-free-card footer { margin: 0; font-size: 0.85em; opacity: 0.7; }
+.demonlord.cs-zone-chat .cs-free-who { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.demonlord.cs-zone-chat .cs-free-who li { display: flex; align-items: center; gap: 5px; }
+.demonlord.cs-zone-chat .cs-free-who img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 0; }
+.demonlord.cs-zone-chat .body.spared { opacity: 0.55; }
+.demonlord.cs-zone-chat .cs-free-from { margin: 4px 0 0; font-size: 0.85em; opacity: 0.7; }
 
 /* Zone window tabs: only the underline marks the tab, never a box (Foundry draws one on button:focus / :hover) */
 .cs-zone-config .cs-zone-tabs { display: flex; gap: 2px; margin: 0 0 12px; border-bottom: 1px solid rgba(255,255,255,.14); }
@@ -2050,3 +2046,88 @@
 .cs-zone-tab[hidden] { display: none; }
 .cs-zone-tab[data-tab="ground"] > .cs-zone-h:first-child,
 .cs-zone-tab[data-tab="look"] > .cs-zone-h:first-child { display: none; }
+
+/* Distance and area block on item cards (item-area.js) */
+
+/* "Choose targets" (pick-targets.js): the button on item cards, and the window */
+/* The description's text starts with a paragraph that has its own top margin, so it sat further from its heading than
+   the other blocks (Area, Special...) do. */
+.demonlord .description > .body > p:first-child { margin-top: 0; }
+.demonlord .cs-pick-targets { cursor: pointer; }
+.demonlord .cs-pick-targets .header { display: flex; align-items: center; gap: 6px; }
+.cs-ia-block { display: flex; flex-direction: column; gap: 2px; }
+/* The measure takes the system's own number box (as "Castings"), at the right end of its row. */
+.cs-ia-block .cs-ia-row input.cs-ia-size { margin: 0 4px 0 auto; flex: 0 0 auto; width: 56px; height: 20px; padding: 0 4px; box-sizing: border-box; text-align: center; }
+.cs-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.cs-pick-picked { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.cs-pick-picked button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px 0 4px; border-radius: 13px; border: 1px solid var(--cs-ember); background: rgba(242, 196, 107, 0.14); cursor: pointer; font-size: 0.9em; }
+.cs-pick-picked button:hover { background: rgba(242, 196, 107, 0.28); }
+.cs-pick-picked button:focus-visible { outline: 2px solid var(--cs-ember); outline-offset: 2px; }
+.cs-pick-picked em { font-style: normal; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; background: var(--cs-ember); color: #0b0f17; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85em; }
+.cs-pick-picked small { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.cs-pick-picked i { opacity: 0.55; font-size: 0.8em; }
+
+/* The note that follows the pointer over the zones (zone-picker.js) */
+.cs-zone-tip { position: fixed; z-index: 10000; pointer-events: none; max-width: 260px; display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: 7px; background: rgba(11, 15, 23, 0.94); border: 1px solid rgba(255, 255, 255, 0.16); color: #f1f5f9; font-size: 13px; line-height: 1.3; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+.cs-zone-tip[hidden] { display: none; }
+.cs-zone-tip b { font-weight: 700; }
+.cs-zone-tip span { opacity: 0.85; }
+.cs-zone-tip.ok { border-color: #f2c46b; }
+.cs-zone-tip.selected { border-color: #fff3c9; }
+.cs-zone-tip.blocked { border-color: #f87171; }
+.cs-zone-tip.blocked span { color: #fecaca; opacity: 1; }
+
+/* "Choose targets", compact (pick-targets.js) */
+.cs-pick-app .cs-pick { gap: 8px; }
+.cs-pick-head { display: flex; align-items: center; gap: 9px; }
+.cs-pick-head img { width: 30px; height: 30px; border-radius: 5px; object-fit: cover; border: 1px solid var(--cs-edge); flex: none; }
+.cs-pick-head div { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.cs-pick-head b { font-size: 1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-pick-head span { opacity: 0.65; font-size: 0.8em; }
+.cs-pick-opts { display: flex; flex-direction: column; gap: 5px; }
+.cs-pick-row > span { font-size: 0.85em; opacity: 0.8; }
+.cs-pick-progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cs-pick-progress b { font-weight: 600; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.cs-pick-pips { display: inline-flex; gap: 4px; }
+.cs-pick-pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--cs-ember); box-sizing: border-box; transition: background 0.18s; }
+.cs-pick-pips i.on { background: var(--cs-ember); }
+.cs-pick-hint { font-size: 0.8em; opacity: 0.65; margin-left: auto; }
+.cs-pick-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; padding: 3px 8px; border: 1px solid var(--cs-edge); border-radius: 6px; background: rgba(0, 0, 0, 0.16); }
+.cs-pick-preview { font-size: 0.88em; font-weight: 600; }
+.cs-pick-none { font-size: 0.8em; opacity: 0.7; }
+.cs-pick-tokens { gap: 3px; justify-content: flex-end; }
+.cs-pick-tokens .cs-area-token { width: 24px; height: 24px; border-width: 1.5px; }
+.cs-pick-tokens .cs-area-token.hit { box-shadow: 0 0 0 2px var(--cs-ember); }
+.cs-pick-app .cs-zone-footer button { height: 28px; }
+.cs-ho-chip[role="radio"]:disabled[aria-checked="true"] { opacity: 1; }
+/* Foundry's own list rules (margins, padding, bottom space on items) are stronger than a bare class */
+.cs-pick-app ul.cs-pick-picked { margin: 0; padding: 0; gap: 4px; }
+.cs-pick-app ul.cs-pick-picked li { margin: 0; padding: 0; }
+.cs-pick-app ul.cs-pick-tokens { margin: 0; padding: 0; }
+.cs-pick-app ul.cs-pick-tokens li { margin: 0; padding: 0; }
+
+
+/* the zone settings in Foundry's Region window: two top tabs (Region, Zone), each with its own tabs below */
+.cs-top-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.cs-top-tabs button,
+.cs-top-tabs button:hover,
+.cs-top-tabs button:focus,
+.cs-top-tabs button:active {
+  flex: 1; width: auto; height: auto; margin: 0; padding: 7px 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;
+  box-shadow: none; outline: none; color: inherit; font: inherit; font-weight: 600; line-height: 1.2;
+  opacity: 0.65; cursor: pointer;
+}
+.cs-top-tabs button:hover { opacity: 0.95; background: rgba(255, 255, 255, 0.1); }
+.cs-top-tabs button.active,
+.cs-top-tabs button.active:hover {
+  opacity: 1; background: rgba(242, 196, 107, 0.16); border-color: #f2c46b;
+}
+.cs-zone-embed { display: none; overflow-y: auto; padding: 2px 2px 0; }
+.cs-top-zone .cs-zone-embed { display: block; flex: 1 1 auto; min-height: 0; }
+.cs-top-zone nav.tabs:not(.cs-top-tabs),
+.cs-top-zone section.tab,
+.cs-top-zone footer.form-footer { display: none !important; }
+.cs-zone-embed .cs-zone-footer { position: sticky; bottom: 0; padding-top: 8px; background: var(--color-cool-5, rgba(20, 20, 24, 0.92)); }

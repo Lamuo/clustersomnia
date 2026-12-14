@@ -1,32 +1,111 @@
 import { sideOfToken } from "./zones.js";
+import { areaModeOf, drawModeOf } from "./zone-data.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
-const SHAPES = ["cone", "cylinder", "line", "sphere", "all"];
+const SHAPES = ["cone", "cylinder", "line", "sphere", "cube", "all"];
 const WHO = ["all", "enemy", "ally"];
 
 const t = (key, data) => (data ? game.i18n.format(`CLUSTERSOMNIA.Zones.${key}`, data) : game.i18n.localize(`CLUSTERSOMNIA.Zones.${key}`));
 const escape = value => Handlebars.Utils.escapeExpression(value);
 
 /**
- * How many creatures of a zone an area effect hits (rulebook, section 7): a cone, its length in metres − 1; a cylinder,
- * its radius; a line, its width − 1; a sphere, its radius; the whole zone, all of them. At least 1 (except "all").
+ * How many creatures of a zone an area effect hits (rulebook, section 7), by the world setting `zoneAreaMode`.
+ *
+ * "classic" (default) is the rulebook: a sphere or a cylinder, its radius; a line, its width − 1; a cone, its length − 1;
+ * a cube, twice its side. At least 1, no ceiling.
+ *
+ * "calculated" is tuned by spell rank against the compendium's creature-targeting spells, rounded down: a sphere or a
+ * cylinder, its radius; a cube, twice its side; a cone, two thirds of its length; a line, a third of its
+ * length. At least 1, no ceiling.
+ *
+ * In both, the whole zone ("all") hits everyone. The size of a line is its width in "classic" and its length in "calculated".
  */
-export function areaMax(shape, size) {
+export function areaMax(shape, size, mode = areaModeOf()) {
   const metres = Math.max(1, Math.floor(Number(size)) || 1);
-  if (shape === "cone" || shape === "line") return Math.max(1, metres - 1);
-  if (shape === "cylinder" || shape === "sphere") return metres;
-  return Infinity;
+  if (shape === "all") return Infinity;
+  if (mode === "calculated") {
+    const count = shape === "cube" ? metres * 2
+      : shape === "cone" ? Math.floor(metres * 2 / 3)
+      : shape === "line" ? Math.floor(metres / 3)
+      : metres;
+    return Math.max(1, count);
+  }
+  const count = shape === "cube" ? metres * 2
+    : shape === "cone" || shape === "line" ? metres - 1
+    : metres;
+  return Math.max(1, count);
 }
 
-/** `count` of `list` at random, without repeats. */
-function sample(list, count) {
+/** `count` of `list` at random, without repeats, each creature with the same chance. */
+export function sample(list, count) {
   const pool = [...list];
   const out = [];
   while (out.length < count && pool.length) {
     out.push(pool.splice(Math.floor(CONFIG.Dice.randomUniform() * pool.length), 1)[0]);
   }
   return out;
+}
+
+/**
+ * Who an area hits, `count` at most, among `candidates`, by the world setting `zoneDrawMode`. Allies are the creatures on
+ * the side of the user (`mine`), enemies the others; within a side every creature has the same chance. When a side runs
+ * out, the rest come from the other. A pick is always "a side, then a creature of that side":
+ *   random       every pick rolls its side (even odds while both sides have someone), then the creature
+ *   enemyFirst   2 enemies, then ally, enemy, ally... (5 picks: E E A E A)
+ *   halfEnemies  half the picks (rounded down) are enemies, the rest roll their side like "random"
+ * With no known side, a plain draw over everybody.
+ */
+export function drawTargets(candidates, count, mine, mode = drawModeOf()) {
+  if (!mine) return sample(candidates, count);
+  const pools = {
+    enemy: candidates.filter(token => sideOfToken(token) !== mine),
+    ally: candidates.filter(token => sideOfToken(token) === mine)
+  };
+  const other = kind => (kind === "enemy" ? "ally" : "enemy");
+  const roll = () => CONFIG.Dice.randomUniform();
+  const coin = () => (pools.enemy.length && pools.ally.length ? (roll() < 0.5 ? "enemy" : "ally") : pools.enemy.length ? "enemy" : "ally");
+  const planned = index => {
+    if (mode === "enemyFirst") return index < 2 || (index - 2) % 2 === 1 ? "enemy" : "ally";
+    if (mode === "halfEnemies") return index < Math.floor(count / 2) ? "enemy" : null;
+    return null;
+  };
+  const out = [];
+  for (let index = 0; index < Math.min(count, candidates.length); index++) {
+    let kind = planned(index) ?? coin();
+    if (!pools[kind].length) kind = other(kind);
+    out.push(pools[kind].splice(Math.floor(roll() * pools[kind].length), 1)[0]);
+  }
+  return out;
+}
+
+const imageOf = token => token.texture?.src || token.actor?.img || "icons/svg/mystery-man.svg";
+
+/**
+ * The chat card of an area effect, in the system's own card markup: the header of an attack card (picture, what was
+ * used, where), then a "Hit" and a "Spared" block listing the creatures. `title` is what was used (an item, a shape),
+ * `where` the zones it covered, `img` its picture.
+ */
+export function postAreaCard({ title, where, img = "icons/svg/explosion.svg", hit, candidates }) {
+  const spared = candidates.filter(token => !hit.includes(token));
+  const list = tokens => `<ul class="cs-free-who">${tokens.map(token => `<li><img src="${escape(imageOf(token))}" alt=""><span>${escape(token.name)}</span></li>`).join("")}</ul>`;
+  const block = (label, tokens, cls = "") => (tokens.length
+    ? `<div class="description"><div class="header">${label}:</div><div class="body${cls}">${list(tokens)}</div></div>` : "");
+  return ChatMessage.create({
+    content: `
+      <section class="character-details"><div class="demonlord cs-zone-chat">
+        <header class="card-header">
+          <div class="token-img"><img class="profile-img" src="${escape(img)}" height="40" width="40"></div>
+          <div class="attackbox">
+            <div class="header">${t("AreaTitle")}</div>
+            <div class="headertext">${escape(title)}</div>
+          </div>
+        </header>
+        ${where ? `<div class="description"><div class="header">${t("AreaZone")}:</div><div class="body">${escape(where)}</div></div>` : ""}
+        ${hit.length ? block(t("AreaOf", { hit: hit.length, count: candidates.length }), hit) : `<div class="description"><div class="header">${t("AreaOf", { hit: 0, count: candidates.length })}</div></div>`}
+        ${block(t("AreaSpared"), spared, " spared")}
+      </div></section>`
+  });
 }
 
 /**
@@ -97,7 +176,7 @@ export class ZoneAreaApp extends HandlebarsApplicationMixin(ApplicationV2) {
       zones: scene.regions.map(zone => ({ id: zone.id, name: zone.name, selected: zone.id === state.regionId })),
       shapes: SHAPES.map(id => ({ id, label: `CLUSTERSOMNIA.Zones.Shape_${id}`, checked: id === state.shape })),
       sized: !all,
-      sizeLabel: `CLUSTERSOMNIA.Zones.AreaSize_${state.shape}`,
+      sizeLabel: `CLUSTERSOMNIA.Zones.AreaSize_${state.shape}${state.shape === "line" && areaModeOf() === "classic" ? "_classic" : ""}`,
       size: state.size,
       hasReference: !!reference,
       whos: WHO.map(id => ({ id, label: `CLUSTERSOMNIA.Zones.AreaWho_${id}`, checked: id === state.who })),
@@ -149,33 +228,16 @@ export class ZoneAreaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!candidates.length) return ui.notifications.warn(t("AreaEmpty"));
 
     const max = areaMax(state.shape, state.size);
-    const hit = max === Infinity ? candidates : sample(candidates, max);
+    const reference = this.#reference;
+    const hit = max === Infinity ? candidates : drawTargets(candidates, max, reference ? sideOfToken(reference) : null);
     state.hit = hit.map(token => token.id);
 
     game.user.updateTokenTargets(state.hit);
     game.user.broadcastActivity({ targets: state.hit });
 
     if (state.chat) {
-      const spared = candidates.filter(token => !state.hit.includes(token.id));
-      const list = tokens => tokens.map(token =>
-        `<li><img src="${escape(token.texture?.src || token.actor?.img || "icons/svg/mystery-man.svg")}" alt=""><span>${escape(token.name)}</span></li>`).join("");
-      await ChatMessage.create({
-        content: `
-          <div class="cs-free-card cs-area-card">
-            <header><i class="fas fa-burst"></i> ${t("AreaHeading", { shape: escape(t(`Shape_${state.shape}`)), zone: escape(region.name) })}</header>
-            <section class="cs-free-zone">
-              <div class="cs-free-line">
-                <span class="cs-free-roll"><b>${hit.length}</b></span>
-                <span class="cs-free-count">${t("AreaOf", { hit: hit.length, count: candidates.length })}</span>
-              </div>
-              <p class="cs-free-from">${t("AreaHit")}</p>
-              <ul class="cs-free-who">${list(hit)}</ul>
-              ${spared.length ? `<p class="cs-free-from">${t("AreaSpared")}</p><ul class="cs-free-who spared">${list(spared)}</ul>` : ""}
-            </section>
-          </div>`
-      });
+      await postAreaCard({ title: t(`Shape_${state.shape}`), where: region.name, hit, candidates });
     }
-    ui.notifications.info(t("AreaDone", { names: hit.map(token => token.name).join(", ") }));
     this.render();
   }
 }

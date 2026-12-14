@@ -19,6 +19,10 @@
 export const MODULE_ID = "clustersomnia";
 export const LIBRARY_SETTING = "zoneAuras";
 export const FREE_ATTACKS_SETTING = "zoneFreeAttacks";
+export const AREA_MODE_SETTING = "zoneAreaMode";
+export const AREA_MODES = ["classic", "calculated"];
+export const DRAW_MODE_SETTING = "zoneDrawMode";
+export const DRAW_MODES = ["random", "enemyFirst", "halfEnemies"];
 
 export const AURA_WHO = ["all", "ally", "enemy"];
 export const DEFAULT_ICON = "icons/svg/aura.svg";
@@ -33,7 +37,45 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true
   });
+  game.settings.register(MODULE_ID, AREA_MODE_SETTING, {
+    name: "CLUSTERSOMNIA.Zones.AreaModeSetting",
+    hint: "CLUSTERSOMNIA.Zones.AreaModeHint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      classic: "CLUSTERSOMNIA.Zones.AreaMode_classic",
+      calculated: "CLUSTERSOMNIA.Zones.AreaMode_calculated"
+    },
+    default: "classic",
+    onChange: () => foundry.applications.instances.get("clustersomnia-area")?.render()
+  });
+  game.settings.register(MODULE_ID, DRAW_MODE_SETTING, {
+    name: "CLUSTERSOMNIA.Zones.DrawModeSetting",
+    hint: "CLUSTERSOMNIA.Zones.DrawModeHint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      random: "CLUSTERSOMNIA.Zones.DrawMode_random",
+      enemyFirst: "CLUSTERSOMNIA.Zones.DrawMode_enemyFirst",
+      halfEnemies: "CLUSTERSOMNIA.Zones.DrawMode_halfEnemies"
+    },
+    default: "random"
+  });
 });
+
+/** How an area picks who it hits among the creatures of its zones (world setting). */
+export const drawModeOf = () => {
+  const mode = game.settings.get(MODULE_ID, DRAW_MODE_SETTING);
+  return DRAW_MODES.includes(mode) ? mode : "random";
+};
+
+/** How many creatures an area hits: the "classic" rulebook counts or the rank-tuned "calculated" ones (world setting). */
+export const areaModeOf = () => {
+  const mode = game.settings.get(MODULE_ID, AREA_MODE_SETTING);
+  return AREA_MODES.includes(mode) ? mode : "classic";
+};
 
 /** Is the free-attack roll on leaving a zone switched on (world setting)? */
 export const freeAttacksOn = () => game.settings.get(MODULE_ID, FREE_ATTACKS_SETTING);
@@ -305,6 +347,22 @@ export function linkGraph(scene) {
     add(b.id, a.id);
   }
   return graph;
+}
+
+/** Graph distance, in links, from the zones `startIds` to every zone that can be reached: Map(regionId -> steps). */
+export function zoneDistances(scene, startIds) {
+  const graph = linkGraph(scene);
+  const steps = new Map(startIds.map(id => [id, 0]));
+  const queue = [...startIds];
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i];
+    for (const next of graph.get(id) ?? []) {
+      if (steps.has(next)) continue;
+      steps.set(next, steps.get(id) + 1);
+      queue.push(next);
+    }
+  }
+  return steps;
 }
 
 /**
