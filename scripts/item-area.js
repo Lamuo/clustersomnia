@@ -110,18 +110,24 @@ function infoMarkup(item) {
   const reach = areaReachOf(item);
   const who = areaWhoOf(item);
   const block = (title, body, tip = "") =>
-    `<div class="roll20 cs-ia-block-chat"${tip ? ` title="${esc(tip)}"` : ""}><div class="header">${esc(title)}</div><div class="body">${esc(body)}</div></div>`;
+    `<div class="roll20 cs-ia-block-chat"${tip ? ` title="${esc(tip)}"` : ""}><div class="header">${esc(title)}</div><div class="body">${body}</div></div>`;
+  // "Short (the zone itself)": the name and, beside it, what it comes to in zones.
+  const named = value => `${esc(distanceName(value))} (${esc(distanceTip(value).toLowerCase())})`;
+  const line = (label, value) => `<div><b>${esc(label)}:</b> ${value}</div>`;
   let out = "";
-  if (info) {
-    const tip = `${shapeName(info.shape)} · ${t("PillShapeTip", { count: info.count, mode: game.i18n.localize(`CLUSTERSOMNIA.Zones.AreaMode_${info.mode}`) })}`;
-    const body = t("ChatAreaBody", { size: info.size, count: info.count }) + (who !== "all" ? ` · ${t(`Who_${who}`)}` : "");
-    out += block(t("ChatArea"), body, tip);
-  } else if (who !== "all") {
-    out += block(t("ChatArea"), t(`Who_${who}`));
+  // Distance first: the origin point (how far from the user), then how far from the origin the area reaches.
+  if (range.length || reach.length) {
+    out += block(t("ChatDistance"), line(t("ChatOrigin"), named(range[0] ?? 0)) + (reach.length || area.length || info ? line(t("ChatFromOrigin"), named(reach[0] ?? 0)) : ""));
   }
-  if (range.length) out += block(t("ChatDistance"), range.map(distanceName).join("/"));
-  if (reach.length) out += block(t("ChatReach"), reach.map(distanceName).join("/"));
-  if (area.length) out += block(t("ChatZones"), area.join("/"));
+  // Area of effect: the measure and creatures, how many zones, who.
+  const parts = [];
+  if (info) parts.push(t("ChatAreaBody", { size: info.size, count: info.count }));
+  if (area.length) parts.push(t(area[0] === 1 ? "ChatAreaZone" : "ChatAreaZones", { n: area[0] }));
+  if (who !== "all") parts.push(t(`Who_${who}`));
+  if (parts.length) {
+    const tip = info ? `${shapeName(info.shape)} · ${t("PillShapeTip", { count: info.count, mode: game.i18n.localize(`CLUSTERSOMNIA.Zones.AreaMode_${info.mode}`) })}` : "";
+    out += block(t("ChatArea"), esc(parts.join(" · ")), tip);
+  }
   return out;
 }
 

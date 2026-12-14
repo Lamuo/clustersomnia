@@ -178,3 +178,11 @@ Operational notes:
 - **Close Foundry (or at least the world) before running either script**, and reload the world after a compile. Both directions open the LevelDB store; `extract` is logically read-only but still triggers LevelDB log recovery, so it rewrites `.log`/`MANIFEST-*` files and dirties `packs/` in git even when no data changed.
 - Foundry regenerates `LOCK`, `LOG`, `LOG.old` on every open; these are gitignored.
 - `packs/immagini/` is loose artwork and is deliberately **not** declared in `module.json`, so the tooling skips it. Two real pack directories also contain stray images (`packs/ancestries/536px-Concept_Viera.jpg`, `packs/items/Super Gattos.jpg`) — compile writes into the existing directory rather than replacing it, so these survive. Never `rm -rf` a pack directory.
+
+## Zone card (map hover)
+
+`scripts/zone-summary.js`: `zoneInfo(region)` reads a zone's data (`zoneOf`, aura library, tokens inside) and `zoneCardHtml(info)` draws the card shown as a tooltip when the mouse rests on a zone with no token under it (the pointer is turned into scene coordinates with `canvas.stage.worldTransform.applyInverse`, because `canvas.mousePosition` is not reliable). Client setting `zoneHover`. Text lives under `CLUSTERSOMNIA.ZoneCard`. CSS at the end of `styles/quickref.css`. Guide: `docs/zones/README.md`.
+
+## Moving zones
+
+`scripts/zone-move.js`: with the Regions layer active and the default `select` tool, a capture-phase `pointerdown` on `#board` grabs the smallest zone under the pointer and drags it (the selection moves together; a PIXI ghost previews it; Shift snaps to half a square, Esc cancels). On release it rewrites every shape of the selected Regions with `updateEmbeddedDocuments` (rectangle/circle/ellipse x,y, polygon points): the Region keeps its id and flags, so `clustersomnia.zone` and the links follow; tokens do not. The pointer is turned into scene coordinates with `canvas.stage.worldTransform.applyInverse`. GM only; the drawing tools are untouched.

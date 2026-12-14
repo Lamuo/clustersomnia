@@ -175,9 +175,19 @@ L'impostazione del mondo **Effetti ad area: creature colpite** (`zoneAreaMode`) 
 |---|---|---|
 | Sfera | raggio | raggio |
 | Cilindro | raggio (l'altezza non conta nelle zone) | raggio |
-| Cubo | il doppio del lato | il doppio del lato |
+| Cubo | il lato | il lato |
 | Cono | lunghezza − 1 | due terzi della lunghezza |
 | Linea | larghezza − 1 | un terzo della lunghezza |
 | Tutta la zona | tutti | tutti |
 
 La classica è il regolamento (con il cubo, che il regolamento ufficiale non prevede), minimo 1 e nessun tetto. La calcolata arrotonda sempre per difetto, ha minimo 1 e nessun tetto: è tarata sul rango delle magie ad area del compendio contro creature (potenza = creature × danno ed effetti, per gittata, durata, affidabilità e limiti) perché nessuna forma sia molto più forte delle altre. La misura della linea nella finestra è la larghezza in classica e la lunghezza in calcolata. Codice: `areaMax` in `scripts/zone-area-app.js`.
+
+## Scheda di zona al passaggio del mouse
+
+`scripts/zone-summary.js` racconta in frasi cosa fa una zona (terreno e cosa comporta, terreno difficile, oscuramento, aure con i loro effetti, collegamenti, chi c'è dentro con la salute per il master). Fermando il mouse su una zona della mappa, senza token sotto e con qualsiasi strumento tranne quello delle Regioni, dopo mezzo secondo compare la scheda accanto al puntatore (`#clustersomnia-zonetip`, non prende mai il mouse). Se più zone si sovrappongono vince la più piccola; per i giocatori restano escluse le zone con visibilità «solo master». Si spegne con l'impostazione client «Zone: scheda al passaggio del mouse» (`zoneHover`).
+
+Il colore della zona è l'unico accento: un bordo laterale spesso. Non salva nulla: legge `zoneOf`, la libreria delle aure e i token. Le stringhe sono sotto `CLUSTERSOMNIA.ZoneCard`.
+
+## Spostare le zone
+
+Con il livello Regioni aperto e lo strumento Seleziona (quello di default) si trascina una zona come un token: il clic la seleziona (Maiusc ne aggiunge), il trascinamento sposta tutte le zone selezionate insieme. Cambiano solo le forme della Regione; id, nome, impostazioni della zona e collegamenti restano, i token no (non si spostano con la zona). Maiusc durante il trascinamento aggancia a mezza casella, Esc annulla. Solo GM. Codice: `scripts/zone-move.js`.

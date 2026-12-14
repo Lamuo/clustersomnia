@@ -13,10 +13,10 @@ const escape = value => Handlebars.Utils.escapeExpression(value);
  * How many creatures of a zone an area effect hits (rulebook, section 7), by the world setting `zoneAreaMode`.
  *
  * "classic" (default) is the rulebook: a sphere or a cylinder, its radius; a line, its width − 1; a cone, its length − 1;
- * a cube, twice its side. At least 1, no ceiling.
+ * a cube, its side. At least 1, no ceiling.
  *
  * "calculated" is tuned by spell rank against the compendium's creature-targeting spells, rounded down: a sphere or a
- * cylinder, its radius; a cube, twice its side; a cone, two thirds of its length; a line, a third of its
+ * cylinder, its radius; a cube, its side; a cone, two thirds of its length; a line, a third of its
  * length. At least 1, no ceiling.
  *
  * In both, the whole zone ("all") hits everyone. The size of a line is its width in "classic" and its length in "calculated".
@@ -25,14 +25,12 @@ export function areaMax(shape, size, mode = areaModeOf()) {
   const metres = Math.max(1, Math.floor(Number(size)) || 1);
   if (shape === "all") return Infinity;
   if (mode === "calculated") {
-    const count = shape === "cube" ? metres * 2
-      : shape === "cone" ? Math.floor(metres * 2 / 3)
+    const count = shape === "cone" ? Math.floor(metres * 2 / 3)
       : shape === "line" ? Math.floor(metres / 3)
       : metres;
     return Math.max(1, count);
   }
-  const count = shape === "cube" ? metres * 2
-    : shape === "cone" || shape === "line" ? metres - 1
+  const count = shape === "cone" || shape === "line" ? metres - 1
     : metres;
   return Math.max(1, count);
 }
