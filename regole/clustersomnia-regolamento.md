@@ -312,7 +312,8 @@ In combattimento non si contano i metri: il GM divide l'area di gioco in **zone*
 | Lunga (fino a 100 metri)         | Entro tre zone                                          |
 | Estrema                          | Quasi ovunque il percorso sia libero, a giudizio del GM |
 
-- **Effetti ad area:** il punto d'origine segue le stesse regole di gittata. Il numero di creature colpite in una zona dipende dalla forma: cono, lunghezza in metri − 1 (minimo 1); cilindro, raggio in metri; linea, larghezza in metri − 1 (minimo 1); sfera, raggio in metri. Il GM può decidere che l'area riempie tutta la zona. Se i bersagli sono più del massimo, si tira a sorte chi viene colpito.
+- **Effetti ad area:** il punto d'origine segue le stesse regole di gittata. Il numero di creature colpite in una zona dipende dalla forma: sfera e cilindro, raggio in metri (l'altezza non conta nelle zone); linea, larghezza in metri − 1; cono, lunghezza in metri − 1; cubo, il doppio del lato in metri. Minimo 1. Il GM può decidere che l'area riempie tutta la zona. Se i bersagli sono più del massimo, si tira a sorte chi viene colpito.
+  - *Modalità calcolata (opzione del modulo):* tarata sul rango delle magie, sempre per difetto e con minimo 1: sfera e cilindro, raggio; cubo, il doppio del lato; cono, due terzi della lunghezza; linea, un terzo della lunghezza.
 - **Copertura e oscuramento:** li decide il GM, in base a quanto ne offre la zona nel suo insieme.
 
 ### Colori dei terreni
