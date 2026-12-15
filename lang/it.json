@@ -204,7 +204,7 @@
   "CLUSTERSOMNIA.Zones.DragDifficult": "Esce da terreno difficile",
   "CLUSTERSOMNIA.Zones.DragFree": "Attacchi gratuiti: 1d3−1",
   "CLUSTERSOMNIA.Zones.DragRetreat": "Ritirata: niente attacchi gratuiti",
-  "CLUSTERSOMNIA.Zones.DragFast": "Veloce: non due turni di fila",
+  "CLUSTERSOMNIA.Zones.DragFast": "Veloce: movimento doppio (il prossimo è normale)",
   "CLUSTERSOMNIA.Zones.FreeTitle": "Attacchi gratuiti",
   "CLUSTERSOMNIA.Zones.FreeLeaves": "{name} esce da {zone}",
   "CLUSTERSOMNIA.Zones.FreeCount": "{count} attacchi gratuiti",

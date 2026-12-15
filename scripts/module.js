@@ -19,6 +19,7 @@ import "./zone-summary.js";
 import "./zone-move.js";
 import "./zone-looks.js";
 import "./zone-free-attacks.js";
+import "./zone-fast.js";
 import "./zone-area-app.js";
 import "./item-area.js";
 import "./zone-config-app.js";

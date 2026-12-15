@@ -186,7 +186,7 @@
   "CLUSTERSOMNIA.Zones.DragDifficult": "Leaves difficult terrain",
   "CLUSTERSOMNIA.Zones.DragFree": "Free attacks: 1d3−1",
   "CLUSTERSOMNIA.Zones.DragRetreat": "Retreat: no free attacks",
-  "CLUSTERSOMNIA.Zones.DragFast": "Fast: not two turns in a row",
+  "CLUSTERSOMNIA.Zones.DragFast": "Fast: double move (the next one is normal)",
   "CLUSTERSOMNIA.Zones.FreeTitle": "Free attacks",
   "CLUSTERSOMNIA.Zones.FreeLeaves": "{name} leaves {zone}",
   "CLUSTERSOMNIA.Zones.FreeCount": "{count} free attacks",

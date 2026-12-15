@@ -113,12 +113,12 @@ Trascinando un token (`scripts/zone-drag.js`), prima di rilasciare compare:
 
 | Riga | Quando |
 |---|---|
-| Muovi | un movimento (due zone se Veloce, Velocità 14 o più) |
+| Muovi | un movimento (due zone se Veloce: Velocità 14 o più, oppure la specializzazione Veloce assegnata) |
 | Correre | fino a due zone |
-| Correre + Muovi | fino a tre zone; è l'unico modo per uscire da una zona se il token è **Rallentato** |
+| Correre + Muovi | fino a tre zone (quattro se Veloce); è l'unico modo per uscire da una zona se il token è **Rallentato** |
 | Troppo lontano (rosso) | serve di più |
 
-Altre righe: "Esce da terreno difficile"; "Veloce: non due turni di fila" (il modulo non lo conta); **"Attacchi gratuiti: 1d3−1"** in rosso (sotto), oppure "Ritirata: niente attacchi gratuiti" se il token ha lo stato Ritirarsi.
+Altre righe: "Esce da terreno difficile"; "Veloce: movimento doppio (il prossimo è normale)". Il modulo alterna da solo (flag del token `fastDoubled`, scritto da `scripts/zone-fast.js`): per un Veloce anche **correre è un movimento**, e il doppio non si fa due volte di fila. Con il doppio disponibile: Muovi 2 zone, Correre 3, Correre + Muovi 4. Dopo un doppio: Muovi 1, Correre 2 (un movimento normale ricarica il doppio), Correre + Muovi resta 4 (la corsa normale ricarica, il movimento è il doppio) e lascia il doppio usato. Il flag si azzera a fine combattimento. In combattimento, nel **turno rapido** del token (`actor.system.fastturn`: un movimento o un'azione) "Correre + Muovi" non viene offerto; **"Attacchi gratuiti: 1d3−1"** in rosso (sotto), oppure "Ritirata: niente attacchi gratuiti" se il token ha lo stato Ritirarsi.
 
 | Cartellino | Significato |
 |---|---|
