@@ -331,6 +331,22 @@ Hooks.on("renderRegionConfig", (app, html) => {
 // own "configure": the zone settings are one click away from the list.
 Hooks.on("renderRegionLegend", (app, html) => {
   const root = html instanceof HTMLElement ? html : html[0] ?? app.element;
+  // Foundry gives the legend no way to close it; an X in its corner does (it comes back when the Regions tool is picked again).
+  if (root && !root.querySelector(".cs-legend-close")) {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "icon cs-legend-close";
+    close.setAttribute("aria-label", "Close");
+    close.title = "Close";
+    close.innerHTML = '<i class="fa-solid fa-xmark fa-fw"></i>';
+    close.style.cssText = "position:absolute;top:2px;right:2px;width:24px;height:24px;margin:0;padding:0;line-height:1;z-index:1;";
+    close.addEventListener("click", event => {
+      event.stopPropagation();
+      app.close();
+    });
+    if (getComputedStyle(root).position === "static") root.style.position = "relative";
+    root.prepend(close);
+  }
   for (const row of root?.querySelectorAll("li.region[data-region-id]") ?? []) {
     if (row.querySelector(".cs-zone-row-button")) continue;
     const region = canvas.scene?.regions.get(row.dataset.regionId);
