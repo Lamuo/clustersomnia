@@ -198,6 +198,7 @@
   "CLUSTERSOMNIA.Zones.Mode_move": "Muovi",
   "CLUSTERSOMNIA.Zones.Mode_run": "Correre",
   "CLUSTERSOMNIA.Zones.Mode_runMove": "Correre + Muovi",
+  "CLUSTERSOMNIA.Zones.Legend": "Legenda regione",
   "CLUSTERSOMNIA.Zones.ModeTooFar": "Troppo lontano",
   "CLUSTERSOMNIA.Zones.DragBlockedZone": "Non attraversabile",
   "CLUSTERSOMNIA.Zones.DragCannotMove": "Non può muoversi: {status}",

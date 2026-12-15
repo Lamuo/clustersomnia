@@ -180,6 +180,7 @@
   "CLUSTERSOMNIA.Zones.Mode_move": "Move",
   "CLUSTERSOMNIA.Zones.Mode_run": "Run",
   "CLUSTERSOMNIA.Zones.Mode_runMove": "Run + Move",
+  "CLUSTERSOMNIA.Zones.Legend": "Region legend",
   "CLUSTERSOMNIA.Zones.ModeTooFar": "Too far",
   "CLUSTERSOMNIA.Zones.DragBlockedZone": "Impassable",
   "CLUSTERSOMNIA.Zones.DragCannotMove": "Cannot move: {status}",

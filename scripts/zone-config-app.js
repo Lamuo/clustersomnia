@@ -331,21 +331,20 @@ Hooks.on("renderRegionConfig", (app, html) => {
 // own "configure": the zone settings are one click away from the list.
 Hooks.on("renderRegionLegend", (app, html) => {
   const root = html instanceof HTMLElement ? html : html[0] ?? app.element;
-  // Foundry gives the legend no way to close it; an X in its corner does (it comes back when the Regions tool is picked again).
-  if (root && !root.querySelector(".cs-legend-close")) {
+  // Foundry gives the legend no way to close it; an X in its title bar does (it comes back when the Regions tool is picked
+  // again). It sits in the header like the window controls of the other windows: put on top of it, the title took the click.
+  const header = root?.querySelector("header.window-header, .window-header");
+  if (header && !header.querySelector(".cs-legend-close")) {
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "icon cs-legend-close";
+    close.className = "header-control icon fa-solid fa-xmark cs-legend-close";
     close.setAttribute("aria-label", "Close");
-    close.title = "Close";
-    close.innerHTML = '<i class="fa-solid fa-xmark fa-fw"></i>';
-    close.style.cssText = "position:absolute;top:2px;right:2px;width:24px;height:24px;margin:0;padding:0;line-height:1;z-index:1;";
+    close.dataset.tooltip = "Close";
     close.addEventListener("click", event => {
       event.stopPropagation();
       app.close();
     });
-    if (getComputedStyle(root).position === "static") root.style.position = "relative";
-    root.prepend(close);
+    header.append(close);
   }
   for (const row of root?.querySelectorAll("li.region[data-region-id]") ?? []) {
     if (row.querySelector(".cs-zone-row-button")) continue;
@@ -365,10 +364,23 @@ Hooks.on("renderRegionLegend", (app, html) => {
   }
 });
 
-// A tool in the Regions column of the left bar: opens the settings of the selected zone.
+// Two tools in the Regions column of the left bar: the Region legend (to bring it back once closed) and the settings of
+// the selected zone.
 Hooks.on("getSceneControlButtons", controls => {
   const regions = controls.find(control => control.name === "regions");
   if (!regions || regions.tools.some(tool => tool.name === "clustersomnia-zone")) return;
+  regions.tools.push({
+    name: "clustersomnia-legend",
+    title: "CLUSTERSOMNIA.Zones.Legend",
+    icon: "fa-solid fa-list",
+    button: true,
+    onClick: () => {
+      const legend = canvas.regions?.legend;
+      if (!legend) return;
+      if (legend.rendered) legend.close();
+      else legend.render({ force: true });
+    }
+  });
   regions.tools.push({
     name: "clustersomnia-zone",
     title: "CLUSTERSOMNIA.Zones.Config",
